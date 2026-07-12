@@ -33,7 +33,7 @@ test("string length", async () => {
           "exact": true,
           "inclusive": true,
           "maximum": 4,
-          "message": "Too big: expected string to have <=4 characters",
+          "message": "Too big: expected string to have exactly 4 characters",
           "origin": "string",
           "path": [],
         },
