@@ -15,7 +15,7 @@ test("array min/max", () => {
       {
         "code": "too_small",
         "inclusive": true,
-        "message": "Too small: expected array to have >=2 items",
+        "message": "Too small: expected array to have exactly 2 items",
         "minimum": 2,
         "origin": "array",
         "path": [],
@@ -31,7 +31,7 @@ test("array min/max", () => {
         "code": "too_big",
         "inclusive": true,
         "maximum": 2,
-        "message": "Too big: expected array to have <=2 items",
+        "message": "Too big: expected array to have exactly 2 items",
         "origin": "array",
         "path": [],
       },
@@ -51,7 +51,7 @@ test("array length", () => {
         "code": "too_small",
         "exact": true,
         "inclusive": true,
-        "message": "Too small: expected array to have >=2 items",
+        "message": "Too small: expected array to have exactly 2 items",
         "minimum": 2,
         "origin": "array",
         "path": [],
@@ -68,7 +68,7 @@ test("array length", () => {
         "exact": true,
         "inclusive": true,
         "maximum": 2,
-        "message": "Too big: expected array to have <=2 items",
+        "message": "Too big: expected array to have exactly 2 items",
         "origin": "array",
         "path": [],
       },
@@ -132,7 +132,7 @@ test("continue parsing despite array size error", () => {
         "path": [
           "people"
         ],
-        "message": "Too small: expected array to have >=2 items"
+        "message": "Too small: expected array to have exactly 2 items"
       }
     ]],
       "success": false,
