@@ -45,6 +45,29 @@ test("custom values", () => {
   expect(z.safeParse(b, "false")).toMatchObject({ success: false });
 });
 
+test("stringbool diagnostics report configured spellings", () => {
+  const schema = z.object({
+    setting: z.stringbool({
+      truthy: ["Y", "affirmative"],
+      falsy: ["N", "negative"],
+    }),
+  });
+  const result = schema.safeParse({ setting: "unknown" });
+
+  expect(result).toMatchObject({ success: false });
+  if (!result.success) {
+    expect(result.error.issues).toMatchObject([
+      {
+        code: "invalid_value",
+        values: ["Y", "affirmative", "N", "negative"],
+        input: "unknown",
+        path: ["setting"],
+        message: 'Invalid option: expected one of "Y"|"affirmative"|"N"|"negative"',
+      },
+    ]);
+  }
+});
+
 test("custom values - case sensitive", () => {
   const c = z.stringbool({
     truthy: ["y"],
