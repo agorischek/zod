@@ -45,6 +45,31 @@ test("custom values", () => {
   expect(z.safeParse(b, "false")).toMatchObject({ success: false });
 });
 
+test("z.stringbool invalid input reports configured values", () => {
+  const schema = z.stringbool({
+    truthy: ["enabled", "ACTIVE"],
+    falsy: ["disabled", "INACTIVE"],
+  });
+  type schema = z.infer<typeof schema>;
+  expectTypeOf<schema>().toEqualTypeOf<boolean>();
+
+  const result = z.safeParse(z.object({ setting: schema }), { setting: "unknown" });
+  expect(result).toMatchObject({
+    success: false,
+    error: {
+      issues: [
+        {
+          code: "invalid_value",
+          input: "unknown",
+          path: ["setting"],
+          values: ["enabled", "ACTIVE", "disabled", "INACTIVE"],
+          message: 'Invalid option: expected one of "enabled"|"ACTIVE"|"disabled"|"INACTIVE"',
+        },
+      ],
+    },
+  });
+});
+
 test("custom values - case sensitive", () => {
   const c = z.stringbool({
     truthy: ["y"],
