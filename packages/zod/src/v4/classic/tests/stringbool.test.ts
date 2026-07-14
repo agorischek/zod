@@ -58,6 +58,41 @@ test("custom values - case sensitive", () => {
   expect(z.safeParse(c, "TRUE")).toMatchObject({ success: false });
 });
 
+test("z.stringbool invalid input reports configured values", () => {
+  const schema = z.object({
+    enabled: z.stringbool({
+      truthy: ["YES", "ON"],
+      falsy: ["NO", "OFF"],
+      error: (issue) => {
+        expect(issue.code).toBe("invalid_value");
+        expect(issue.input).toBe("maybe");
+        expect(issue.values).toEqual(["YES", "ON", "NO", "OFF"]);
+        return undefined;
+      },
+    }),
+  });
+
+  const result = z.safeParse(schema, { enabled: "maybe" });
+  expect(result).toMatchObject({ success: false });
+  expect(result.error!.issues).toMatchInlineSnapshot(`
+    [
+      {
+        "code": "invalid_value",
+        "message": "Invalid option: expected one of \"YES\"|\"ON\"|\"NO\"|\"OFF\"",
+        "path": [
+          "enabled",
+        ],
+        "values": [
+          "YES",
+          "ON",
+          "NO",
+          "OFF",
+        ],
+      },
+    ]
+  `);
+});
+
 // test custom error messages
 test("z.stringbool with custom error messages", () => {
   const a = z.stringbool("wrong!");
