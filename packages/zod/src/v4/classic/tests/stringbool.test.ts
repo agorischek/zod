@@ -45,6 +45,35 @@ test("custom values", () => {
   expect(z.safeParse(b, "false")).toMatchObject({ success: false });
 });
 
+test("z.stringbool reports configured values for invalid input", () => {
+  const schema = z.stringbool({
+    truthy: ["YES"],
+    falsy: ["NO"],
+    error: (issue) => {
+      expect(issue).toMatchObject({
+        code: "invalid_value",
+        input: "maybe",
+        values: ["YES", "NO"],
+      });
+      return "expected a configured boolean spelling";
+    },
+  });
+  expectTypeOf<z.output<typeof schema>>().toEqualTypeOf<boolean>();
+
+  const result = z.object({ flag: schema }).safeParse({ flag: "maybe" });
+  expect(result).toMatchObject({ success: false });
+  if (!result.success) {
+    expect(result.error.issues).toMatchObject([
+      {
+        code: "invalid_value",
+        path: ["flag"],
+        values: ["YES", "NO"],
+        message: "expected a configured boolean spelling",
+      },
+    ]);
+  }
+});
+
 test("custom values - case sensitive", () => {
   const c = z.stringbool({
     truthy: ["y"],
