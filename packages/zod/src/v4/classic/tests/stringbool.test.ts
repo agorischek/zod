@@ -37,6 +37,11 @@ test("custom values", () => {
     truthy: ["y"],
     falsy: ["N"],
   });
+  type b = z.infer<typeof b>;
+  expectTypeOf<b>().toEqualTypeOf<boolean>();
+  type b_in = z.input<typeof b>;
+  expectTypeOf<b_in>().toEqualTypeOf<string>();
+
   expect(z.parse(b, "y")).toEqual(true);
   expect(z.parse(b, "Y")).toEqual(true);
   expect(z.parse(b, "n")).toEqual(false);
