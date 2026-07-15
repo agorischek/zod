@@ -1745,12 +1745,9 @@ export function _stringbool(
 ): schemas.$ZodCodec<schemas.$ZodString, schemas.$ZodBoolean> {
   const params = util.normalizeParams(_params);
 
-  let truthyArray = params.truthy ?? ["true", "1", "yes", "on", "y", "enabled"];
-  let falsyArray = params.falsy ?? ["false", "0", "no", "off", "n", "disabled"];
-  if (params.case !== "sensitive") {
-    truthyArray = truthyArray.map((v) => (typeof v === "string" ? v.toLowerCase() : v));
-    falsyArray = falsyArray.map((v) => (typeof v === "string" ? v.toLowerCase() : v));
-  }
+  const normalize = (value: string): string => (params.case === "sensitive" ? value : value.toLowerCase());
+  const truthyArray = (params.truthy ?? ["true", "1", "yes", "on", "y", "enabled"]).map(normalize);
+  const falsyArray = (params.falsy ?? ["false", "0", "no", "off", "n", "disabled"]).map(normalize);
 
   const truthySet = new Set(truthyArray);
   const falsySet = new Set(falsyArray);
@@ -1767,8 +1764,7 @@ export function _stringbool(
     in: stringSchema as any,
     out: booleanSchema as any,
     transform: ((input: string, payload: schemas.ParsePayload<string>) => {
-      let data: string = input;
-      if (params.case !== "sensitive") data = data.toLowerCase();
+      const data = normalize(input);
       if (truthySet.has(data)) {
         return true;
       } else if (falsySet.has(data)) {
