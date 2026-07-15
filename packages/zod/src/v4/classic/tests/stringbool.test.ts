@@ -32,6 +32,49 @@ test("z.stringbool", () => {
   expect(z.safeParse(a, false)).toMatchObject({ success: false });
 });
 
+test("stringbool invalid diagnostic", () => {
+  const schema = z.object({
+    value: z.stringbool({
+      truthy: ["Enabled", "Y"],
+      falsy: ["Disabled", "N"],
+      case: "sensitive",
+    }),
+  });
+  type output = z.output<typeof schema>;
+  expectTypeOf<output>().toEqualTypeOf<{ value: boolean }>();
+
+  const result = schema.safeParse({ value: "unknown" }, { reportInput: true });
+  expect(result.success).toBe(false);
+  if (result.success) return;
+  const issue = result.error.issues[0];
+  expect(issue.code).toBe("invalid_value");
+  expect(issue.input).toBe("unknown");
+  expect(issue.path).toEqual(["value"]);
+  expect(issue.values).toEqual(["Enabled", "Y", "Disabled", "N"]);
+  expect(issue.message).toContain("\"Enabled\"");
+  expect(issue.message).toContain("\"Y\"");
+  expect(issue.message).toContain("\"Disabled\"");
+  expect(issue.message).toContain("\"N\"");
+});
+
+test("stringbool invalid diagnostic respects error override", () => {
+  const schema = z.stringbool({
+    truthy: ["yes"],
+    falsy: ["no"],
+    error: "not a configured boolean",
+  });
+
+  const result = schema.safeParse("unknown", { reportInput: true });
+  expect(result.success).toBe(false);
+  if (result.success) return;
+  const issue = result.error.issues[0];
+  expect(issue.code).toBe("invalid_value");
+  expect(issue.input).toBe("unknown");
+  expect(issue.path).toEqual([]);
+  expect(issue.values).toEqual(["yes", "no"]);
+  expect(issue.message).toBe("not a configured boolean");
+});
+
 test("custom values", () => {
   const b = z.stringbool({
     truthy: ["y"],
