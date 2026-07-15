@@ -58,6 +58,25 @@ test("custom values - case sensitive", () => {
   expect(z.safeParse(c, "TRUE")).toMatchObject({ success: false });
 });
 
+test("invalid input reports configured values", () => {
+  const schema = z.stringbool({
+    truthy: ["Enabled", "ON"],
+    falsy: ["Disabled", "OFF"],
+    error: "Not a feature flag",
+  });
+
+  const result = schema.safeParse("unknown");
+  expect(result).toMatchObject({ success: false });
+  if (!result.success) {
+    expect(result.error.issues[0]).toMatchObject({
+      code: "invalid_value",
+      values: ["Enabled", "ON", "Disabled", "OFF"],
+      path: [],
+      message: "Not a feature flag",
+    });
+  }
+});
+
 // test custom error messages
 test("z.stringbool with custom error messages", () => {
   const a = z.stringbool("wrong!");
