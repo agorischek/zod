@@ -32,6 +32,23 @@ test("z.stringbool", () => {
   expect(z.safeParse(a, false)).toMatchObject({ success: false });
 });
 
+test("stringbool invalid input reports configured values", () => {
+  const schema = z.stringbool({
+    truthy: ["YES", "on"],
+    falsy: ["NO", "off"],
+  });
+
+  const result = z.safeParse(schema, "maybe");
+
+  expect(result.success).toBe(false);
+  if (result.success) return;
+  const issue = result.error.issues[0]!;
+  expect(issue.code).toBe("invalid_value");
+  expect(issue.path).toEqual([]);
+  expect(issue.values).toEqual(["YES", "on", "NO", "off"]);
+  expect(issue.message).toBe('Invalid option: expected one of "YES"|"on"|"NO"|"off"');
+});
+
 test("custom values", () => {
   const b = z.stringbool({
     truthy: ["y"],
