@@ -32,6 +32,31 @@ test("z.stringbool", () => {
   expect(z.safeParse(a, false)).toMatchObject({ success: false });
 });
 
+test("invalid-input diagnostics report configured values", () => {
+  const schema = z.object({
+    value: z.stringbool({
+      truthy: ["yes"],
+      falsy: ["NO"],
+    }),
+  });
+  const result = schema.safeParse({ value: "maybe" });
+
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    expect(issue.code).toBe("invalid_value");
+    expect(issue.values).toEqual(["yes", "NO"]);
+    expect(issue.path).toEqual(["value"]);
+  }
+
+  const customError = z.stringbool({
+    truthy: ["yes"],
+    falsy: ["NO"],
+    error: "Not a boolean value",
+  }).safeParse("maybe");
+  expect(customError.error?.issues[0]?.message).toBe("Not a boolean value");
+});
+
 test("custom values", () => {
   const b = z.stringbool({
     truthy: ["y"],
