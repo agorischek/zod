@@ -45,6 +45,30 @@ test("custom values", () => {
   expect(z.safeParse(b, "false")).toMatchObject({ success: false });
 });
 
+test("invalid input reports configured accepted values", () => {
+  const schema = z.stringbool({
+    truthy: ["yes"],
+    falsy: ["N"],
+    error: (issue) => {
+      expect(issue).toMatchObject({ code: "invalid_value", input: "maybe" });
+      return "custom error";
+    },
+  });
+  const result = schema.safeParse("maybe");
+
+  expect(result).toMatchObject({ success: false });
+  if (result.success) return;
+
+  expect(result.error.issues).toMatchObject([
+    {
+      code: "invalid_value",
+      values: ["yes", "N"],
+      path: [],
+      message: "custom error",
+    },
+  ]);
+});
+
 test("custom values - case sensitive", () => {
   const c = z.stringbool({
     truthy: ["y"],
