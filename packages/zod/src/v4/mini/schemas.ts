@@ -1841,7 +1841,8 @@ function _instanceof<T extends typeof Class>(
 export { _instanceof as instanceof };
 
 // stringbool
-export const stringbool: (_params?: string | core.$ZodStringBoolParams) => ZodMiniCodec<ZodMiniString, ZodMiniBoolean> =
+export type ZodMiniStringBoolParams = core.$ZodStringBoolParams;
+export const stringbool: (_params?: string | ZodMiniStringBoolParams) => ZodMiniCodec<ZodMiniString, ZodMiniBoolean> =
   (...args) =>
     core._stringbool(
       {
