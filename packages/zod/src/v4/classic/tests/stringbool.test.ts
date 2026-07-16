@@ -45,6 +45,19 @@ test("custom values", () => {
   expect(z.safeParse(b, "false")).toMatchObject({ success: false });
 });
 
+test("partial overrides retain normalized defaults", () => {
+  const schema = z.stringbool({ truthy: ["affirmative"] });
+  type output = z.infer<typeof schema>;
+  type input = z.input<typeof schema>;
+
+  expectTypeOf<output>().toEqualTypeOf<boolean>();
+  expectTypeOf<input>().toEqualTypeOf<string>();
+  expect(z.parse(schema, "AFFIRMATIVE")).toEqual(true);
+  expect(z.parse(schema, "FALSE")).toEqual(false);
+  expect(z.encode(schema, true)).toEqual("affirmative");
+  expect(z.encode(schema, false)).toEqual("false");
+});
+
 test("custom values - case sensitive", () => {
   const c = z.stringbool({
     truthy: ["y"],
