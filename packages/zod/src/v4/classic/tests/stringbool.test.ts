@@ -45,6 +45,31 @@ test("custom values", () => {
   expect(z.safeParse(b, "false")).toMatchObject({ success: false });
 });
 
+test("invalid-value diagnostics list configured spellings", () => {
+  const schema = z.object({
+    enabled: z.stringbool({
+      truthy: ["Enabled", "Y"],
+      falsy: ["Disabled", "N"],
+    }),
+  });
+
+  const result = schema.safeParse({ enabled: "unknown" });
+
+  expect(result).toMatchObject({
+    success: false,
+    error: {
+      issues: [
+        {
+          code: "invalid_value",
+          values: ["Enabled", "Y", "Disabled", "N"],
+          path: ["enabled"],
+          message: 'Invalid option: expected one of "Enabled"|"Y"|"Disabled"|"N"',
+        },
+      ],
+    },
+  });
+});
+
 test("custom values - case sensitive", () => {
   const c = z.stringbool({
     truthy: ["y"],
