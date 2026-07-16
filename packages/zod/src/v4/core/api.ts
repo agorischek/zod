@@ -1734,6 +1734,35 @@ export interface $ZodStringBoolParams extends TypeParams {
   case?: "sensitive" | "insensitive" | undefined;
 }
 
+const stringboolDefaults = {
+  truthy: ["true", "1", "yes", "on", "y", "enabled"],
+  falsy: ["false", "0", "no", "off", "n", "disabled"],
+};
+
+interface StringBoolNormalization {
+  truthy: string[];
+  falsy: string[];
+  truthySet: Set<string>;
+  falsySet: Set<string>;
+  normalize(value: string): string;
+}
+
+function normalizeStringbool(params: $ZodStringBoolParams): StringBoolNormalization {
+  const normalize = params.case === "sensitive" ? (value: string) => value : (value: string) => value.toLowerCase();
+  const normalizeValues = (values: string[]) =>
+    params.case === "sensitive" ? values : values.map((value) => (typeof value === "string" ? normalize(value) : value));
+  const truthy = normalizeValues(params.truthy ?? stringboolDefaults.truthy);
+  const falsy = normalizeValues(params.falsy ?? stringboolDefaults.falsy);
+
+  return {
+    truthy,
+    falsy,
+    truthySet: new Set(truthy),
+    falsySet: new Set(falsy),
+    normalize,
+  };
+}
+
 // @__NO_SIDE_EFFECTS__
 export function _stringbool(
   Classes: {
@@ -1744,16 +1773,7 @@ export function _stringbool(
   _params?: string | $ZodStringBoolParams
 ): schemas.$ZodCodec<schemas.$ZodString, schemas.$ZodBoolean> {
   const params = util.normalizeParams(_params);
-
-  let truthyArray = params.truthy ?? ["true", "1", "yes", "on", "y", "enabled"];
-  let falsyArray = params.falsy ?? ["false", "0", "no", "off", "n", "disabled"];
-  if (params.case !== "sensitive") {
-    truthyArray = truthyArray.map((v) => (typeof v === "string" ? v.toLowerCase() : v));
-    falsyArray = falsyArray.map((v) => (typeof v === "string" ? v.toLowerCase() : v));
-  }
-
-  const truthySet = new Set(truthyArray);
-  const falsySet = new Set(falsyArray);
+  const normalized = normalizeStringbool(params);
 
   const _Codec = Classes.Codec ?? schemas.$ZodCodec;
   const _Boolean = Classes.Boolean ?? schemas.$ZodBoolean;
@@ -1767,17 +1787,16 @@ export function _stringbool(
     in: stringSchema as any,
     out: booleanSchema as any,
     transform: ((input: string, payload: schemas.ParsePayload<string>) => {
-      let data: string = input;
-      if (params.case !== "sensitive") data = data.toLowerCase();
-      if (truthySet.has(data)) {
+      const data = normalized.normalize(input);
+      if (normalized.truthySet.has(data)) {
         return true;
-      } else if (falsySet.has(data)) {
+      } else if (normalized.falsySet.has(data)) {
         return false;
       } else {
         payload.issues.push({
           code: "invalid_value",
           expected: "stringbool",
-          values: [...truthySet, ...falsySet],
+          values: [...normalized.truthySet, ...normalized.falsySet],
           input: payload.value,
           inst: codec,
           continue: false,
@@ -1787,9 +1806,9 @@ export function _stringbool(
     }) as any,
     reverseTransform: ((input: boolean, _payload: schemas.ParsePayload<boolean>) => {
       if (input === true) {
-        return truthyArray[0] || "true";
+        return normalized.truthy[0] || "true";
       } else {
-        return falsyArray[0] || "false";
+        return normalized.falsy[0] || "false";
       }
     }) as any,
     error: params.error,
