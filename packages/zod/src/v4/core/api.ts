@@ -1747,6 +1747,7 @@ export function _stringbool(
 
   let truthyArray = params.truthy ?? ["true", "1", "yes", "on", "y", "enabled"];
   let falsyArray = params.falsy ?? ["false", "0", "no", "off", "n", "disabled"];
+  const values = [...new Set([...truthyArray, ...falsyArray])];
   if (params.case !== "sensitive") {
     truthyArray = truthyArray.map((v) => (typeof v === "string" ? v.toLowerCase() : v));
     falsyArray = falsyArray.map((v) => (typeof v === "string" ? v.toLowerCase() : v));
@@ -1777,7 +1778,7 @@ export function _stringbool(
         payload.issues.push({
           code: "invalid_value",
           expected: "stringbool",
-          values: [...truthySet, ...falsySet],
+          values,
           input: payload.value,
           inst: codec,
           continue: false,
