@@ -1,6 +1,7 @@
 import * as z1 from "zod";
 import z2 from "zod";
-import { z as z3 } from "zod";
+import { z as z3, type $ZodStringBoolParams } from "zod";
+import { type $ZodStringBoolParams as $ZodMiniStringBoolParams } from "zod/mini";
 import * as z7 from "zod/mini";
 import * as z5 from "zod/v3";
 import * as z4 from "zod/v4";
@@ -16,6 +17,11 @@ console.log(z5.string().parse("Hello, world!"));
 console.log(z6.string().parse("Hello, world!"));
 console.log(z7.string().parse("Hello, world!"));
 console.log(z8.string().parse("Hello, world!"));
+
+const stringBoolParams: $ZodStringBoolParams = { truthy: ["yes"], falsy: ["no"] };
+const miniStringBoolParams: $ZodMiniStringBoolParams = { truthy: ["yes"], falsy: ["no"] };
+console.log(z1.stringbool(stringBoolParams).parse("yes"));
+console.log(z7.stringbool(miniStringBoolParams).parse("yes"));
 
 z4.config(fr());
 const schema = z4.object({
