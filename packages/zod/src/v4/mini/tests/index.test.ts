@@ -839,6 +839,7 @@ test("z.json", () => {
 
 test("z.stringbool", () => {
   const a = z.stringbool();
+  const params: z.ZodMiniStringBoolParams = { truthy: ["y"], falsy: ["n"] };
 
   expect(z.parse(a, "true")).toEqual(true);
   expect(z.parse(a, "yes")).toEqual(true);
@@ -863,10 +864,7 @@ test("z.stringbool", () => {
   expect(z.safeParse(a, true)).toMatchObject({ success: false });
   expect(z.safeParse(a, false)).toMatchObject({ success: false });
 
-  const b = z.stringbool({
-    truthy: ["y"],
-    falsy: ["n"],
-  });
+  const b = z.stringbool(params);
   expect(z.parse(b, "y")).toEqual(true);
   expect(z.parse(b, "n")).toEqual(false);
   expect(z.safeParse(b, "true")).toMatchObject({ success: false });

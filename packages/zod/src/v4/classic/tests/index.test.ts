@@ -12,6 +12,14 @@ test("z.boolean", () => {
   expectTypeOf<a>().toEqualTypeOf<boolean>();
 });
 
+test("z.stringbool options are exposed from the classic entry point", () => {
+  const params: z.ZodStringBoolParams = { truthy: ["yes"], falsy: ["no"] };
+  const schema = z.stringbool(params);
+
+  expect(z.parse(schema, "yes")).toBe(true);
+  expect(z.parse(schema, "no")).toBe(false);
+});
+
 test("z.bigint", () => {
   const a = z.bigint();
   expect(z.parse(a, BigInt(123))).toEqual(BigInt(123));
