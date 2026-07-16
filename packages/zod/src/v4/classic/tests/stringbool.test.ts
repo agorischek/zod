@@ -65,6 +65,37 @@ test("z.stringbool with custom error messages", () => {
   expect(() => a.parse("")).toThrowError("wrong!");
 });
 
+test("z.stringbool reports configured values", () => {
+  const schema = z.object({
+    flag: z.stringbool({
+      truthy: ["Enabled", "on"],
+      falsy: ["Disabled", "off"],
+      error: (issue) => {
+        expect(issue).toMatchObject({
+          code: "invalid_value",
+          input: "unknown",
+          path: ["flag"],
+          values: ["Enabled", "on", "Disabled", "off"],
+        });
+        return "Use a configured flag value";
+      },
+    }),
+  });
+
+  const result = schema.safeParse({ flag: "unknown" });
+  expect(result).toMatchObject({ success: false });
+  if (!result.success) {
+    expect(result.error.issues).toMatchObject([
+      {
+        code: "invalid_value",
+        message: "Use a configured flag value",
+        path: ["flag"],
+        values: ["Enabled", "on", "Disabled", "off"],
+      },
+    ]);
+  }
+});
+
 test("z.stringbool codec encoding", () => {
   const schema = z.stringbool();
 
