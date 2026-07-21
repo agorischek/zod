@@ -105,11 +105,17 @@
       "import": "./v4/locales/index.js",
       "require": "./v4/locales/index.cjs"
     },
-    "./v4/locales/*": {
-      "@zod/source": "./src/v4/locales/*",
-      "types": "./v4/locales/*",
-      "import": "./v4/locales/*",
-      "require": "./v4/locales/*"
+    "./v4/locales/*.js": {
+      "@zod/source": "./src/v4/locales/*.ts",
+      "types": "./v4/locales/*.d.ts",
+      "import": "./v4/locales/*.js",
+      "require": "./v4/locales/*.js"
+    },
+    "./v4/locales/*.cjs": {
+      "@zod/source": "./src/v4/locales/*.ts",
+      "types": "./v4/locales/*.d.cts",
+      "import": "./v4/locales/*.cjs",
+      "require": "./v4/locales/*.cjs"
     }
   },
   "repository": {
