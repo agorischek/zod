@@ -90,6 +90,19 @@ test("doesn’t throw when an empty set is given", () => {
   expect(result.success).toEqual(true);
 });
 
+test("size checks do not access invalid inputs", () => {
+  const input = {
+    get size(): never {
+      throw new Error("size should not be accessed");
+    },
+  };
+
+  const result = minTwo.safeParse(input);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues).toHaveLength(1);
+  expect(result.error?.issues[0]?.code).toBe("invalid_type");
+});
+
 test("throws when a Map is given", () => {
   const result = stringSet.safeParse(new Map([]));
   expect(result.success).toEqual(false);
