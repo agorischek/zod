@@ -790,8 +790,10 @@ test("regexp error custom message", () => {
 });
 
 test("regex lastIndex reset", () => {
-  const schema = z.string().regex(/^\d+$/g);
+  const pattern = /^\d+$/g;
+  const schema = z.string().regex(pattern);
   expect(schema.safeParse("123").success).toEqual(true);
+  expect(pattern.lastIndex).toBe(0);
   expect(schema.safeParse("123").success).toEqual(true);
   expect(schema.safeParse("123").success).toEqual(true);
   expect(schema.safeParse("123").success).toEqual(true);
