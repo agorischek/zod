@@ -264,6 +264,9 @@ test("base64url validations", () => {
     expect(str + base64url.safeParse(str).success).toBe(`${str}true`);
   }
 
+  expect(base64url.parse("-_8")).toBe("-_8");
+  expect(Array.from(z.util.base64urlToUint8Array("-_8"))).toEqual([251, 255]);
+
   const invalidBase64URLStrings = [
     "w7/Dv8O+w74K", // Has + and / characters (is base64)
     "12345", // Invalid length (not a multiple of 4 characters when adding allowed number of padding characters)
