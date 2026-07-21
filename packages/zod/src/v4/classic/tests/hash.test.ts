@@ -31,6 +31,10 @@ test("hash() API — types and runtime across all alg/enc combinations", async (
   // Test generic format types are correctly inferred and Enc defaults to "hex"
   expectTypeOf(hash("sha256")).toEqualTypeOf<ZodCustomStringFormat<"sha256_hex">>();
 
+  expect(() => hash("sha256", { enc: "invalid" } as any)).toThrow(
+    "Unrecognized hash format: sha256_invalid"
+  );
+
   // --- Runtime matrix (success + a few sharp-edged failures per combo)
   for (const alg of algs) {
     const { hex, base64, base64url } = makeDigests(alg, input);
