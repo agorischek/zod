@@ -504,8 +504,7 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
       const url = new URL(trimmed);
 
       if (def.hostname) {
-        def.hostname.lastIndex = 0;
-        if (!def.hostname.test(url.hostname)) {
+        if (!util.testRegex(def.hostname, url.hostname)) {
           payload.issues.push({
             code: "invalid_format",
             format: "url",
@@ -519,8 +518,7 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
       }
 
       if (def.protocol) {
-        def.protocol.lastIndex = 0;
-        if (!def.protocol.test(url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol)) {
+        if (!util.testRegex(def.protocol, url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol)) {
           payload.issues.push({
             code: "invalid_format",
             format: "url",
@@ -955,7 +953,7 @@ export const $ZodBase64: core.$constructor<$ZodBase64> = /*@__PURE__*/ core.$con
 
 //////////////////////////////   ZodBase64   //////////////////////////////
 export function isValidBase64URL(data: string): boolean {
-  if (!regexes.base64url.test(data)) return false;
+  if (!util.testRegex(regexes.base64url, data)) return false;
   const base64 = data.replace(/[-_]/g, (c) => (c === "-" ? "+" : "/"));
   const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
   return isValidBase64(padded);
@@ -4324,9 +4322,7 @@ export const $ZodTemplateLiteral: core.$constructor<$ZodTemplateLiteral> = /*@__
         return payload;
       }
 
-      inst._zod.pattern.lastIndex = 0;
-
-      if (!inst._zod.pattern.test(payload.value)) {
+      if (!util.testRegex(inst._zod.pattern, payload.value)) {
         payload.issues.push({
           input: payload.value,
           inst,

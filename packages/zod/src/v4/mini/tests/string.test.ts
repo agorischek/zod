@@ -127,6 +127,15 @@ test("z.url with optional hostname regex", () => {
   expect(() => a.parse("asdf")).toThrow();
 });
 
+test("z.url resets stateful constraint regexes", () => {
+  const a = z.url({ hostname: /^example\.com$/g, protocol: /^https$/y });
+
+  expect(a.safeParse("https://example.com").success).toBe(true);
+  expect(a.safeParse("https://example.com").success).toBe(true);
+  expect(a.safeParse("http://example.com").success).toBe(false);
+  expect(a.safeParse("https://example.com").success).toBe(true);
+});
+
 test("z.url - file urls", () => {
   // file URLs
   const a = z.url({ hostname: /.*/ }); // allow any hostname
