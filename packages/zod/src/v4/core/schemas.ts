@@ -5,6 +5,7 @@ import { Doc } from "./doc.js";
 import type * as errors from "./errors.js";
 import type * as JSONSchema from "./json-schema.js";
 import { parse, parseAsync, safeParse, safeParseAsync } from "./parse.js";
+import * as regexUtil from "./regex-util.js";
 import * as regexes from "./regexes.js";
 import type { StandardSchemaV1 } from "./standard-schema.js";
 import type { ProcessParams, ToJSONSchemaContext } from "./to-json-schema.js";
@@ -504,8 +505,7 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
       const url = new URL(trimmed);
 
       if (def.hostname) {
-        def.hostname.lastIndex = 0;
-        if (!def.hostname.test(url.hostname)) {
+        if (!regexUtil.test(def.hostname, url.hostname)) {
           payload.issues.push({
             code: "invalid_format",
             format: "url",
@@ -519,8 +519,7 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
       }
 
       if (def.protocol) {
-        def.protocol.lastIndex = 0;
-        if (!def.protocol.test(url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol)) {
+        if (!regexUtil.test(def.protocol, url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol)) {
           payload.issues.push({
             code: "invalid_format",
             format: "url",
@@ -4324,9 +4323,7 @@ export const $ZodTemplateLiteral: core.$constructor<$ZodTemplateLiteral> = /*@__
         return payload;
       }
 
-      inst._zod.pattern.lastIndex = 0;
-
-      if (!inst._zod.pattern.test(payload.value)) {
+      if (!regexUtil.test(inst._zod.pattern, payload.value)) {
         payload.issues.push({
           input: payload.value,
           inst,

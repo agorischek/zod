@@ -11,3 +11,9 @@ test("url regex", () => {
     "^example\\.com$"
   );
 });
+
+test("url regex lastIndex reset", () => {
+  const schema = z.url({ hostname: /^example\.com$/g, protocol: /^https$/y });
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+});

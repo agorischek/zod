@@ -790,12 +790,11 @@ test("regexp error custom message", () => {
 });
 
 test("regex lastIndex reset", () => {
-  const schema = z.string().regex(/^\d+$/g);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
+  for (const regex of [/^\d+$/g, /^\d+$/y]) {
+    const schema = z.string().regex(regex);
+    expect(schema.safeParse("123").success).toEqual(true);
+    expect(schema.safeParse("123").success).toEqual(true);
+  }
 });
 
 test("format", () => {
