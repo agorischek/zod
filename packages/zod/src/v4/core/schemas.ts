@@ -504,8 +504,7 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
       const url = new URL(trimmed);
 
       if (def.hostname) {
-        def.hostname.lastIndex = 0;
-        if (!def.hostname.test(url.hostname)) {
+        if (!util.testRegex(def.hostname, url.hostname)) {
           payload.issues.push({
             code: "invalid_format",
             format: "url",
@@ -519,8 +518,8 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
       }
 
       if (def.protocol) {
-        def.protocol.lastIndex = 0;
-        if (!def.protocol.test(url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol)) {
+        const protocol = url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol;
+        if (!util.testRegex(def.protocol, protocol)) {
           payload.issues.push({
             code: "invalid_format",
             format: "url",
@@ -4324,9 +4323,7 @@ export const $ZodTemplateLiteral: core.$constructor<$ZodTemplateLiteral> = /*@__
         return payload;
       }
 
-      inst._zod.pattern.lastIndex = 0;
-
-      if (!inst._zod.pattern.test(payload.value)) {
+      if (!util.testRegex(inst._zod.pattern, payload.value)) {
         payload.issues.push({
           input: payload.value,
           inst,
