@@ -284,6 +284,15 @@ test("template literal unsupported args", () => {
   z.templateLiteral([z.string().toUpperCase()]);
 });
 
+test("template literal respects includes search position", () => {
+  const includes = z.string().includes("train", { position: 2 });
+  const template = z.templateLiteral([includes]);
+
+  includes.parse("___train");
+  template.parse("___train");
+  expect(() => template.parse("_train")).toThrow();
+});
+
 test("template literal parsing - success - basic cases", () => {
   expect(() => z.templateLiteral([]).parse(7)).toThrow();
 
