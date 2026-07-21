@@ -2673,17 +2673,7 @@ function _instanceof<T extends typeof util.Class>(
   });
   inst._zod.bag.Class = cls;
   // Override check to emit invalid_type instead of custom
-  inst._zod.check = (payload) => {
-    if (!(payload.value instanceof cls)) {
-      payload.issues.push({
-        code: "invalid_type",
-        expected: cls.name,
-        input: payload.value,
-        inst,
-        path: [...(inst._zod.def.path ?? [])],
-      });
-    }
-  };
+  inst._zod.check = (payload) => util.checkInstanceOf(payload, cls, inst);
   return inst as any;
 }
 export { _instanceof as instanceof };
