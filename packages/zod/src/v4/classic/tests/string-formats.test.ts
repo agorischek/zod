@@ -108,6 +108,15 @@ test("z.stringFormat", () => {
   );
 });
 
+test("regex-backed string formats reset state", () => {
+  const format = z.stringFormat("digits", /^\d+$/g);
+
+  expect(format.safeParse("123").success).toBe(true);
+  expect(format.safeParse("123").success).toBe(true);
+  expect(format.safeParse("abc").success).toBe(false);
+  expect(format.safeParse("123").success).toBe(true);
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 

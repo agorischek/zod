@@ -245,6 +245,11 @@ export function cleanRegex(source: string): string {
   return source.slice(start, end);
 }
 
+export function testRegex(regex: RegExp, value: string): boolean {
+  regex.lastIndex = 0;
+  return regex.test(value);
+}
+
 export function floatSafeRemainder(val: number, step: number): number {
   const ratio = val / step;
   const roundedRatio = Math.round(ratio);
