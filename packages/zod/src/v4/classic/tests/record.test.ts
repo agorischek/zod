@@ -76,6 +76,15 @@ test("enum exhaustiveness", () => {
   `);
 });
 
+test("exhaustive symbol keys reject unrecognized symbols", () => {
+  const allowed = Symbol("allowed");
+  const extra = Symbol("extra");
+  const schema = z.record(z.literal(allowed as never), z.string());
+
+  expect(schema.parse({ [allowed]: "value" })).toEqual({ [allowed]: "value" });
+  expect(schema.safeParse({ [allowed]: "value", [extra]: "value" }).success).toBe(false);
+});
+
 test("typescript enum exhaustiveness", () => {
   enum BigFish {
     Tuna = 0,
