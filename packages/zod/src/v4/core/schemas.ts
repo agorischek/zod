@@ -2935,10 +2935,11 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
       }
 
       let unrecognized!: string[];
-      for (const key in input) {
+      for (const key of Reflect.ownKeys(input)) {
+        if (!Object.prototype.propertyIsEnumerable.call(input, key)) continue;
         if (!recordKeys.has(key)) {
           unrecognized = unrecognized ?? [];
-          unrecognized.push(key);
+          unrecognized.push(typeof key === "symbol" ? key.toString() : key);
         }
       }
       if (unrecognized && unrecognized.length > 0) {
