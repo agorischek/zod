@@ -155,6 +155,14 @@ test("z.url with both hostname and protocol regexes", () => {
   expect(() => a.parse("asdf")).toThrow();
 });
 
+test("z.url resets stateful constraint patterns", () => {
+  const schema = z.url({ hostname: /^example\.com$/g, protocol: /^https$/y });
+
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+  expect(schema.safeParse("http://example.com").success).toBe(false);
+});
+
 test("z.url with invalid regex patterns", () => {
   const a = z.url({ hostname: /a+$/, protocol: /^ftp$/ });
   a.parse("ftp://a");

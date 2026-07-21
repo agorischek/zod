@@ -78,6 +78,14 @@ test("z.regex", () => {
   expect(z.safeParse(a, "aa")).toMatchObject({ success: false });
 });
 
+test("z.regex resets stateful patterns", () => {
+  const schema = z.string().check(z.regex(/^aaa$/g));
+
+  expect(z.safeParse(schema, "aaa").success).toBe(true);
+  expect(z.safeParse(schema, "aaa").success).toBe(true);
+  expect(z.safeParse(schema, "aa").success).toBe(false);
+});
+
 // includes;
 test("z.includes", () => {
   const a = z.string().check(z.includes("asdf"));
