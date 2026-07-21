@@ -205,10 +205,12 @@ export function assertNever(_x: never): never {
 export function assert<T>(_: any): asserts _ is T {}
 
 export function getEnumValues(entries: EnumLike): EnumValue[] {
-  const numericValues = Object.values(entries).filter((v) => typeof v === "number");
   const values = Object.entries(entries)
-    .filter(([k, _]) => numericValues.indexOf(+k) === -1)
-    .map(([_, v]) => v);
+    .filter(([key, value]) => {
+      const reverseValue = entries[value];
+      return typeof reverseValue !== "number" || String(reverseValue) !== key;
+    })
+    .map(([_, value]) => value);
   return values;
 }
 
