@@ -106,6 +106,11 @@ test("z.stringFormat", () => {
   expect(b.def.pattern).toMatchInlineSnapshot(
     `/\\^\\(\\?:\\\\d\\{14,19\\}\\|\\\\d\\{4\\}\\(\\?: \\\\d\\{3,6\\}\\)\\{2,4\\}\\|\\\\d\\{4\\}\\(\\?:-\\\\d\\{3,6\\}\\)\\{2,4\\}\\)\\$/u`
   );
+
+  const stateful = z.stringFormat("stateful", /^valid$/g);
+  expect(stateful.safeParse("valid").success).toBe(true);
+  expect(stateful.safeParse("valid").success).toBe(true);
+  expect(stateful.safeParse("invalid").success).toBe(false);
 });
 
 test("z.hex", () => {
