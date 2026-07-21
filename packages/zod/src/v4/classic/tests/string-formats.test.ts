@@ -123,3 +123,13 @@ test("z.hex", () => {
   expect(hexSchema.safeParse("hello world").success).toBe(false);
   expect(hexSchema.safeParse("123-abc").success).toBe(false);
 });
+
+test("z.jwt accepts base64url headers", () => {
+  const header = btoa(JSON.stringify({ alg: "HS256", kid: "????????????" }))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+  expect(header).toMatch(/[-_]/);
+  expect(z.jwt().safeParse(`${header}.e30.signature`).success).toBe(true);
+});
