@@ -748,7 +748,12 @@ test("z.instanceof", () => {
 
   const a = z.instanceof(A);
   expect(z.parse(a, new A())).toBeInstanceOf(A);
-  expect(() => z.parse(a, {})).toThrow();
+  expect(z.safeParse(a, {})).toMatchObject({
+    success: false,
+    error: {
+      issues: [{ code: "invalid_type", expected: "A", path: [] }],
+    },
+  });
 });
 
 test("z.refine", () => {

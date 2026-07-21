@@ -981,3 +981,18 @@ export function uint8ArrayToHex(bytes: Uint8Array): string {
 export abstract class Class {
   constructor(..._args: any[]) {}
 }
+
+export function checkInstanceOf(
+  payload: schemas.ParsePayload,
+  cls: typeof Class,
+  inst: schemas.$ZodCustom
+): void {
+  if (payload.value instanceof cls) return;
+  payload.issues.push({
+    code: "invalid_type",
+    expected: cls.name,
+    input: payload.value,
+    inst,
+    path: [...(inst._zod.def.path ?? [])],
+  });
+}

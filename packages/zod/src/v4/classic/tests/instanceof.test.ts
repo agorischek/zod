@@ -27,6 +27,18 @@ test("instanceof", async () => {
   expectTypeOf<Test>().toEqualTypeOf<z.infer<typeof TestSchema>>();
 });
 
+test("instanceof reports an invalid_type issue", () => {
+  class Test {}
+  const result = z.instanceof(Test).safeParse({});
+
+  expect(result).toMatchObject({
+    success: false,
+    error: {
+      issues: [{ code: "invalid_type", expected: "Test", path: [] }],
+    },
+  });
+});
+
 test("instanceof fatal", () => {
   const schema = z.instanceof(Date).refine((d) => d.toString());
   const res = schema.safeParse(null);
