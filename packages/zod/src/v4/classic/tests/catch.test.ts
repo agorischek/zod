@@ -253,6 +253,19 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("catch context preserves input before coercion", async () => {
+  const inputs: unknown[] = [];
+  const catchInput = (ctx: z.core.$ZodCatchCtx) => {
+    inputs.push(ctx.value, ctx.input);
+    return 0;
+  };
+
+  z.coerce.number().min(10).catch(catchInput).parse("5");
+  await z.coerce.number().refine(async () => false).catch(catchInput).parseAsync("6");
+
+  expect(inputs).toEqual(["5", "5", "6", "6"]);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
