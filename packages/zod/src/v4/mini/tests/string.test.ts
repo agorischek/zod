@@ -336,8 +336,16 @@ test("z.jwt", () => {
 });
 
 test("z.hash generic format", () => {
-  expect(z.hash("sha256").parse("a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3")).toBe(
-    "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"
+  const hex = "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3";
+  const base64 = `${"A".repeat(43)}=`;
+
+  expect(z.hash("sha256").parse(hex)).toBe(hex);
+  expect(z.hash("sha256", { enc: "base64" }).parse(base64)).toBe(base64);
+  expect(z.safeParse(z.hash("sha256", { error: "invalid hash" }), "invalid").error!.issues[0].message).toBe(
+    "invalid hash"
+  );
+  expect(() => z.hash("sha256", { enc: "unknown" as "hex" })).toThrowError(
+    "Unrecognized hash format: sha256_unknown"
   );
 
   // --- Type-level checks (ensure the literal format string is encoded in the return type)

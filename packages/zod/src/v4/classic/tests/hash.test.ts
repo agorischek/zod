@@ -62,7 +62,9 @@ test("hash() API — types and runtime across all alg/enc combinations", async (
     expect(() => hash(alg, { enc: "base64url" }).parse(base64url + "!")).toThrow();
 
     // Param object present but enc omitted should still default to hex at runtime
-    const schemaWithEmptyParams = hash(alg, {} as any);
+    const schemaWithEmptyParams = hash(alg, {});
     expect(schemaWithEmptyParams.parse(hex)).toBe(hex);
   }
+
+  expect(() => hash("unknown" as "md5")).toThrowError("Unrecognized hash format: unknown_hex");
 });
