@@ -871,8 +871,7 @@ export function finalizeIssue(
 export function getSizableOrigin(input: any): "set" | "map" | "file" | "unknown" {
   if (input instanceof Set) return "set";
   if (input instanceof Map) return "map";
-  // @ts-ignore
-  if (input instanceof File) return "file";
+  if (typeof File !== "undefined" && input instanceof File) return "file";
   return "unknown";
 }
 
