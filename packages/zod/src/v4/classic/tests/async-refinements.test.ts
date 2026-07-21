@@ -2,10 +2,20 @@ import { expect, test } from "vitest";
 
 import * as z from "zod/v4";
 
-test("async refine .parse()", async () => {
-  // throws ZodAsyncError
-  const s1 = z.string().refine(async (_val) => true);
-  expect(() => s1.safeParse("asdf")).toThrow();
+test("sync parse methods reject async refinements", () => {
+  const schema = z.string().refine(async (_val) => true);
+  const message = "Encountered Promise during synchronous parse. Use .parseAsync() instead.";
+
+  expect(() => schema.parse("asdf")).toThrow(message);
+  expect(() => schema.safeParse("asdf")).toThrow(message);
+});
+
+test("async transforms preserve sync and async parse behavior", async () => {
+  const schema = z.string().transform(async (value) => value.length);
+  const message = "Encountered Promise during synchronous parse. Use .parseAsync() instead.";
+
+  expect(() => schema.parse("asdf")).toThrow(message);
+  await expect(schema.parseAsync("asdf")).resolves.toBe(4);
 });
 
 test("async refine", async () => {
