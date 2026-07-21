@@ -32,6 +32,23 @@ test("type inference", () => {
   expectTypeOf<recordWithTypescriptEnum>().toEqualTypeOf<Record<Enum, string>>();
 });
 
+test("exhaustive records reject unrecognized symbol keys", () => {
+  const extra = Symbol("extra");
+  const schema = z.record(z.literal("key"), z.string());
+
+  const value = { key: "value" };
+  expect(schema.parse(value)).toEqual(value);
+
+  const result = schema.safeParse({ ...value, [extra]: "extra" });
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues[0]).toMatchObject({
+      code: "unrecognized_keys",
+      keys: ["Symbol(extra)"],
+    });
+  }
+});
+
 test("enum exhaustiveness", () => {
   const schema = z.record(z.enum(["Tuna", "Salmon"]), z.string());
   expect(
