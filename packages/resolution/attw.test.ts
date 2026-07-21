@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
@@ -6,6 +6,59 @@ import { describe, expect, it } from "vitest";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const zodPackageRoot = path.join(__dirname, "../zod");
+
+type ConditionalExport = {
+  "@zod/source": string;
+  types: string;
+  import: string;
+  require: string;
+};
+
+type PackageManifest = {
+  zshy: { exports: Record<string, string> };
+  exports: Record<string, string | ConditionalExport>;
+};
+
+type JsrManifest = {
+  exports: Record<string, string>;
+};
+
+function readJson<T>(filename: string): T {
+  return JSON.parse(readFileSync(path.join(zodPackageRoot, filename), "utf8")) as T;
+}
+
+describe("Zod package boundary", () => {
+  const packageJson = readJson<PackageManifest>("package.json");
+  const jsrJson = readJson<JsrManifest>("jsr.json");
+
+  it("keeps npm source conditions aligned with zshy entrypoints", () => {
+    const npmSourceExports = Object.fromEntries(
+      Object.entries(packageJson.exports).map(([subpath, target]) => [
+        subpath,
+        typeof target === "string" ? target : target["@zod/source"],
+      ])
+    );
+
+    expect(npmSourceExports).toEqual(packageJson.zshy.exports);
+  });
+
+  it("keeps JSR entrypoints aligned and exports every locale", () => {
+    const fixedExports = Object.fromEntries(
+      Object.entries(packageJson.zshy.exports).filter(([subpath]) => subpath !== "./v4/locales/*")
+    );
+    const localeExports = Object.fromEntries(
+      readdirSync(path.join(zodPackageRoot, "src/v4/locales"), { withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name.endsWith(".ts"))
+        .map((entry) => {
+          const locale = entry.name.slice(0, -3);
+          return [`./v4/locales/${locale}`, `./src/v4/locales/${entry.name}`];
+        })
+    );
+
+    expect(jsrJson.exports).toEqual({ ...fixedExports, ...localeExports });
+  });
+});
 
 describe("Are The Types Wrong (attw) tests", () => {
   it("should run attw --pack node_modules/zod and check output", async () => {
