@@ -1,3 +1,4 @@
+import { base64urlToBase64 } from "./base64.js";
 import type * as checks from "./checks.js";
 import { globalConfig } from "./core.js";
 import type { $ZodConfig } from "./core.js";
@@ -950,9 +951,7 @@ export function uint8ArrayToBase64(bytes: Uint8Array): string {
 }
 
 export function base64urlToUint8Array(base64url: string): InstanceType<typeof Uint8Array> {
-  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
-  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
-  return base64ToUint8Array(base64 + padding);
+  return base64ToUint8Array(base64urlToBase64(base64url));
 }
 
 export function uint8ArrayToBase64url(bytes: Uint8Array): string {
