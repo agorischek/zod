@@ -23,6 +23,17 @@ test("enum from const object", () => {
   expectTypeOf<fruitEnum>().toEqualTypeOf<"apple" | "banana">();
 });
 
+test("enum from const object with numeric key", () => {
+  const Codes = {
+    1: "one",
+    One: 1,
+  } as const;
+  const codeEnum = z.enum(Codes);
+
+  expect(codeEnum.parse("one")).toBe("one");
+  expect(codeEnum.parse(1)).toBe(1);
+});
+
 test("enum from native enum", () => {
   enum Fruits {
     Apple = "apple",
