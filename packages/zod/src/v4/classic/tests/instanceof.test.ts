@@ -33,6 +33,18 @@ test("instanceof fatal", () => {
   expect(res.success).toBe(false);
 });
 
+test("instanceof reports invalid_type", () => {
+  class Test {}
+  const result = z.instanceof(Test).safeParse({});
+
+  expect(result).toMatchObject({
+    success: false,
+    error: {
+      issues: [{ code: "invalid_type", expected: "Test", path: [] }],
+    },
+  });
+});
+
 test("instanceof respects customError", () => {
   class Test {
     name!: string;
