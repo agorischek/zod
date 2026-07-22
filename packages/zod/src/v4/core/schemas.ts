@@ -1868,6 +1868,7 @@ function handleCatchall(
   const isOptionalIn = _catchall.optin === "optional";
   const isOptionalOut = _catchall.optout === "optional";
   for (const key in input) {
+    if (!Object.prototype.hasOwnProperty.call(input, key)) continue;
     // skip __proto__ so it can't replace the result prototype via the
     // assignment setter on the plain {} we build into
     if (key === "__proto__") continue;
