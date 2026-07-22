@@ -50,6 +50,18 @@ test("invalid parse", () => {
   expect(result.issues[0].path).toEqual([]);
 });
 
+test("normalizes sync and async validation results", async () => {
+  const syncSchema = z.string();
+  const syncSuccess = syncSchema["~standard"].validate("hello");
+  const syncFailure = syncSchema["~standard"].validate(1234);
+  const asyncSchema = z.string().refine(async (value) => value.length > 3);
+
+  expect(syncSuccess).toEqual({ value: "hello" });
+  expect(syncFailure).toMatchObject({ issues: [{ code: "invalid_type", path: [] }] });
+  expect(await asyncSchema["~standard"].validate("hello")).toEqual({ value: "hello" });
+  expect(await asyncSchema["~standard"].validate("no")).toMatchObject({ issues: [{ code: "custom", path: [] }] });
+});
+
 test("valid parse async", async () => {
   const schema = z.string().refine(async () => true);
   const _result = schema["~standard"].validate("hello");

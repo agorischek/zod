@@ -56,6 +56,16 @@ test("length checks", async () => {
   `);
 });
 
+test("normalizes sync and async validation results", async () => {
+  const syncSchema = z.string();
+  const asyncSchema = z.string().refine(async (value) => value.length > 3);
+
+  expect(syncSchema["~standard"].validate("hello")).toEqual({ value: "hello" });
+  expect(syncSchema["~standard"].validate(1234)).toMatchObject({ issues: [{ code: "invalid_type", path: [] }] });
+  expect(await asyncSchema["~standard"].validate("hello")).toEqual({ value: "hello" });
+  expect(await asyncSchema["~standard"].validate("no")).toMatchObject({ issues: [{ code: "custom", path: [] }] });
+});
+
 test("schemas conform to StandardJSONSchemaV1", async () => {
   const schema = z.codec(z.string(), z.number(), {
     decode: (str) => Number.parseFloat(str),
