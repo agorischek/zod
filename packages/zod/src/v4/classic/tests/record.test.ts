@@ -333,6 +333,18 @@ test("surfaces key schema refinement failures as invalid_key", () => {
   `);
 });
 
+test("exhaustive record rejects unrecognized symbol keys", () => {
+  const expected = Symbol("expected");
+  const unexpected = Symbol("unexpected");
+  const schema = z.record(z.literal(expected), z.string());
+  const result = schema.safeParse({ [expected]: "ok", [unexpected]: "nope" });
+
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues).toMatchObject([{ code: "invalid_key", path: [unexpected] }]);
+  }
+});
+
 test("string record parse - pass", () => {
   const schema = z.record(z.string(), z.boolean());
   schema.parse({
