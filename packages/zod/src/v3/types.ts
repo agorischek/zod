@@ -32,6 +32,7 @@ import {
 import type { partialUtil } from "./helpers/partialUtil.js";
 import type { Primitive } from "./helpers/typeAliases.js";
 import { util, ZodParsedType, getParsedType, type objectUtil } from "./helpers/util.js";
+import { toStandardSchemaResult } from "../shared/standard-schema.js";
 import type { StandardSchemaV1 } from "./standard-schema.js";
 
 ///////////////////////////////////////
@@ -260,13 +261,11 @@ export abstract class ZodType<Output = any, Def extends ZodTypeDef = ZodTypeDef,
     if (!(this["~standard"] as any).async) {
       try {
         const result = this._parseSync({ data, path: [], parent: ctx });
-        return isValid(result)
-          ? {
-              value: result.value,
-            }
-          : {
-              issues: ctx.common.issues,
-            };
+        return toStandardSchemaResult(
+          isValid(result)
+            ? { success: true, data: result.value }
+            : { success: false, error: { issues: ctx.common.issues } }
+        );
       } catch (err: any) {
         if ((err as Error)?.message?.toLowerCase()?.includes("encountered")) {
           (this["~standard"] as any).async = true;
@@ -279,13 +278,11 @@ export abstract class ZodType<Output = any, Def extends ZodTypeDef = ZodTypeDef,
     }
 
     return this._parseAsync({ data, path: [], parent: ctx }).then((result) =>
-      isValid(result)
-        ? {
-            value: result.value,
-          }
-        : {
-            issues: ctx.common.issues,
-          }
+      toStandardSchemaResult(
+        isValid(result)
+          ? { success: true, data: result.value }
+          : { success: false, error: { issues: ctx.common.issues } }
+      )
     );
   }
 
