@@ -557,6 +557,16 @@ test("null prototype", () => {
   expect(schema.parse(obj)).toEqual({ a: "foo" });
 });
 
+test("catchall ignores inherited enumerable properties", () => {
+  const input = Object.assign(Object.create({ inherited: "value" }), { own: "value" });
+
+  for (const jitless of [false, true]) {
+    const params = { jitless };
+    expect(z.looseObject({ own: z.string() }).parse(input, params)).toEqual({ own: "value" });
+    expect(z.strictObject({ own: z.string() }).parse(input, params)).toEqual({ own: "value" });
+  }
+});
+
 test("empty objects", () => {
   const A = z.looseObject({});
   type Ain = z.input<typeof A>;
