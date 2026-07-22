@@ -17,6 +17,17 @@ test("passing validations", () => {
   maxCheck.parse(beforeBenchmarkDate);
 });
 
+test("rejects Date prototype objects without an internal Date value", () => {
+  const result = z.date().safeParse(Object.create(Date.prototype));
+
+  expect(result.success).toBe(false);
+  expect(result.error!.issues[0]).toMatchObject({
+    code: "invalid_type",
+    expected: "date",
+    received: "Invalid Date",
+  });
+});
+
 test("date min", () => {
   const result = minCheck.safeParse(beforeBenchmarkDate);
 
