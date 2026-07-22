@@ -679,6 +679,7 @@ test("ulid", () => {
   expect(result).toMatchObject({ success: false });
   const tooLong = "01ARZ3NDEKTSV4RRFFQ69G5FAVA";
   expect(ulid.safeParse(tooLong)).toMatchObject({ success: false });
+  expect(ulid.safeParse("81ARZ3NDEKTSV4RRFFQ69G5FAV")).toMatchObject({ success: false });
 
   const caseInsensitive = ulid.safeParse("01arZ3nDeKTsV4RRffQ69G5FAV");
   expect(caseInsensitive.success).toEqual(true);
@@ -690,7 +691,7 @@ test("ulid", () => {
         "origin": "string",
         "code": "invalid_format",
         "format": "ulid",
-        "pattern": "/^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/",
+        "pattern": "/^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/",
         "path": [],
         "message": "Invalid ULID"
       }
