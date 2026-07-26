@@ -1632,6 +1632,28 @@ export function _refine<O = unknown, I = O>(
   return schema as any;
 }
 
+// @__NO_SIDE_EFFECTS__
+export function _instanceof<T extends typeof util.Class>(
+  Class: util.SchemaClass<schemas.$ZodCustom>,
+  cls: T,
+  params: string | $ZodCustomParams = {}
+): schemas.$ZodCustom<InstanceType<T>, InstanceType<T>> {
+  const inst = _custom<InstanceType<T>, InstanceType<T>>(Class, (data) => data instanceof cls, params);
+  inst._zod.bag.Class = cls;
+  inst._zod.check = (payload) => {
+    if (!(payload.value instanceof cls)) {
+      payload.issues.push({
+        code: "invalid_type",
+        expected: cls.name,
+        input: payload.value,
+        inst,
+        path: [...(inst._zod.def.path ?? [])],
+      });
+    }
+  };
+  return inst;
+}
+
 export type $ZodSuperRefineIssue<T extends errors.$ZodIssueBase = errors.$ZodIssue> = T extends any
   ? RawIssue<T>
   : never;
