@@ -314,6 +314,11 @@ test("jwt token", () => {
   jwt.parse(d1);
   es256jwt.parse(d1);
 
+  // URL-safe base64 characters in the header
+  const urlSafeHeader = makeJwt({ typ: "JWT", alg: "ES256", kid: "a?" }, {});
+  expect(urlSafeHeader.split(".")[0]).toContain("_");
+  es256jwt.parse(urlSafeHeader);
+
   // Invalid header
   const d2 = makeJwt({}, {});
   expect(() => jwt.parse(d2)).toThrow();
