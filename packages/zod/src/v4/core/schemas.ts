@@ -1010,13 +1010,15 @@ export function isValidJWT(token: string, algorithm: util.JWTAlgorithm | null = 
   try {
     const tokensParts = token.split(".");
     if (tokensParts.length !== 3) return false;
-    const [header] = tokensParts;
-    if (!header) return false;
+    const [header, payload] = tokensParts;
+    if (!header || !payload || !tokensParts.every(isValidBase64URL)) return false;
+    const base64 = header.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(header.length / 4) * 4, "=");
     // @ts-ignore
-    const parsedHeader = JSON.parse(atob(header));
-    if ("typ" in parsedHeader && parsedHeader?.typ !== "JWT") return false;
+    const parsedHeader = JSON.parse(atob(base64));
+    if (typeof parsedHeader !== "object" || parsedHeader === null) return false;
+    if ("typ" in parsedHeader && parsedHeader.typ !== "JWT") return false;
     if (!parsedHeader.alg) return false;
-    if (algorithm && (!("alg" in parsedHeader) || parsedHeader.alg !== algorithm)) return false;
+    if (algorithm && parsedHeader.alg !== algorithm) return false;
     return true;
   } catch {
     return false;

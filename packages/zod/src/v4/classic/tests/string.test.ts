@@ -308,6 +308,11 @@ test("jwt token", () => {
   expect(() => jwt.parse("invalid.invalid")).toThrow();
   expect(() => jwt.parse("invalid.invalid.invalid")).toThrow();
 
+  const validToken = makeJwt({ typ: "JWT", alg: "HS256" }, {});
+  const [header, payload, signature] = validToken.split(".");
+  expect(jwt.safeParse(`${header}.${payload}!.${signature}`).success).toBe(false);
+  expect(jwt.safeParse(`${header}.${payload}.${signature}!`).success).toBe(false);
+
   // Valid JWTs
   const es256jwt = z.string().jwt({ alg: "ES256" });
   const d1 = makeJwt({ typ: "JWT", alg: "ES256" }, {});
