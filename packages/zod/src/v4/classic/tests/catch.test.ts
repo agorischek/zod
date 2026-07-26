@@ -253,6 +253,19 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("catch context preserves the original input", async () => {
+  const fallback = (ctx: z.core.$ZodCatchCtx) => (ctx.value === "1.5" && ctx.input === "1.5" ? 0 : 1);
+
+  expect(z.coerce.number().int().catch(fallback).parse("1.5")).toBe(0);
+  await expect(
+    z.coerce
+      .number()
+      .refine(async (value) => Number.isInteger(value))
+      .catch(fallback)
+      .parseAsync("1.5")
+  ).resolves.toBe(0);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
