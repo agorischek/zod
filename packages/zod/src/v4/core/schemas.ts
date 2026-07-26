@@ -3164,24 +3164,36 @@ export const $ZodSet: core.$constructor<$ZodSet> = /*@__PURE__*/ core.$construct
     }
 
     const proms: Promise<any>[] = [];
+    const results: ParsePayload[] = [];
+    let index = 0;
     payload.value = new Set();
     for (const item of input) {
+      const resultIndex = index++;
       const result = def.valueType._zod.run({ value: item, issues: [] }, ctx);
       if (result instanceof Promise) {
-        proms.push(result.then((result) => handleSetResult(result, payload)));
-      } else handleSetResult(result, payload);
+        proms.push(
+          result.then((result) => {
+            results[resultIndex] = result;
+          })
+        );
+      } else results[resultIndex] = result;
     }
 
-    if (proms.length) return Promise.all(proms).then(() => payload);
-    return payload;
+    if (proms.length) {
+      return Promise.all(proms).then(() => handleSetResults(results, payload));
+    }
+    return handleSetResults(results, payload);
   };
 });
 
-function handleSetResult(result: ParsePayload, final: ParsePayload<Set<any>>) {
-  if (result.issues.length) {
-    final.issues.push(...result.issues);
+function handleSetResults(results: ParsePayload[], final: ParsePayload<Set<any>>) {
+  for (const result of results) {
+    if (result.issues.length) {
+      final.issues.push(...result.issues);
+    }
+    final.value.add(result.value);
   }
-  final.value.add(result.value);
+  return final;
 }
 
 ////////////////////////////////////////
