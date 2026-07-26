@@ -7,21 +7,21 @@ test("transform ctx.addIssue with parse", () => {
     const i = strs.indexOf(data);
     if (i === -1) {
       ctx.addIssue({
-        input: data,
         code: "custom",
         message: `${data} is not one of our allowed strings`,
       });
     }
     return data.length;
   });
-  const result = schema.safeParse("asdf");
+  const result = schema.safeParse("asdf", { reportInput: true });
   expect(result.success).toEqual(false);
   expect(result.error!).toMatchInlineSnapshot(`
     [ZodError: [
       {
         "code": "custom",
         "message": "asdf is not one of our allowed strings",
-        "path": []
+        "path": [],
+        "input": "asdf"
       }
     ]]
   `);

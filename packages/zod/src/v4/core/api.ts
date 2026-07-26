@@ -2,6 +2,7 @@ import * as checks from "./checks.js";
 import type * as core from "./core.js";
 import type * as errors from "./errors.js";
 import * as registries from "./registries.js";
+import { addIssue } from "./refinements.js";
 import * as schemas from "./schemas.js";
 import * as util from "./util.js";
 
@@ -1661,20 +1662,12 @@ export function _superRefine<T>(
   params?: $ZodSuperRefineParams
 ): checks.$ZodCheck<T> {
   const ch = _check<T>((payload) => {
-    (payload as $RefinementCtx).addIssue = (issue) => {
-      if (typeof issue === "string") {
-        payload.issues.push(util.issue(issue, payload.value, ch._zod.def));
-      } else {
-        // for Zod 3 backwards compatibility
-        const _issue: any = issue;
-        if (_issue.fatal) _issue.continue = false;
-        _issue.code ??= "custom";
-        _issue.input ??= payload.value;
-        _issue.inst ??= ch;
-        _issue.continue ??= !ch._zod.def.abort; // abort is always undefined, so this is always true...
-        payload.issues.push(util.issue(_issue));
-      }
-    };
+    (payload as $RefinementCtx).addIssue = (issue) =>
+      addIssue(payload, issue, {
+        inst: ch,
+        stringInst: ch._zod.def,
+        continueDefault: !ch._zod.def.abort,
+      });
 
     return fn(payload.value, payload as $RefinementCtx<T>);
   }, params);
