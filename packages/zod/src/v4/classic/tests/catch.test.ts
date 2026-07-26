@@ -253,6 +253,24 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("catch context preserves input when inner schema coerces", async () => {
+  const contexts: Array<{ value: unknown; input: unknown }> = [];
+  const schema = z.coerce
+    .number()
+    .max(0)
+    .catch((ctx) => {
+      contexts.push({ value: ctx.value, input: ctx.input });
+      return 0;
+    });
+
+  expect(schema.parse("1")).toBe(0);
+  expect(await schema.parseAsync("2")).toBe(0);
+  expect(contexts).toEqual([
+    { value: "1", input: "1" },
+    { value: "2", input: "2" },
+  ]);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
