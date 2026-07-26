@@ -426,6 +426,16 @@ test("url normalize with hostname and protocol constraints", () => {
   expect(() => constrainedNormalizeUrl.parse("https://other.com?key=value")).toThrow();
 });
 
+test("url constraints reset stateful regexes", () => {
+  const schema = z.url({
+    protocol: /^https$/g,
+    hostname: /^example\.com$/g,
+  });
+
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+});
+
 test("httpurl", () => {
   const httpUrl = z.url({
     protocol: /^https?$/,
@@ -790,10 +800,10 @@ test("regexp error custom message", () => {
 });
 
 test("regex lastIndex reset", () => {
-  const schema = z.string().regex(/^\d+$/g);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
+  const regex = /^\d+$/g;
+  const schema = z.string().regex(regex);
+
+  regex.lastIndex = 2;
   expect(schema.safeParse("123").success).toEqual(true);
   expect(schema.safeParse("123").success).toEqual(true);
 });
