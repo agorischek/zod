@@ -1,5 +1,19 @@
 import { expect, test } from "vitest";
 import * as z from "zod/v4";
+import * as core from "zod/v4/core";
+
+test("schema traits identify valid object shape entries", () => {
+  const valid = z.string();
+  const invalid = { _zod: { traits: new Set(["$ZodCheck"]) } };
+
+  expect(valid).toBeInstanceOf(core.$ZodType);
+  expect(invalid).not.toBeInstanceOf(core.$ZodType);
+
+  const schema = z.object({ value: invalid as any });
+  expect(() => schema.parse({ value: "test" })).toThrow(
+    'Invalid element at key "value": expected a Zod schema'
+  );
+});
 
 test("safeExtend chaining preserves and overrides properties", () => {
   const schema1 = z.object({
