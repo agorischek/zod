@@ -120,6 +120,27 @@ test("z.uppercase", () => {
 
 // filename;
 // fileType;
+// property
+
+test("z.property sync and async", async () => {
+  const syncSchema = z.object({ value: z.string() }).check(z.property("value", z.string().check(z.minLength(2))));
+  expect(z.safeParse(syncSchema, { value: "x" })).toMatchObject({
+    success: false,
+    error: { issues: [{ path: ["value"] }] },
+  });
+
+  const asyncSchema = z
+    .object({ value: z.string() })
+    .check(z.property("value", z.string().check(z.refine(async (value) => value === "valid"))));
+
+  expect(() => z.parse(asyncSchema, { value: "valid" })).toThrow();
+  await expect(z.parseAsync(asyncSchema, { value: "valid" })).resolves.toEqual({ value: "valid" });
+  await expect(z.safeParseAsync(asyncSchema, { value: "invalid" })).resolves.toMatchObject({
+    success: false,
+    error: { issues: [{ path: ["value"] }] },
+  });
+});
+
 // overwrite;
 test("z.overwrite", () => {
   const a = z.string().check(z.overwrite((val) => val.toUpperCase()));
