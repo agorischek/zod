@@ -117,6 +117,22 @@ test("record validates enumerable Symbol keys and skips non-enumerable Symbol ke
   }
 });
 
+test("exhaustive record rejects enumerable Symbol keys", () => {
+  const extra = Symbol("extra");
+  const schema = z.record(z.literal("key"), z.string());
+  const result = schema.safeParse({ key: "value", [extra]: "unexpected" });
+
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues).toHaveLength(1);
+    expect(result.error.issues[0]).toMatchObject({
+      code: "invalid_key",
+      origin: "record",
+      path: [extra],
+    });
+  }
+});
+
 test("z.json() accepts z.toJSONSchema() output (issue #5714)", () => {
   const schema = z.object({ name: z.string() });
   const jsonSchema = z.toJSONSchema(schema);
