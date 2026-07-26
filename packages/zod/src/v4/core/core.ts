@@ -4,6 +4,11 @@ import type { Class } from "./util.js";
 //////////////////////////////   CONSTRUCTORS   ///////////////////////////////////////
 
 type ZodTrait = { _zod: { def: any; [k: string]: any } };
+
+/** @internal */
+export function hasZodTrait(value: unknown, trait: string): value is ZodTrait {
+  return !!(value as ZodTrait | null | undefined)?._zod?.traits?.has(trait);
+}
 export interface $constructor<T extends ZodTrait, D = T["_zod"]["def"]> {
   new (def: D): T;
   init(inst: T, def: D): asserts inst is T;
@@ -69,7 +74,7 @@ export /*@__NO_SIDE_EFFECTS__*/ function $constructor<T extends ZodTrait, D = T[
   Object.defineProperty(_, Symbol.hasInstance, {
     value: (inst: any) => {
       if (params?.Parent && inst instanceof params.Parent) return true;
-      return inst?._zod?.traits?.has(name);
+      return hasZodTrait(inst, name);
     },
   });
   Object.defineProperty(_, "name", { value: name });
