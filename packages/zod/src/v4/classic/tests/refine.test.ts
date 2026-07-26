@@ -330,11 +330,15 @@ describe("superRefine functionality", () => {
       ctx.addIssue("bad stuff");
     });
 
-    const result = schema.safeParse("asdf");
+    const result = schema.safeParse("asdf", { reportInput: true });
     expect(result.success).toEqual(false);
     if (!result.success) {
       expect(result.error.issues).toHaveLength(1);
-      expect(result.error.issues[0].message).toEqual("bad stuff");
+      expect(result.error.issues[0]).toMatchObject({
+        code: "custom",
+        input: "asdf",
+        message: "bad stuff",
+      });
     }
   });
 
