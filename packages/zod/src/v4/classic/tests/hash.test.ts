@@ -66,3 +66,10 @@ test("hash() API — types and runtime across all alg/enc combinations", async (
     expect(schemaWithEmptyParams.parse(hex)).toBe(hex);
   }
 });
+
+test("hash() rejects unsupported runtime formats", () => {
+  expect(() => (hash as any)("sha3")).toThrow("Unrecognized hash format: sha3_hex");
+  expect(() => (hash as any)("sha256", { enc: "binary" })).toThrow(
+    "Unrecognized hash format: sha256_binary"
+  );
+});
