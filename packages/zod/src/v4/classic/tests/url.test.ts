@@ -6,6 +6,14 @@ test("type inference", () => {
   expectTypeOf<z.infer<typeof schema>>().toEqualTypeOf<string[]>();
 });
 
+test("url regexes reset lastIndex", () => {
+  const schema = z.url({ hostname: /^example\.com$/g, protocol: /^https$/g });
+
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+});
+
 test("url regex", () => {
   expect((z.url({ hostname: /^example\.com$/ }).safeParse("http://example.org/").error?.issues[0] as any).pattern).toBe(
     "^example\\.com$"
