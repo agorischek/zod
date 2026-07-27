@@ -748,6 +748,16 @@ export const $ZodCheckLengthEquals: core.$constructor<$ZodCheckLengthEquals> = /
 /////////////////////////////////////////////
 /////    $ZodCheckStringFormatRegex    /////
 /////////////////////////////////////////////
+function testPattern(pattern: RegExp, value: string): boolean {
+  const lastIndex = pattern.lastIndex;
+  pattern.lastIndex = 0;
+  try {
+    return pattern.test(value);
+  } finally {
+    pattern.lastIndex = lastIndex;
+  }
+}
+
 export type $ZodStringFormats =
   | "email"
   | "url"
@@ -810,8 +820,7 @@ export const $ZodCheckStringFormat: core.$constructor<$ZodCheckStringFormat> = /
 
     if (def.pattern)
       inst._zod.check ??= (payload) => {
-        def.pattern!.lastIndex = 0;
-        if (def.pattern!.test(payload.value)) return;
+        if (testPattern(def.pattern!, payload.value)) return;
         payload.issues.push({
           origin: "string",
           code: "invalid_format",
@@ -849,8 +858,7 @@ export const $ZodCheckRegex: core.$constructor<$ZodCheckRegex> = /*@__PURE__*/ c
     $ZodCheckStringFormat.init(inst, def);
 
     inst._zod.check = (payload) => {
-      def.pattern.lastIndex = 0;
-      if (def.pattern.test(payload.value)) return;
+      if (testPattern(def.pattern, payload.value)) return;
       payload.issues.push({
         origin: "string",
         code: "invalid_format",
