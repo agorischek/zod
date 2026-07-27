@@ -37,6 +37,7 @@
       ".": "./src/index.ts",
       "./mini": "./src/mini/index.ts",
       "./locales": "./src/locales/index.ts",
+      "./locales/*": "./src/v4/locales/*",
       "./v3": "./src/v3/index.ts",
       "./v4": "./src/v4/index.ts",
       "./v4-mini": "./src/v4-mini/index.ts",
@@ -68,6 +69,12 @@
       "types": "./locales/index.d.cts",
       "import": "./locales/index.js",
       "require": "./locales/index.cjs"
+    },
+    "./locales/*": {
+      "@zod/source": "./src/v4/locales/*",
+      "types": "./v4/locales/*",
+      "import": "./v4/locales/*",
+      "require": "./v4/locales/*"
     },
     "./v3": {
       "@zod/source": "./src/v3/index.ts",
