@@ -426,6 +426,19 @@ test("url normalize with hostname and protocol constraints", () => {
   expect(() => constrainedNormalizeUrl.parse("https://other.com?key=value")).toThrow();
 });
 
+test("url constraints reset stateful regexes", () => {
+  const hostname = /^example\.com$/g;
+  const protocol = /^https$/y;
+  const url = z.url({ hostname, protocol });
+
+  hostname.lastIndex = 4;
+  protocol.lastIndex = 2;
+  expect(url.safeParse("https://example.com").success).toBe(true);
+  expect(url.safeParse("https://example.com").success).toBe(true);
+  expect(url.safeParse("http://example.com").success).toBe(false);
+  expect(url.safeParse("https://other.com").success).toBe(false);
+});
+
 test("httpurl", () => {
   const httpUrl = z.url({
     protocol: /^https?$/,
