@@ -1975,13 +1975,7 @@ function _enum<const T extends readonly string[]>(
 ): ZodEnum<util.ToEnum<T[number]>>;
 function _enum<const T extends util.EnumLike>(entries: T, params?: string | core.$ZodEnumParams): ZodEnum<T>;
 function _enum(values: any, params?: string | core.$ZodEnumParams) {
-  const entries: any = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
-
-  return new ZodEnum({
-    type: "enum",
-    entries,
-    ...util.normalizeParams(params),
-  }) as any;
+  return core._enum(ZodEnum, values, params) as any;
 }
 export { _enum as enum };
 

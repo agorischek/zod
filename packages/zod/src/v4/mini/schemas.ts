@@ -1293,13 +1293,7 @@ function _enum<const T extends readonly string[]>(
 function _enum<T extends util.EnumLike>(entries: T, params?: string | core.$ZodEnumParams): ZodMiniEnum<T>;
 // @__NO_SIDE_EFFECTS__
 function _enum(values: any, params?: string | core.$ZodEnumParams) {
-  const entries: any = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
-
-  return new ZodMiniEnum({
-    type: "enum",
-    entries,
-    ...util.normalizeParams(params),
-  }) as any;
+  return core._enum(ZodMiniEnum, values, params) as any;
 }
 export { _enum as enum };
 
