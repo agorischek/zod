@@ -789,13 +789,15 @@ test("regexp error custom message", () => {
   expect(() => z.string().uuid().parse("purr")).toThrow();
 });
 
-test("regex lastIndex reset", () => {
-  const schema = z.string().regex(/^\d+$/g);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
-  expect(schema.safeParse("123").success).toEqual(true);
+test("regex preserves lastIndex", () => {
+  const pattern = /^\d+$/g;
+  const schema = z.string().regex(pattern);
+  pattern.lastIndex = 2;
+
+  expect(schema.safeParse("123").success).toBe(true);
+  expect(pattern.lastIndex).toBe(2);
+  expect(schema.safeParse("abc").success).toBe(false);
+  expect(pattern.lastIndex).toBe(2);
 });
 
 test("format", () => {
