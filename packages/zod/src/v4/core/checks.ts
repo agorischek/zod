@@ -811,7 +811,9 @@ export const $ZodCheckStringFormat: core.$constructor<$ZodCheckStringFormat> = /
     if (def.pattern)
       inst._zod.check ??= (payload) => {
         def.pattern!.lastIndex = 0;
-        if (def.pattern!.test(payload.value)) return;
+        const isMatch = def.pattern!.test(payload.value);
+        def.pattern!.lastIndex = 0;
+        if (isMatch) return;
         payload.issues.push({
           origin: "string",
           code: "invalid_format",
@@ -850,7 +852,9 @@ export const $ZodCheckRegex: core.$constructor<$ZodCheckRegex> = /*@__PURE__*/ c
 
     inst._zod.check = (payload) => {
       def.pattern.lastIndex = 0;
-      if (def.pattern.test(payload.value)) return;
+      const isMatch = def.pattern.test(payload.value);
+      def.pattern.lastIndex = 0;
+      if (isMatch) return;
       payload.issues.push({
         origin: "string",
         code: "invalid_format",
