@@ -30,6 +30,17 @@ test("types", () => {
   expectTypeOf(z.file().parse(new File([], "test.txt"))).toEqualTypeOf(new File([], "test.txt"));
 });
 
+test("invalid input without global File", () => {
+  Reflect.deleteProperty(globalThis, "File");
+
+  expect(z.file().safeParse("not a file")).toMatchObject({
+    success: false,
+    error: {
+      issues: [{ code: "invalid_type", expected: "file" }],
+    },
+  });
+});
+
 test("failing validations", () => {
   expect(minCheck.safeParse(new File(["1234"], "test.txt"))).toMatchInlineSnapshot(`
     {
