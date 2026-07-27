@@ -65,4 +65,8 @@ test("hash() API — types and runtime across all alg/enc combinations", async (
     const schemaWithEmptyParams = hash(alg, {} as any);
     expect(schemaWithEmptyParams.parse(hex)).toBe(hex);
   }
+
+  expect(() => hash("sha256", { enc: "invalid" } as any)).toThrow(
+    "Unrecognized hash format: sha256_invalid"
+  );
 });
