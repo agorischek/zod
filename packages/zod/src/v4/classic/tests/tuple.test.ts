@@ -407,6 +407,20 @@ test("sparse array input", () => {
   expect(() => schema.parse(new Array(2))).toThrow();
 });
 
+test("tuple with rest rejects omitted required permissive items", () => {
+  const schema = z.tuple([z.string(), z.any()]).rest(z.boolean());
+  const result = schema.safeParse(["alpha"]);
+
+  expect(result.success).toBe(false);
+  expect(result.error!.issues).toMatchObject([
+    {
+      code: "too_small",
+      minimum: 2,
+      origin: "array",
+    },
+  ]);
+});
+
 test("under-length tuple emits a single too_small with optStart minimum", () => {
   const allRequired = z.tuple([z.string(), z.string()]);
   expect(allRequired.safeParse(["a"]).error!.issues).toMatchInlineSnapshot(`

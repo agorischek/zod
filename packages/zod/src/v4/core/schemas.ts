@@ -2685,28 +2685,26 @@ export const $ZodTuple: core.$constructor<$ZodTuple> = /*@__PURE__*/ core.$const
     const optinStart = getTupleOptStart(items, "optin");
     const optoutStart = getTupleOptStart(items, "optout");
 
-    if (!def.rest) {
-      if (input.length < optinStart) {
-        payload.issues.push({
-          code: "too_small",
-          minimum: optinStart,
-          inclusive: true,
-          input,
-          inst,
-          origin: "array" as const,
-        });
-        return payload;
-      }
-      if (input.length > items.length) {
-        payload.issues.push({
-          code: "too_big",
-          maximum: items.length,
-          inclusive: true,
-          input,
-          inst,
-          origin: "array" as const,
-        });
-      }
+    if (input.length < optinStart) {
+      payload.issues.push({
+        code: "too_small",
+        minimum: optinStart,
+        inclusive: true,
+        input,
+        inst,
+        origin: "array" as const,
+      });
+      return payload;
+    }
+    if (!def.rest && input.length > items.length) {
+      payload.issues.push({
+        code: "too_big",
+        maximum: items.length,
+        inclusive: true,
+        input,
+        inst,
+        origin: "array" as const,
+      });
     }
 
     // Run every item in parallel, collecting results into an indexed
