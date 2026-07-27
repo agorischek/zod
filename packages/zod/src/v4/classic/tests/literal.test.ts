@@ -15,6 +15,16 @@ test("passing validations", () => {
   literalTrue.parse(true);
 });
 
+test("literal factory normalizes scalar and array inputs", () => {
+  const scalar = z.literal("tuna");
+  const multiple = z.literal(["tuna", "salmon"]);
+
+  expect(scalar.values).toEqual(new Set(["tuna"]));
+  expect(multiple.values).toEqual(new Set(["tuna", "salmon"]));
+  expect(multiple.safeParse("salmon").success).toBe(true);
+  expect(multiple.safeParse("shark").success).toBe(false);
+});
+
 test("failing validations", () => {
   expect(() => literalTuna.parse("shark")).toThrow();
   expect(() => literalFortyTwo.parse(43)).toThrow();

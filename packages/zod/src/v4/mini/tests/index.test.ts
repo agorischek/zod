@@ -423,6 +423,11 @@ test("z.enum", () => {
   expect(() => z.parse(a, "D")).toThrow();
   expect(() => z.parse(a, 123)).toThrow();
 
+  const fromObject = z.enum({ A: "alpha", B: "beta" } as const);
+  expect(fromObject.options).toEqual(["alpha", "beta"]);
+  expect(z.safeParse(fromObject, "alpha").success).toBe(true);
+  expect(z.safeParse(fromObject, "A").success).toBe(false);
+
   // expect(a.enum.A).toEqual("A");
   // expect(a.enum.B).toEqual("B");
   // expect(a.enum.C).toEqual("C");
@@ -481,7 +486,9 @@ test("z.literal", () => {
   expect(() => z.parse(a, "world")).toThrow();
   expect(() => z.parse(a, 123)).toThrow();
 
-  z.literal(["adf"] as const);
+  const multiple = z.literal(["hello", "world"] as const);
+  expect(z.parse(multiple, "world")).toEqual("world");
+  expect(z.safeParse(multiple, "other").success).toBe(false);
 });
 
 test("z.file", () => {
