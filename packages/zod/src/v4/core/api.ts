@@ -1787,9 +1787,9 @@ export function _stringbool(
     }) as any,
     reverseTransform: ((input: boolean, _payload: schemas.ParsePayload<boolean>) => {
       if (input === true) {
-        return truthyArray[0] || "true";
+        return truthyArray[0] ?? "true";
       } else {
-        return falsyArray[0] || "false";
+        return falsyArray[0] ?? "false";
       }
     }) as any,
     error: params.error,
