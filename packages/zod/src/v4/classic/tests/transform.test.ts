@@ -27,6 +27,42 @@ test("transform ctx.addIssue with parse", () => {
   `);
 });
 
+test("transform ctx.addIssue preserves shorthand and explicit continuation", () => {
+  let shorthandContinued = false;
+  const shorthand = z
+    .transform((val, ctx) => {
+      ctx.addIssue("short error");
+      return val;
+    })
+    .pipe(
+      z.transform((val) => {
+        shorthandContinued = true;
+        return val;
+      })
+    );
+
+  const shorthandResult = shorthand.safeParse("test");
+  expect(shorthandContinued).toBe(false);
+  expect(shorthandResult.error?.issues[0]).toMatchObject({ code: "custom", message: "short error" });
+
+  let explicitContinued = false;
+  const continuable = z
+    .transform((val, ctx) => {
+      ctx.addIssue({ code: "custom", message: "continuable error", continue: true });
+      return val;
+    })
+    .pipe(
+      z.transform((val) => {
+        explicitContinued = true;
+        return val;
+      })
+    );
+
+  const continuableResult = continuable.safeParse("test");
+  expect(explicitContinued).toBe(true);
+  expect(continuableResult.error?.issues[0]).toMatchObject({ code: "custom", message: "continuable error" });
+});
+
 test("transform ctx.addIssue with parseAsync", async () => {
   const strs = ["foo", "bar"];
 

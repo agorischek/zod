@@ -906,6 +906,33 @@ export function parsedType(data: unknown): errors.$ZodInvalidTypeExpected {
 }
 
 //////////    REFINES     //////////
+export function addIssueToContext(
+  payload: schemas.ParsePayload,
+  issueInput: string | Record<string, unknown>,
+  inst: schemas.$ZodType | checks.$ZodCheck,
+  defaultContinue?: boolean
+): void {
+  if (typeof issueInput === "string") {
+    payload.issues.push(issue(issueInput, payload.value, inst._zod.def));
+    return;
+  }
+
+  // Support the Zod 3 `fatal` flag while normalizing modern issue fields.
+  const issueData = issueInput as Record<string, unknown> & {
+    code?: errors.$ZodIssue["code"];
+    continue?: boolean;
+    fatal?: boolean;
+    input?: unknown;
+    inst?: schemas.$ZodType | checks.$ZodCheck;
+  };
+  if (issueData.fatal) issueData.continue = false;
+  issueData.code ??= "custom";
+  issueData.input ??= payload.value;
+  issueData.inst ??= inst;
+  if (defaultContinue !== undefined) issueData.continue ??= defaultContinue;
+  payload.issues.push(issue(issueData as errors.$ZodRawIssue));
+}
+
 export function issue(_iss: string, input: any, inst: any): errors.$ZodRawIssue;
 export function issue(_iss: errors.$ZodRawIssue): errors.$ZodRawIssue;
 export function issue(...args: [string | errors.$ZodRawIssue, any?, any?]): errors.$ZodRawIssue {
