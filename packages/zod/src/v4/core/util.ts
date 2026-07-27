@@ -421,6 +421,12 @@ export function numKeys(data: any): number {
   return keyCount;
 }
 
+export function classifyNumber(input: unknown): "finite" | "nan" | "infinite" | "not_number" {
+  if (typeof input !== "number") return "not_number";
+  if (Number.isNaN(input)) return "nan";
+  return Number.isFinite(input) ? "finite" : "infinite";
+}
+
 export const getParsedType = (data: any): ParsedTypes => {
   const t = typeof data;
 
@@ -432,7 +438,7 @@ export const getParsedType = (data: any): ParsedTypes => {
       return "string";
 
     case "number":
-      return Number.isNaN(data) ? "nan" : "number";
+      return classifyNumber(data) === "nan" ? "nan" : "number";
 
     case "boolean":
       return "boolean";
@@ -886,7 +892,7 @@ export function parsedType(data: unknown): errors.$ZodInvalidTypeExpected {
   const t = typeof data;
   switch (t) {
     case "number": {
-      return Number.isNaN(data) ? "nan" : "number";
+      return classifyNumber(data) === "nan" ? "nan" : "number";
     }
     case "object": {
       if (data === null) {
