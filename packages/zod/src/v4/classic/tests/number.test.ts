@@ -239,15 +239,15 @@ test(".safe() validation", () => {
 });
 
 test("min value getters", () => {
-  expect(z.number().minValue).toBeNull;
-  expect(z.number().lt(5).minValue).toBeNull;
-  expect(z.number().lte(5).minValue).toBeNull;
-  expect(z.number().max(5).minValue).toBeNull;
-  expect(z.number().negative().minValue).toBeNull;
-  expect(z.number().nonpositive().minValue).toBeNull;
-  expect(z.number().int().minValue).toBeNull;
-  expect(z.number().multipleOf(5).minValue).toBeNull;
-  expect(z.number().finite().minValue).toBeNull;
+  expect(z.number().minValue).toBeNull();
+  expect(z.number().lt(5).minValue).toBeNull();
+  expect(z.number().lte(5).minValue).toBeNull();
+  expect(z.number().max(5).minValue).toBeNull();
+  expect(z.number().negative().minValue).toBeNull();
+  expect(z.number().nonpositive().minValue).toBeNull();
+  expect(z.number().int().minValue).toBeNull();
+  expect(z.number().multipleOf(5).minValue).toBeNull();
+  expect(z.number().finite().minValue).toBeNull();
   expect(z.number().gt(5).minValue).toEqual(5);
   expect(z.number().gte(5).minValue).toEqual(5);
   expect(z.number().min(5).minValue).toEqual(5);
@@ -258,15 +258,15 @@ test("min value getters", () => {
 });
 
 test("max value getters", () => {
-  expect(z.number().maxValue).toBeNull;
-  expect(z.number().gt(5).maxValue).toBeNull;
-  expect(z.number().gte(5).maxValue).toBeNull;
-  expect(z.number().min(5).maxValue).toBeNull;
-  expect(z.number().positive().maxValue).toBeNull;
-  expect(z.number().nonnegative().maxValue).toBeNull;
-  expect(z.number().int().minValue).toBeNull;
-  expect(z.number().multipleOf(5).minValue).toBeNull;
-  expect(z.number().finite().minValue).toBeNull;
+  expect(z.number().maxValue).toBeNull();
+  expect(z.number().gt(5).maxValue).toBeNull();
+  expect(z.number().gte(5).maxValue).toBeNull();
+  expect(z.number().min(5).maxValue).toBeNull();
+  expect(z.number().positive().maxValue).toBeNull();
+  expect(z.number().nonnegative().maxValue).toBeNull();
+  expect(z.number().int().minValue).toBeNull();
+  expect(z.number().multipleOf(5).minValue).toBeNull();
+  expect(z.number().finite().minValue).toBeNull();
   expect(z.number().lt(5).maxValue).toEqual(5);
   expect(z.number().lte(5).maxValue).toEqual(5);
   expect(z.number().max(5).maxValue).toEqual(5);
