@@ -3163,16 +3163,25 @@ export const $ZodSet: core.$constructor<$ZodSet> = /*@__PURE__*/ core.$construct
       return payload;
     }
 
-    const proms: Promise<any>[] = [];
+    let isAsync = false;
+    const results: util.MaybeAsync<ParsePayload>[] = [];
+    const syncResults: ParsePayload[] = [];
     payload.value = new Set();
     for (const item of input) {
       const result = def.valueType._zod.run({ value: item, issues: [] }, ctx);
-      if (result instanceof Promise) {
-        proms.push(result.then((result) => handleSetResult(result, payload)));
-      } else handleSetResult(result, payload);
+      if (result instanceof Promise) isAsync = true;
+      else syncResults.push(result);
+      results.push(result);
     }
 
-    if (proms.length) return Promise.all(proms).then(() => payload);
+    if (isAsync) {
+      return Promise.all(results).then((results) => {
+        for (const result of results) handleSetResult(result, payload);
+        return payload;
+      });
+    }
+
+    for (const result of syncResults) handleSetResult(result, payload);
     return payload;
   };
 });
