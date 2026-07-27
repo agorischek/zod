@@ -66,6 +66,13 @@ test("record should work with different key types and constructor field", () => 
   expect(result).toEqual({ constructor: "value1", key: "value2" });
 });
 
+test("exhaustive record keys must be own properties", () => {
+  const schema = z.record(z.literal("key"), z.string());
+  const input = Object.create({ key: "inherited" });
+
+  expect(schema.safeParse(input).success).toBe(false);
+});
+
 test("record should skip non-enumerable own properties", () => {
   const schema = z.record(z.string(), z.string());
 
