@@ -368,6 +368,7 @@ test("template literal parsing - success - basic cases", () => {
   uuid.parse("808989fd-3a6e-4af2-b607-737323a176f6");
   stringAToZ.parse("asudgaskhdgashd");
   stringStartsWith.parse("hello world");
+  stringStartsWith.parse("hello\nworld");
   stringEndsWith.parse("hello world");
   stringMax5.parse("hello");
   stringMin5.parse("hello");
@@ -581,7 +582,7 @@ test("regexes", () => {
     `"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
   );
   expect(stringAToZ._zod.pattern.source).toMatchInlineSnapshot(`"^[a-z]+$"`);
-  expect(stringStartsWith._zod.pattern.source).toMatchInlineSnapshot(`"^hello.*$"`);
+  expect(stringStartsWith._zod.pattern.source).toMatchInlineSnapshot(`"^hello[\\\\s\\\\S]*$"`);
   expect(stringEndsWith._zod.pattern.source).toMatchInlineSnapshot(`"^.*world$"`);
   expect(stringMax5._zod.pattern.source).toMatchInlineSnapshot(`"^[\\s\\S]{0,5}$"`);
   expect(stringMin5._zod.pattern.source).toMatchInlineSnapshot(`"^[\\s\\S]{5,}$"`);
@@ -760,7 +761,7 @@ test("template literal parsing - failure - issue format", () => {
       {
         "code": "invalid_format",
         "format": "template_literal",
-        "pattern": "^hello.*$",
+        "pattern": "^hello[\\\\s\\\\S]*$",
         "path": [],
         "message": "Invalid input"
       }
