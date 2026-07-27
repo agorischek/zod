@@ -423,6 +423,11 @@ test("z.enum", () => {
   expect(() => z.parse(a, "D")).toThrow();
   expect(() => z.parse(a, 123)).toThrow();
 
+  const objectEnum = z.enum({ Apple: "apple", Banana: "banana" } as const);
+  expect(z.parse(objectEnum, "apple")).toEqual("apple");
+  expect(z.safeParse(objectEnum, "Apple").success).toBe(false);
+  expectTypeOf<z.output<typeof objectEnum>>().toEqualTypeOf<"apple" | "banana">();
+
   // expect(a.enum.A).toEqual("A");
   // expect(a.enum.B).toEqual("B");
   // expect(a.enum.C).toEqual("C");

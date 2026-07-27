@@ -4,6 +4,8 @@ import * as z from "zod/v4";
 test("enum from string array", () => {
   const MyEnum = z.enum(["Red", "Green", "Blue"]);
   expect(MyEnum.enum.Red).toEqual("Red");
+  expect(MyEnum.safeParse("Green").success).toBe(true);
+  expect(MyEnum.safeParse("Yellow").success).toBe(false);
 
   type MyEnum = z.infer<typeof MyEnum>;
   expectTypeOf<MyEnum>().toEqualTypeOf<"Red" | "Green" | "Blue">();
