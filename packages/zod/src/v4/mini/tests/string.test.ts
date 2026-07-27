@@ -350,3 +350,10 @@ test("z.hash generic format", () => {
     z.ZodMiniCustomStringFormat<"sha384_base64url">
   >();
 });
+
+test("z.hash rejects unrecognized formats", () => {
+  expect(() => z.hash("sha3" as any)).toThrowError("Unrecognized hash format: sha3_hex");
+  expect(() => z.hash("sha256", { enc: "binary" } as any)).toThrowError(
+    "Unrecognized hash format: sha256_binary"
+  );
+});
