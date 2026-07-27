@@ -1615,6 +1615,27 @@ export function _custom<O = unknown, I = O>(
   return schema as any;
 }
 
+// @__NO_SIDE_EFFECTS__
+export function _instanceof<T extends typeof util.Class>(
+  Class: util.SchemaClass<schemas.$ZodCustom>,
+  cls: T,
+  _params: string | $ZodCustomParams | undefined
+): schemas.$ZodCustom<InstanceType<T>, InstanceType<T>> {
+  const schema = _custom<InstanceType<T>, InstanceType<T>>(Class, (data) => data instanceof cls, _params);
+  schema._zod.bag.Class = cls;
+  schema._zod.check = (payload) => {
+    if (payload.value instanceof cls) return;
+    payload.issues.push({
+      code: "invalid_type",
+      expected: cls.name,
+      input: payload.value,
+      inst: schema,
+      path: [...(schema._zod.def.path ?? [])],
+    });
+  };
+  return schema;
+}
+
 // same as _custom but defaults to abort:false
 // @__NO_SIDE_EFFECTS__
 export function _refine<O = unknown, I = O>(
