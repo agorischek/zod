@@ -364,6 +364,19 @@ test("key and value getters", () => {
   rec.valueType.parse(1234);
 });
 
+test("transformed __proto__ keys are emitted as own properties", () => {
+  const schema = z.record(
+    z.string().transform(() => "__proto__" as const),
+    z.string()
+  );
+
+  const result = schema.parse({ source: "safe" });
+
+  expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+  expect(Object.keys(result)).toEqual(["__proto__"]);
+  expect(result.__proto__).toBe("safe");
+});
+
 test("is not vulnerable to prototype pollution", async () => {
   const rec = z.record(
     z.string(),
