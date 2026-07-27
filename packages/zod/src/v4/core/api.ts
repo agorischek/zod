@@ -1745,15 +1745,10 @@ export function _stringbool(
 ): schemas.$ZodCodec<schemas.$ZodString, schemas.$ZodBoolean> {
   const params = util.normalizeParams(_params);
 
-  let truthyArray = params.truthy ?? ["true", "1", "yes", "on", "y", "enabled"];
-  let falsyArray = params.falsy ?? ["false", "0", "no", "off", "n", "disabled"];
-  if (params.case !== "sensitive") {
-    truthyArray = truthyArray.map((v) => (typeof v === "string" ? v.toLowerCase() : v));
-    falsyArray = falsyArray.map((v) => (typeof v === "string" ? v.toLowerCase() : v));
-  }
-
-  const truthySet = new Set(truthyArray);
-  const falsySet = new Set(falsyArray);
+  const truthyArray = params.truthy ?? ["true", "1", "yes", "on", "y", "enabled"];
+  const falsyArray = params.falsy ?? ["false", "0", "no", "off", "n", "disabled"];
+  const truthySet = new Set(params.case === "sensitive" ? truthyArray : truthyArray.map((v) => v.toLowerCase()));
+  const falsySet = new Set(params.case === "sensitive" ? falsyArray : falsyArray.map((v) => v.toLowerCase()));
 
   const _Codec = Classes.Codec ?? schemas.$ZodCodec;
   const _Boolean = Classes.Boolean ?? schemas.$ZodBoolean;

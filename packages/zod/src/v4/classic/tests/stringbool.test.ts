@@ -58,6 +58,18 @@ test("custom values - case sensitive", () => {
   expect(z.safeParse(c, "TRUE")).toMatchObject({ success: false });
 });
 
+test("case-insensitive custom values preserve casing when encoded", () => {
+  const schema = z.stringbool({
+    truthy: ["YES"],
+    falsy: ["NO"],
+  });
+
+  expect(z.decode(schema, "yes")).toEqual(true);
+  expect(z.decode(schema, "no")).toEqual(false);
+  expect(z.encode(schema, true)).toEqual("YES");
+  expect(z.encode(schema, false)).toEqual("NO");
+});
+
 // test custom error messages
 test("z.stringbool with custom error messages", () => {
   const a = z.stringbool("wrong!");
