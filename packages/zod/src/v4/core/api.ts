@@ -2,6 +2,7 @@ import * as checks from "./checks.js";
 import type * as core from "./core.js";
 import type * as errors from "./errors.js";
 import * as registries from "./registries.js";
+import * as regexes from "./regexes.js";
 import * as schemas from "./schemas.js";
 import * as util from "./util.js";
 
@@ -1820,4 +1821,17 @@ export function _stringFormat<Format extends string>(
 
   const inst = new Class(def);
   return inst as any;
+}
+
+// @__NO_SIDE_EFFECTS__
+export function _hash<Alg extends util.HashAlgorithm, Enc extends util.HashEncoding = "hex">(
+  Class: typeof schemas.$ZodCustomStringFormat,
+  alg: Alg,
+  params?: { enc?: Enc } & $ZodStringFormatParams
+): schemas.$ZodCustomStringFormat<`${Alg}_${Enc}`> {
+  const enc = params?.enc ?? "hex";
+  const format = `${alg}_${enc}` as `${Alg}_${Enc}`;
+  const regex = regexes[format as keyof typeof regexes] as RegExp | undefined;
+  if (!regex) throw new Error(`Unrecognized hash format: ${format}`);
+  return _stringFormat(Class, format, regex, params);
 }
