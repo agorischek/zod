@@ -56,6 +56,17 @@ test("length checks", async () => {
   `);
 });
 
+test("finalizes issues consistently across validation entry points", async () => {
+  const schema = z.object({ name: z.string({ error: "name must be a string" }) });
+  const input = { name: 42 };
+
+  const parsed = schema.safeParse(input);
+  expect(parsed.success).toBe(false);
+  if (parsed.success) throw new Error("Expected validation to fail");
+
+  expect(await schema["~standard"].validate(input)).toEqual({ issues: parsed.error.issues });
+});
+
 test("schemas conform to StandardJSONSchemaV1", async () => {
   const schema = z.codec(z.string(), z.number(), {
     decode: (str) => Number.parseFloat(str),
