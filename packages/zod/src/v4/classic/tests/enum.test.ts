@@ -9,6 +9,16 @@ test("enum from string array", () => {
   expectTypeOf<MyEnum>().toEqualTypeOf<"Red" | "Green" | "Blue">();
 });
 
+test("enum factory normalizes array and object inputs", () => {
+  const fromArray = z.enum(["Red", "Green"]);
+  const fromObject = z.enum({ Red: "red", Green: "green" } as const);
+
+  expect(fromArray.options).toEqual(["Red", "Green"]);
+  expect(fromObject.options).toEqual(["red", "green"]);
+  expect(fromArray.safeParse("red").success).toBe(false);
+  expect(fromObject.safeParse("Red").success).toBe(false);
+});
+
 test("enum from const object", () => {
   const Fruits: { Apple: "apple"; Banana: "banana" } = {
     Apple: "apple",
