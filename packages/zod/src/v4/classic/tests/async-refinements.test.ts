@@ -66,3 +66,23 @@ test("async refine that uses value", async () => {
   expect(r2.success).toBe(true);
   expect(r2.data).toEqual("asdf123");
 });
+
+test("async transforms require async parsing", async () => {
+  const schema = z.string().transform((value) => Promise.resolve(value.length));
+
+  expect(() => schema.parse("hello")).toThrow("Encountered Promise during synchronous parse");
+  await expect(schema.parseAsync("hello")).resolves.toBe(5);
+});
+
+test("async property checks preserve property paths", async () => {
+  const schema = z
+    .object({ value: z.string() })
+    .check(z.property("value", z.string().refine(async (value) => value === "valid")));
+
+  expect(() => schema.safeParse({ value: "valid" })).toThrow("Encountered Promise during synchronous parse");
+  await expect(schema.parseAsync({ value: "valid" })).resolves.toEqual({ value: "valid" });
+
+  const result = await schema.safeParseAsync({ value: "invalid" });
+  expect(result.success).toBe(false);
+  expect(result.error?.issues[0]?.path).toEqual(["value"]);
+});
