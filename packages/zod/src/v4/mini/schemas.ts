@@ -1,3 +1,4 @@
+import { getHashRegex } from "../core/hash.js";
 import * as core from "../core/index.js";
 import * as util from "../core/util.js";
 import * as parse from "./parse.js";
@@ -528,11 +529,7 @@ export function hash<Alg extends util.HashAlgorithm, Enc extends util.HashEncodi
     enc?: Enc;
   } & core.$ZodStringFormatParams
 ): ZodMiniCustomStringFormat<`${Alg}_${Enc}`> {
-  const enc = params?.enc ?? "hex";
-  const format = `${alg}_${enc}` as const;
-  const regex = core.regexes[format as keyof typeof core.regexes] as RegExp;
-  // check for unrecognized format
-  if (!regex) throw new Error(`Unrecognized hash format: ${format}`);
+  const { format, regex } = getHashRegex(alg, params?.enc);
   return core._stringFormat(ZodMiniCustomStringFormat, format, regex, params) as any;
 }
 
