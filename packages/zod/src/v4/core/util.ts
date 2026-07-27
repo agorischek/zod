@@ -486,7 +486,12 @@ export const primitiveTypes: Set<string> = /* @__PURE__*/ new Set([
   "undefined",
 ]);
 export function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return str.replace(/[.*+?^${}()|[\]\\]/g, (match) => `\\${match}`);
+}
+
+export function testRegex(regex: RegExp, value: string): boolean {
+  regex.lastIndex = 0;
+  return regex.test(value);
 }
 
 // zod-specific utils
