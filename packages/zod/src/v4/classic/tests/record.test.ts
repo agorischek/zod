@@ -302,6 +302,20 @@ test("applies transforms on the key schema (#5296)", () => {
   expect(part.parse({ a: "John" })).toEqual({ b: "John" });
 });
 
+test("key transforms cannot replace the output prototype", () => {
+  const keySchemas = [
+    z.literal("safe").transform(() => "__proto__" as const),
+    z.string().transform(() => "__proto__" as const),
+  ];
+
+  for (const keySchema of keySchemas) {
+    const parsed = z.record(keySchema, z.object({ isAdmin: z.boolean() })).parse({ safe: { isAdmin: true } });
+    expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
+    expect((parsed as { isAdmin?: boolean }).isAdmin).toBeUndefined();
+    expect(Object.keys(parsed)).toEqual([]);
+  }
+});
+
 test("surfaces key schema refinement failures as invalid_key", () => {
   // refine rejects "b" but it's still in the literal's value set
   const schema = z.record(
