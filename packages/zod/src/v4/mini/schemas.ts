@@ -528,11 +528,7 @@ export function hash<Alg extends util.HashAlgorithm, Enc extends util.HashEncodi
     enc?: Enc;
   } & core.$ZodStringFormatParams
 ): ZodMiniCustomStringFormat<`${Alg}_${Enc}`> {
-  const enc = params?.enc ?? "hex";
-  const format = `${alg}_${enc}` as const;
-  const regex = core.regexes[format as keyof typeof core.regexes] as RegExp;
-  // check for unrecognized format
-  if (!regex) throw new Error(`Unrecognized hash format: ${format}`);
+  const { format, regex } = core.regexes._hash(alg, params?.enc);
   return core._stringFormat(ZodMiniCustomStringFormat, format, regex, params) as any;
 }
 
