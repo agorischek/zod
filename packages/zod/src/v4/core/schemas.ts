@@ -1127,18 +1127,12 @@ export const $ZodNumber: core.$constructor<$ZodNumber> = /*@__PURE__*/ core.$con
         payload.value = Number(payload.value);
       } catch (_) {}
     const input = payload.value;
-    if (typeof input === "number" && !Number.isNaN(input) && Number.isFinite(input)) {
+    const numberType = util.classifyNumber(input);
+    if (numberType === "finite") {
       return payload;
     }
 
-    const received =
-      typeof input === "number"
-        ? Number.isNaN(input)
-          ? "NaN"
-          : !Number.isFinite(input)
-            ? "Infinity"
-            : undefined
-        : undefined;
+    const received = numberType === "nan" ? "NaN" : numberType === "infinite" ? "Infinity" : undefined;
 
     payload.issues.push({
       expected: "number",

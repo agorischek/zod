@@ -1,9 +1,11 @@
 import { expect, test } from "vitest";
-import { parsedType } from "../../util.js";
+import { getParsedType, parsedType } from "../../util.js";
 
 test("parsedType", () => {
   expect(parsedType("string")).toBe("string");
   expect(parsedType(1)).toBe("number");
+  expect(parsedType(Number.NaN)).toBe("nan");
+  expect(parsedType(Number.POSITIVE_INFINITY)).toBe("number");
   expect(parsedType(true)).toBe("boolean");
   expect(parsedType(null)).toBe("null");
   expect(parsedType(undefined)).toBe("undefined");
@@ -19,4 +21,11 @@ test("parsedType", () => {
 
   const doubleNullPrototype = Object.create(Object.create(null));
   expect(parsedType(doubleNullPrototype)).toBe("object");
+});
+
+test("getParsedType classifies number edge cases", () => {
+  expect(getParsedType(1)).toBe("number");
+  expect(getParsedType(Number.NaN)).toBe("nan");
+  expect(getParsedType(Number.POSITIVE_INFINITY)).toBe("number");
+  expect(getParsedType(Number.NEGATIVE_INFINITY)).toBe("number");
 });

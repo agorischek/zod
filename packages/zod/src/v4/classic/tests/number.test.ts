@@ -8,8 +8,15 @@ test("z.number() basic validation", () => {
 });
 
 test("NaN validation", () => {
-  const schema = z.number();
-  expect(() => schema.parse(Number.NaN)).toThrow();
+  const result = z.number().safeParse(Number.NaN);
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues[0]).toMatchObject({
+      code: "invalid_type",
+      expected: "number",
+      received: "NaN",
+    });
+  }
 });
 
 test("Infinity validation", () => {
