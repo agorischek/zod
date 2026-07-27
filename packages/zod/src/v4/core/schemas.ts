@@ -2914,7 +2914,8 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
             continue;
           }
           const outKey = keyResult.value as PropertyKey;
-          const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
+          const value = Object.prototype.hasOwnProperty.call(input, key) ? input[key] : undefined;
+          const result = def.valueType._zod.run({ value, issues: [] }, ctx);
 
           if (result instanceof Promise) {
             proms.push(
@@ -2936,6 +2937,7 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
 
       let unrecognized!: string[];
       for (const key in input) {
+        if (!Object.prototype.hasOwnProperty.call(input, key)) continue;
         if (!recordKeys.has(key)) {
           unrecognized = unrecognized ?? [];
           unrecognized.push(key);
