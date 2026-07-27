@@ -105,6 +105,7 @@
       "import": "./v4/locales/index.js",
       "require": "./v4/locales/index.cjs"
     },
+    "./v4/locales/package.json": null,
     "./v4/locales/*": {
       "@zod/source": "./src/v4/locales/*",
       "types": "./v4/locales/*",
