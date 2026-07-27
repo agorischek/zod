@@ -77,6 +77,15 @@ describe("Are The Types Wrong (attw) tests", () => {
 
       ***********************************
 
+      "zod/locales/*"
+
+      node10: (wildcard)
+      node16 (from CJS): (wildcard)
+      node16 (from ESM): (wildcard)
+      bundler: (wildcard)
+
+      ***********************************
+
       "zod/v3"
 
       node10: 🟢 
