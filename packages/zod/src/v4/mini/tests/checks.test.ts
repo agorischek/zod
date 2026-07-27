@@ -73,7 +73,10 @@ test("z.length", () => {
 
 // regex;
 test("z.regex", () => {
-  const a = z.string().check(z.regex(/^aaa$/));
+  const pattern = /^aaa$/g;
+  const a = z.string().check(z.regex(pattern));
+  pattern.lastIndex = 1;
+  expect(z.safeParse(a, "aaa")).toMatchObject({ success: true, data: "aaa" });
   expect(z.safeParse(a, "aaa")).toMatchObject({ success: true, data: "aaa" });
   expect(z.safeParse(a, "aa")).toMatchObject({ success: false });
 });

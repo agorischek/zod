@@ -412,13 +412,17 @@ test("url normalize flag", () => {
 });
 
 test("url normalize with hostname and protocol constraints", () => {
+  const protocol = /^https$/g;
+  const hostname = /^example\.com$/g;
   const constrainedNormalizeUrl = z.url({
     normalize: true,
-    protocol: /^https$/,
-    hostname: /^example\.com$/,
+    protocol,
+    hostname,
   });
 
-  // Test that normalization works with constraints
+  protocol.lastIndex = 1;
+  hostname.lastIndex = 1;
+  expect(constrainedNormalizeUrl.parse("https://example.com?key=value")).toBe("https://example.com/?key=value");
   expect(constrainedNormalizeUrl.parse("https://example.com?key=value")).toBe("https://example.com/?key=value");
 
   // Test that constraints are still enforced
