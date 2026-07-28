@@ -256,12 +256,7 @@ export const ZodType: core.$constructor<ZodType> = /*@__PURE__*/ core.$construct
       const def = this.def;
       return this.clone(
         util.mergeDefs(def, {
-          checks: [
-            ...(def.checks ?? []),
-            ...chks.map((ch) =>
-              typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch
-            ),
-          ],
+          checks: [...(def.checks ?? []), ...util.normalizeChecks(chks)],
         }),
         { parent: true }
       );
