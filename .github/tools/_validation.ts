@@ -6,7 +6,7 @@ export type ExactPathSearchInput = {
 
 export type ExactPathSearchResponse = {
   results: Array<{
-    moduleId: string;
+    id: string;
     logicalPath?: string;
   }>;
   metadata: {
@@ -34,7 +34,7 @@ export async function resolveModuleIds(paths: string[], searchPaths: SearchPaths
       if (matches.length !== 1) {
         throw new Error(`Expected exactly one hosted module for ${path}; found ${matches.length}.`);
       }
-      const moduleId = matches[0]?.moduleId;
+      const moduleId = matches[0]?.id;
       if (!moduleId) {
         throw new Error(`Hosted module for ${path} did not include an ID.`);
       }

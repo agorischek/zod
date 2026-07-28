@@ -6,7 +6,7 @@ declare module "@sweep/code" {
   type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
   type PathSearchResponse = {
     results: Array<{
-      moduleId: string;
+      id: string;
       logicalPath?: string;
     }>;
     metadata: {

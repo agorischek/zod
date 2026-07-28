@@ -146,8 +146,8 @@ await assert.rejects(
   resolveModuleIds(["ambiguous.test.ts"], async () => ({
     ...exactPathResponse("ambiguous.test.ts", "module-a"),
     results: [
-      { moduleId: "module-a", logicalPath: "ambiguous.test.ts" },
-      { moduleId: "module-b", logicalPath: "ambiguous.test.ts" },
+      { id: "module-a", logicalPath: "ambiguous.test.ts" },
+      { id: "module-b", logicalPath: "ambiguous.test.ts" },
     ],
   })),
   /Expected exactly one hosted module/
@@ -169,6 +169,17 @@ await assert.rejects(
 await assert.rejects(
   resolveModuleIds(["a.test.ts", "b.test.ts"], async (request) => exactPathResponse(request.query, "same-module")),
   /distinct hosted modules/
+);
+await assert.rejects(
+  resolveModuleIds(
+    ["module-id-only.test.ts"],
+    async () =>
+      ({
+        ...exactPathResponse("module-id-only.test.ts", ""),
+        results: [{ moduleId: "fabricated-module-id", logicalPath: "module-id-only.test.ts" }],
+      }) as unknown as ExactPathSearchResponse
+  ),
+  /did not include an ID/
 );
 
 const documentation = readFileSync(join(toolsDirectory, "README.md"), "utf8");
@@ -228,9 +239,9 @@ function extractStringConstant(source: string, name: string): string {
   return match[2];
 }
 
-function exactPathResponse(logicalPath: string, moduleId: string): ExactPathSearchResponse {
+function exactPathResponse(logicalPath: string, id: string): ExactPathSearchResponse {
   return {
-    results: [{ moduleId, logicalPath }],
+    results: [{ id, logicalPath }],
     metadata: {
       incomplete: false,
       budget: {
