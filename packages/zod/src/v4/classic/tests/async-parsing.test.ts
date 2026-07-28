@@ -351,6 +351,17 @@ test("async validation multiple errors 2", async () => {
   });
 });
 
+test("async property checks preserve sync and async parse behavior", async () => {
+  const schema = z.string().check(z.property("length", z.number().refine(async (length) => length > 3)));
+
+  expect(() => schema.parse("valid")).toThrow();
+  await expect(schema.parseAsync("valid")).resolves.toBe("valid");
+
+  const result = await schema.safeParseAsync("no");
+  expect(result.success).toBe(false);
+  expect(result.error?.issues[0]?.path).toEqual(["length"]);
+});
+
 test("ensure early async failure prevents follow-up refinement checks", async () => {
   let count = 0;
   const base = z.object({
