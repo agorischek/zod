@@ -27,6 +27,21 @@ test("transform ctx.addIssue with parse", () => {
   `);
 });
 
+test("transform ctx.addIssue accepts string shorthand", () => {
+  const result = z
+    .string()
+    .transform((data, ctx) => {
+      ctx.addIssue("bad transform");
+      return data;
+    })
+    .safeParse("asdf");
+
+  expect(result.success).toEqual(false);
+  if (!result.success) {
+    expect(result.error.issues).toEqual([{ code: "custom", message: "bad transform", path: [] }]);
+  }
+});
+
 test("transform ctx.addIssue with parseAsync", async () => {
   const strs = ["foo", "bar"];
 
