@@ -402,6 +402,19 @@ test("is not vulnerable to prototype pollution", async () => {
   }
 });
 
+test("transformed __proto__ key is an own property", () => {
+  const schema = z.record(
+    z.literal("key").transform(() => "__proto__" as const),
+    z.object({ isAdmin: z.boolean() })
+  );
+
+  const parsed = schema.parse({ key: { isAdmin: true } });
+
+  expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
+  expect(Object.prototype.hasOwnProperty.call(parsed, "__proto__")).toBe(true);
+  expect(parsed.__proto__).toEqual({ isAdmin: true });
+});
+
 test("dont remove undefined values", () => {
   const result1 = z.record(z.string(), z.any()).parse({ foo: undefined });
 
