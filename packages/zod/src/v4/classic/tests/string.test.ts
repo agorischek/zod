@@ -227,6 +227,8 @@ test("base64 validations", () => {
     "SGVs bG8gV29ybGQ=", // internal space
     "SGVs\nbG8gV29ybGQ=", // internal newline
     "SGVs\tbG8gV29ybGQ=", // internal tab
+    "TR==", // non-zero unused bits; decodes to the same byte as canonical "TQ=="
+    "TWF=", // non-zero unused bits; decodes to the same bytes as canonical "TWE="
   ];
 
   for (const str of invalidBase64Strings) {

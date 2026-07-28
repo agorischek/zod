@@ -916,6 +916,11 @@ export function isValidBase64(data: string): boolean {
   if (/\s/.test(data)) return false;
   if (data.length % 4 !== 0) return false;
   try {
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    if (data.endsWith("==") && (alphabet.indexOf(data[data.length - 3]!) & 15) !== 0) return false;
+    if (!data.endsWith("==") && data.endsWith("=") && (alphabet.indexOf(data[data.length - 2]!) & 3) !== 0) {
+      return false;
+    }
     // @ts-ignore
     atob(data);
     return true;
