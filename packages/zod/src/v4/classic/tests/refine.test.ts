@@ -326,15 +326,17 @@ describe("superRefine functionality", () => {
   });
 
   test("should accept string as shorthand for custom error message", () => {
-    const schema = z.string().superRefine((_, ctx) => {
-      ctx.addIssue("bad stuff");
-    });
+    const schema = z
+      .string()
+      .superRefine((_, ctx) => {
+        ctx.addIssue("bad stuff");
+      })
+      .refine(() => false, "also bad");
 
     const result = schema.safeParse("asdf");
     expect(result.success).toEqual(false);
     if (!result.success) {
-      expect(result.error.issues).toHaveLength(1);
-      expect(result.error.issues[0].message).toEqual("bad stuff");
+      expect(result.error.issues.map((issue) => issue.message)).toEqual(["bad stuff", "also bad"]);
     }
   });
 
