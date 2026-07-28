@@ -402,6 +402,17 @@ test("is not vulnerable to prototype pollution", async () => {
   }
 });
 
+test("exhaustive records ignore __proto__ keys", () => {
+  const schema = z.record(z.enum(["__proto__", "safe"]), z.unknown());
+  const input = JSON.parse('{"__proto__":{"polluted":true},"safe":{}}');
+
+  const result = schema.parse(input);
+
+  expect(result).toEqual({ safe: {} });
+  expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+  expect(Object.prototype.hasOwnProperty.call(result, "__proto__")).toBe(false);
+});
+
 test("dont remove undefined values", () => {
   const result1 = z.record(z.string(), z.any()).parse({ foo: undefined });
 
