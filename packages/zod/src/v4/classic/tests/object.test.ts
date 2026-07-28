@@ -557,6 +557,17 @@ test("null prototype", () => {
   expect(schema.parse(obj)).toEqual({ a: "foo" });
 });
 
+test("inherited properties are not parsed as own properties", () => {
+  const input = Object.create({ required: "inherited", optional: "inherited", extra: "inherited" });
+  const requiredSchema = z.object({ required: z.string() });
+  const looseSchema = z.looseObject({ optional: z.string().optional() });
+
+  for (const jitless of [false, true]) {
+    expect(requiredSchema.safeParse(input, { jitless }).success).toBe(false);
+    expect(looseSchema.parse(input, { jitless })).toEqual({});
+  }
+});
+
 test("empty objects", () => {
   const A = z.looseObject({});
   type Ain = z.input<typeof A>;
