@@ -17,6 +17,14 @@ test("passing validations", () => {
   maxCheck.parse(beforeBenchmarkDate);
 });
 
+test("rejects objects without Date internal slots", () => {
+  const dateImpostor = Object.create(Date.prototype);
+  const result = z.date().safeParse(dateImpostor);
+
+  expect(result.success).toBe(false);
+  expect(result.error).toBeInstanceOf(z.ZodError);
+});
+
 test("date min", () => {
   const result = minCheck.safeParse(beforeBenchmarkDate);
 
