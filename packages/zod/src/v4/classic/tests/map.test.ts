@@ -126,6 +126,24 @@ test("valid parse async", async () => {
   `);
 });
 
+test("async parse preserves insertion order", async () => {
+  const releases = new Map<string, () => void>();
+  const asyncKey = z.string().transform(async (key) => {
+    await new Promise<void>((resolve) => releases.set(key, resolve));
+    return key;
+  });
+  const input = new Map([
+    ["first", 1],
+    ["second", 2],
+  ]);
+
+  const parsing = z.map(asyncKey, z.number()).parseAsync(input);
+  releases.get("second")!();
+  releases.get("first")!();
+
+  expect(Array.from((await parsing).entries())).toEqual(Array.from(input.entries()));
+});
+
 test("throws when a Set is given", () => {
   const result = stringMap.safeParse(new Set([]));
   expect(result.success).toEqual(false);
