@@ -84,6 +84,15 @@ test("z.stringbool codec encoding with custom values", () => {
   expect(z.encode(schema, false)).toEqual("no");
 });
 
+test("z.stringbool codec encoding preserves custom casing", () => {
+  const schema = z.stringbool({ truthy: ["YES"], falsy: ["NO"] });
+
+  expect(z.decode(schema, "yes")).toBe(true);
+  expect(z.decode(schema, "no")).toBe(false);
+  expect(z.encode(schema, true)).toBe("YES");
+  expect(z.encode(schema, false)).toBe("NO");
+});
+
 test("z.stringbool codec round trip", () => {
   const schema = z.stringbool({
     truthy: ["enabled", "active"],
