@@ -1747,6 +1747,14 @@ export type $InferObjectInput<T extends $ZodLooseShape, Extra extends Record<str
         } & Extra
       >;
 
+function setProperty(target: Record<PropertyKey, unknown>, key: PropertyKey, value: unknown) {
+  if (key === "__proto__") {
+    Object.defineProperty(target, key, { value, writable: true, enumerable: true, configurable: true });
+  } else {
+    target[key] = value;
+  }
+}
+
 function handlePropertyResult(
   result: ParsePayload,
   final: ParsePayload,
@@ -1778,10 +1786,10 @@ function handlePropertyResult(
 
   if (result.value === undefined) {
     if (isPresent) {
-      (final.value as any)[key] = undefined;
+      setProperty(final.value as Record<PropertyKey, unknown>, key, undefined);
     }
   } else {
-    (final.value as any)[key] = result.value;
+    setProperty(final.value as Record<PropertyKey, unknown>, key, result.value);
   }
 }
 
@@ -1988,7 +1996,7 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
     const _normalized = util.cached(() => normalizeDef(def));
 
     const generateFastpass = (shape: any) => {
-      const doc = new Doc(["shape", "payload", "ctx"]);
+      const doc = new Doc(["shape", "payload", "ctx", "setProperty"]);
       const normalized = _normalized.value;
 
       const parseStr = (key: string) => {
@@ -2029,10 +2037,10 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
         
         if (${id}.value === undefined) {
           if (${k} in input) {
-            newResult[${k}] = undefined;
+            setProperty(newResult, ${k}, undefined);
           }
         } else {
-          newResult[${k}] = ${id}.value;
+          setProperty(newResult, ${k}, ${id}.value);
         }
         
       `);
@@ -2056,9 +2064,9 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
 
         if (${id}_present) {
           if (${id}.value === undefined) {
-            newResult[${k}] = undefined;
+            setProperty(newResult, ${k}, undefined);
           } else {
-            newResult[${k}] = ${id}.value;
+            setProperty(newResult, ${k}, ${id}.value);
           }
         }
 
@@ -2074,10 +2082,10 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
         
         if (${id}.value === undefined) {
           if (${k} in input) {
-            newResult[${k}] = undefined;
+            setProperty(newResult, ${k}, undefined);
           }
         } else {
-          newResult[${k}] = ${id}.value;
+          setProperty(newResult, ${k}, ${id}.value);
         }
         
       `);
@@ -2087,7 +2095,7 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
       doc.write(`payload.value = newResult;`);
       doc.write(`return payload;`);
       const fn = doc.compile();
-      return (payload: any, ctx: any) => fn(shape, payload, ctx);
+      return (payload: any, ctx: any) => fn(shape, payload, ctx, setProperty);
     };
 
     let fastpass!: ReturnType<typeof generateFastpass>;
