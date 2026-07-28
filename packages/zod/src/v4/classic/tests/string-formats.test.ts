@@ -108,6 +108,21 @@ test("z.stringFormat", () => {
   );
 });
 
+test("invalid format issues preserve path-specific metadata", () => {
+  const cases = [
+    { schema: z.email(), format: "email", hasOrigin: true },
+    { schema: z.stringFormat("custom", () => false), format: "custom", hasOrigin: false },
+  ];
+
+  for (const { schema, format, hasOrigin } of cases) {
+    const result = schema.safeParse("invalid", { reportInput: true });
+    expect(result.success).toBe(false);
+    const issue = result.error!.issues[0]!;
+    expect(issue).toMatchObject({ code: "invalid_format", format, input: "invalid", path: [] });
+    expect("origin" in issue).toBe(hasOrigin);
+  }
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 

@@ -1072,13 +1072,7 @@ export const $ZodCustomStringFormat: core.$constructor<$ZodCustomStringFormat> =
     inst._zod.check = (payload) => {
       if (def.fn(payload.value)) return;
 
-      payload.issues.push({
-        code: "invalid_format",
-        format: def.format,
-        input: payload.value,
-        inst,
-        continue: !def.abort,
-      });
+      payload.issues.push(util.createInvalidFormatIssue(def.format, payload.value, inst, def.abort));
     };
   }
 );

@@ -842,6 +842,23 @@ export function prefixIssues(path: PropertyKey, issues: errors.$ZodRawIssue[]): 
   });
 }
 
+export function createInvalidFormatIssue(
+  format: errors.$ZodIssueInvalidStringFormat["format"],
+  input: string,
+  inst: schemas.$ZodType | checks.$ZodCheck,
+  abort: boolean | undefined,
+  additionalFields: Record<string, unknown> = {}
+): errors.$ZodRawIssue<errors.$ZodIssueInvalidStringFormat> {
+  return {
+    ...additionalFields,
+    code: "invalid_format",
+    format,
+    input,
+    inst,
+    continue: !abort,
+  };
+}
+
 export function unwrapMessage(message: string | { message: string } | undefined | null): string | undefined {
   return typeof message === "string" ? message : message?.message;
 }
