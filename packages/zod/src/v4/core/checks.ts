@@ -812,15 +812,12 @@ export const $ZodCheckStringFormat: core.$constructor<$ZodCheckStringFormat> = /
       inst._zod.check ??= (payload) => {
         def.pattern!.lastIndex = 0;
         if (def.pattern!.test(payload.value)) return;
-        payload.issues.push({
-          origin: "string",
-          code: "invalid_format",
-          format: def.format,
-          input: payload.value,
-          ...(def.pattern ? { pattern: def.pattern.toString() } : {}),
-          inst,
-          continue: !def.abort,
-        });
+        payload.issues.push(
+          util.createInvalidFormatIssue(def.format, payload.value, inst, def.abort, {
+            origin: "string",
+            ...(def.pattern ? { pattern: def.pattern.toString() } : {}),
+          })
+        );
       };
     else inst._zod.check ??= () => {};
   }
