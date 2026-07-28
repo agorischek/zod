@@ -108,6 +108,24 @@ test("z.stringFormat", () => {
   );
 });
 
+test("string format validation preserves caller-specific issue metadata", () => {
+  const regexResult = z.string().regex(/^valid$/).safeParse("invalid");
+  const customResult = z.stringFormat("custom", (value) => value === "valid").safeParse("invalid");
+
+  expect(regexResult.error?.issues[0]).toMatchObject({
+    code: "invalid_format",
+    format: "regex",
+    origin: "string",
+    pattern: "/^valid$/",
+  });
+  expect(customResult.error?.issues[0]).toMatchObject({
+    code: "invalid_format",
+    format: "custom",
+  });
+  expect(customResult.error?.issues[0]).not.toHaveProperty("origin");
+  expect(customResult.error?.issues[0]).not.toHaveProperty("pattern");
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 
