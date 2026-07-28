@@ -577,6 +577,25 @@ export function optionalKeys(shape: schemas.$ZodShape): string[] {
   });
 }
 
+export function validateStringFormat(
+  payload: schemas.ParsePayload<string>,
+  format: string,
+  predicate: (value: string) => unknown,
+  inst: schemas.$ZodType | checks.$ZodCheck,
+  abort?: boolean,
+  issue: Record<string, unknown> = {}
+): void {
+  if (predicate(payload.value)) return;
+  payload.issues.push({
+    ...issue,
+    code: "invalid_format",
+    format,
+    input: payload.value,
+    inst,
+    continue: !abort,
+  });
+}
+
 export type CleanKey<T extends PropertyKey> = T extends `?${infer K}` ? K : T extends `${infer K}?` ? K : T;
 export type ToCleanMap<T extends schemas.$ZodLooseShape> = {
   [k in keyof T]: k extends `?${infer K}` ? K : k extends `${infer K}?` ? K : k;
