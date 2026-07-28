@@ -3905,6 +3905,7 @@ export const $ZodCatch: core.$constructor<$ZodCatch> = /*@__PURE__*/ core.$const
     }
 
     // Forward direction (decode): apply catch logic
+    const input = payload.value;
     const result = def.innerType._zod.run(payload, ctx);
     if (result instanceof Promise) {
       return result.then((result) => {
@@ -3915,7 +3916,8 @@ export const $ZodCatch: core.$constructor<$ZodCatch> = /*@__PURE__*/ core.$const
             error: {
               issues: result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())),
             },
-            input: payload.value,
+            value: input,
+            input,
           });
           payload.issues = [];
           payload.fallback = true;
@@ -3932,7 +3934,8 @@ export const $ZodCatch: core.$constructor<$ZodCatch> = /*@__PURE__*/ core.$const
         error: {
           issues: result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())),
         },
-        input: payload.value,
+        value: input,
+        input,
       });
 
       payload.issues = [];
