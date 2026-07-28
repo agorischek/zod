@@ -670,6 +670,18 @@ test("safeExtend() on object with refinements should not throw", () => {
   expect(() => schema.safeExtend({ b: z.string() })).not.toThrow();
 });
 
+test("declared __proto__ property", () => {
+  const schema = z.object({ ["__proto__"]: z.object({ isAdmin: z.boolean() }) });
+  const input = JSON.parse('{"__proto__":{"isAdmin":true}}');
+
+  for (const jitless of [false, true]) {
+    const parsed = schema.parse(input, { jitless });
+    expect(Object.prototype.hasOwnProperty.call(parsed, "__proto__")).toBe(true);
+    expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
+    expect(parsed.__proto__).toEqual({ isAdmin: true });
+  }
+});
+
 // __proto__ in input must not replace the prototype of the parsed object via
 // the assignment setter on the result {}.
 // https://github.com/colinhacks/zod/security/advisories/GHSA-r34p-xfmx-58wv
