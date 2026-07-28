@@ -918,6 +918,9 @@ export function isValidBase64(data: string): boolean {
   try {
     // @ts-ignore
     atob(data);
+    // RFC 4648 requires unused bits before padding to be zero.
+    if (data.endsWith("==")) return /[AQgw]==$/.test(data);
+    if (data.endsWith("=")) return /[AEIMQUYcgkosw048]=$/.test(data);
     return true;
   } catch {
     return false;
