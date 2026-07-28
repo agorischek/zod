@@ -1747,6 +1747,8 @@ export type $InferObjectInput<T extends $ZodLooseShape, Extra extends Record<str
         } & Extra
       >;
 
+const hasOwn = Object.prototype.hasOwnProperty;
+
 function handlePropertyResult(
   result: ParsePayload,
   final: ParsePayload,
@@ -1755,7 +1757,7 @@ function handlePropertyResult(
   isOptionalIn: boolean,
   isOptionalOut: boolean
 ) {
-  const isPresent = key in input;
+  const isPresent = hasOwn.call(input, key);
   if (result.issues.length) {
     // For optional-in/out schemas, ignore errors on absent keys.
     if (isOptionalIn && isOptionalOut && !isPresent) {
@@ -1868,6 +1870,7 @@ function handleCatchall(
   const isOptionalIn = _catchall.optin === "optional";
   const isOptionalOut = _catchall.optout === "optional";
   for (const key in input) {
+    if (!hasOwn.call(input, key)) continue;
     // skip __proto__ so it can't replace the result prototype via the
     // assignment setter on the plain {} we build into
     if (key === "__proto__") continue;
@@ -1962,7 +1965,7 @@ export const $ZodObject: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$con
       const isOptionalIn = el._zod.optin === "optional";
       const isOptionalOut = el._zod.optout === "optional";
 
-      const r = el._zod.run({ value: input[key], issues: [] }, ctx);
+      const r = el._zod.run({ value: hasOwn.call(input, key) ? input[key] : undefined, issues: [] }, ctx);
       if (r instanceof Promise) {
         proms.push(r.then((r) => handlePropertyResult(r, payload, key, input, isOptionalIn, isOptionalOut)));
       } else {
@@ -1993,10 +1996,11 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
 
       const parseStr = (key: string) => {
         const k = util.esc(key);
-        return `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
+        return `shape[${k}]._zod.run({ value: hasOwn.call(input, ${k}) ? input[${k}] : undefined, issues: [] }, ctx)`;
       };
 
       doc.write(`const input = payload.value;`);
+      doc.write(`const hasOwn = Object.prototype.hasOwnProperty;`);
 
       const ids: any = Object.create(null);
       let counter = 0;
@@ -2019,7 +2023,7 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
           // For optional-in/out schemas, ignore errors on absent keys
           doc.write(`
         if (${id}.issues.length) {
-          if (${k} in input) {
+          if (hasOwn.call(input, ${k})) {
             payload.issues = payload.issues.concat(${id}.issues.map(iss => ({
               ...iss,
               path: iss.path ? [${k}, ...iss.path] : [${k}]
@@ -2028,7 +2032,7 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
         }
         
         if (${id}.value === undefined) {
-          if (${k} in input) {
+          if (hasOwn.call(input, ${k})) {
             newResult[${k}] = undefined;
           }
         } else {
@@ -2038,7 +2042,7 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
       `);
         } else if (!isOptionalIn) {
           doc.write(`
-        const ${id}_present = ${k} in input;
+        const ${id}_present = hasOwn.call(input, ${k});
         if (${id}.issues.length) {
           payload.issues = payload.issues.concat(${id}.issues.map(iss => ({
             ...iss,
@@ -2073,7 +2077,7 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
         }
         
         if (${id}.value === undefined) {
-          if (${k} in input) {
+          if (hasOwn.call(input, ${k})) {
             newResult[${k}] = undefined;
           }
         } else {
