@@ -385,20 +385,28 @@ test("is not vulnerable to prototype pollution", async () => {
 
   const obj1 = rec.parse(data);
   expect(obj1.a).toBeUndefined();
+  expect(Object.prototype.hasOwnProperty.call(obj1, "__proto__")).toBe(true);
+  expect(obj1["__proto__"]).toEqual({ a: "evil" });
 
   const obj2 = rec.safeParse(data);
   expect(obj2.success).toBe(true);
   if (obj2.success) {
     expect(obj2.data.a).toBeUndefined();
+    expect(Object.prototype.hasOwnProperty.call(obj2.data, "__proto__")).toBe(true);
+    expect(obj2.data["__proto__"]).toEqual({ a: "evil" });
   }
 
   const obj3 = await rec.parseAsync(data);
   expect(obj3.a).toBeUndefined();
+  expect(Object.prototype.hasOwnProperty.call(obj3, "__proto__")).toBe(true);
+  expect(obj3["__proto__"]).toEqual({ a: "evil" });
 
   const obj4 = await rec.safeParseAsync(data);
   expect(obj4.success).toBe(true);
   if (obj4.success) {
     expect(obj4.data.a).toBeUndefined();
+    expect(Object.prototype.hasOwnProperty.call(obj4.data, "__proto__")).toBe(true);
+    expect(obj4.data["__proto__"]).toEqual({ a: "evil" });
   }
 });
 
