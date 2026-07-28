@@ -1229,4 +1229,8 @@ test("hash validation", () => {
   // Test with custom error message
   const hashWithMessage = z.hash("md5", { message: "Invalid MD5 hash" });
   expect(() => hashWithMessage.parse("invalid")).toThrow("Invalid MD5 hash");
+
+  expect(() => z.hash("sha256", { enc: "unsupported" } as any)).toThrow(
+    "Unrecognized hash format: sha256_unsupported"
+  );
 });

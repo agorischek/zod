@@ -349,4 +349,9 @@ test("z.hash generic format", () => {
   expectTypeOf(z.hash("sha384", { enc: "base64url" as const })).toEqualTypeOf<
     z.ZodMiniCustomStringFormat<"sha384_base64url">
   >();
+
+  expect(z.hash("md5", { enc: "base64" }).parse("XUFAKrxLKna5cZ2REBfFkg==")).toBe("XUFAKrxLKna5cZ2REBfFkg==");
+  expect(() => z.hash("sha256", { enc: "unsupported" } as any)).toThrow(
+    "Unrecognized hash format: sha256_unsupported"
+  );
 });
