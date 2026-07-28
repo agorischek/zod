@@ -1628,9 +1628,7 @@ export interface $ZodArrayInternals<T extends SomeType = $ZodType> extends _$Zod
 export interface $ZodArray<T extends SomeType = $ZodType> extends $ZodType<any, any, $ZodArrayInternals<T>> {}
 
 function handleArrayResult(result: ParsePayload<any>, final: ParsePayload<any[]>, index: number) {
-  if (result.issues.length) {
-    final.issues.push(...util.prefixIssues(index, result.issues));
-  }
+  util.appendIssues(final.issues, result.issues, index);
   final.value[index] = result.value;
 }
 
