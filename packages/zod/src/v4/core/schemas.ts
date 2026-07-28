@@ -1,4 +1,5 @@
 import type { $ZodTypeDiscriminable } from "./api.js";
+import { normalizeBase64url } from "./base64.js";
 import * as checks from "./checks.js";
 import * as core from "./core.js";
 import { Doc } from "./doc.js";
@@ -956,9 +957,7 @@ export const $ZodBase64: core.$constructor<$ZodBase64> = /*@__PURE__*/ core.$con
 //////////////////////////////   ZodBase64   //////////////////////////////
 export function isValidBase64URL(data: string): boolean {
   if (!regexes.base64url.test(data)) return false;
-  const base64 = data.replace(/[-_]/g, (c) => (c === "-" ? "+" : "/"));
-  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
-  return isValidBase64(padded);
+  return isValidBase64(normalizeBase64url(data));
 }
 
 export interface $ZodBase64URLDef extends $ZodStringFormatDef<"base64url"> {}
