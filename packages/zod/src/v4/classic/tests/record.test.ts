@@ -76,6 +76,19 @@ test("enum exhaustiveness", () => {
   `);
 });
 
+test("exhaustive records only use own enumerable properties", () => {
+  const schema = z.record(z.enum(["Tuna", "Salmon"]), z.string());
+
+  const inheritedRequired = Object.create({ Tuna: "asdf", Salmon: "asdf" });
+  expect(schema.safeParse(inheritedRequired).success).toBe(false);
+
+  const inheritedExtra = Object.assign(Object.create({ Trout: "asdf" }), {
+    Tuna: "asdf",
+    Salmon: "asdf",
+  });
+  expect(schema.parse(inheritedExtra)).toEqual({ Tuna: "asdf", Salmon: "asdf" });
+});
+
 test("typescript enum exhaustiveness", () => {
   enum BigFish {
     Tuna = 0,
