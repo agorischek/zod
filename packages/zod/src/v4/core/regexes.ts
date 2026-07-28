@@ -188,3 +188,27 @@ export const sha384_base64url: RegExp = /*@__PURE__*/ fixedBase64url(64);
 export const sha512_hex: RegExp = /^[0-9a-fA-F]{128}$/;
 export const sha512_base64: RegExp = /*@__PURE__*/ fixedBase64(86, "==");
 export const sha512_base64url: RegExp = /*@__PURE__*/ fixedBase64url(86);
+
+const hashRegexes: Record<util.HashFormat, RegExp> = {
+  md5_hex,
+  md5_base64,
+  md5_base64url,
+  sha1_hex,
+  sha1_base64,
+  sha1_base64url,
+  sha256_hex,
+  sha256_base64,
+  sha256_base64url,
+  sha384_hex,
+  sha384_base64,
+  sha384_base64url,
+  sha512_hex,
+  sha512_base64,
+  sha512_base64url,
+};
+
+export function hash(format: string): RegExp {
+  const regex = hashRegexes[format as util.HashFormat];
+  if (!regex) throw new Error(`Unrecognized hash format: ${format}`);
+  return regex;
+}
