@@ -2,6 +2,7 @@ import * as checks from "./checks.js";
 import type * as core from "./core.js";
 import type * as errors from "./errors.js";
 import * as registries from "./registries.js";
+import * as regexes from "./regexes.js";
 import * as schemas from "./schemas.js";
 import * as util from "./util.js";
 
@@ -88,6 +89,19 @@ export type $ZodStringFormatParams = CheckTypeParams<
 >;
 export type $ZodCheckStringFormatParams = CheckParams<checks.$ZodCheckStringFormat, "format">;
 // custom format
+
+// @__NO_SIDE_EFFECTS__
+export function _hash<Alg extends util.HashAlgorithm, Enc extends util.HashEncoding = "hex">(
+  Class: typeof schemas.$ZodCustomStringFormat,
+  alg: Alg,
+  params?: { enc?: Enc } & $ZodStringFormatParams
+): schemas.$ZodCustomStringFormat<`${Alg}_${Enc}`> {
+  const enc = params?.enc ?? "hex";
+  const format = `${alg}_${enc}` as `${Alg}_${Enc}`;
+  const regex = regexes.hashes[format];
+  if (!regex) throw new Error(`Unrecognized hash format: ${format}`);
+  return _stringFormat(Class, format, regex, params);
+}
 
 // Email
 export type $ZodEmailParams = StringFormatParams<schemas.$ZodEmail, "when">;
