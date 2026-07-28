@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
@@ -6,6 +6,54 @@ import { describe, expect, it } from "vitest";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const zodPackagePath = path.resolve(__dirname, "../zod");
+
+type ZodPackageJson = {
+  exports: Record<string, string | Record<string, string>>;
+  zshy: { exports: Record<string, string> };
+};
+
+type JsrJson = {
+  exports: Record<string, string>;
+};
+
+function readJson<T>(filename: string): T {
+  return JSON.parse(readFileSync(filename, "utf8")) as T;
+}
+
+describe("Zod package exports", () => {
+  it("keeps npm, source, and JSR subpaths aligned", () => {
+    const packageJson = readJson<ZodPackageJson>(path.join(zodPackagePath, "package.json"));
+    const jsrJson = readJson<JsrJson>(path.join(zodPackagePath, "jsr.json"));
+
+    const npmSourceExports = Object.fromEntries(
+      Object.entries(packageJson.exports).map(([subpath, target]) => [
+        subpath,
+        typeof target === "string" ? target : target["@zod/source"],
+      ])
+    );
+    expect(npmSourceExports).toEqual(packageJson.zshy.exports);
+
+    const localeWildcard = "./v4/locales/*";
+    const { [localeWildcard]: localeTargetPattern, ...fixedSourceExports } = packageJson.zshy.exports;
+    expect(localeTargetPattern).toBe("./src/v4/locales/*");
+
+    const localeExports = Object.fromEntries(
+      readdirSync(path.join(zodPackagePath, "src/v4/locales"))
+        .filter((filename) => filename.endsWith(".ts"))
+        .map((filename) => [
+          `./v4/locales/${filename.slice(0, -3)}`,
+          `./src/v4/locales/${filename}`,
+        ])
+    );
+    const expectedJsrExports = { ...fixedSourceExports, ...localeExports };
+
+    expect(jsrJson.exports).toEqual(expectedJsrExports);
+    for (const [subpath, target] of Object.entries(expectedJsrExports)) {
+      expect(existsSync(path.resolve(zodPackagePath, target)), `${subpath} targets ${target}`).toBe(true);
+    }
+  });
+});
 
 describe("Are The Types Wrong (attw) tests", () => {
   it("should run attw --pack node_modules/zod and check output", async () => {
