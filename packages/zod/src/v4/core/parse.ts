@@ -56,6 +56,20 @@ export type $SafeParse = <T extends schemas.$ZodType>(
   _ctx?: schemas.ParseContext<errors.$ZodIssue>
 ) => util.SafeParseResult<core.output<T>>;
 
+function handleSafeParseResult<T>(
+  result: schemas.ParsePayload,
+  ctx: schemas.ParseContextInternal,
+  Err: $ZodErrorClass
+): util.SafeParseResult<T> {
+  if (result.issues.length) {
+    return {
+      success: false,
+      error: new Err(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
+    };
+  }
+  return { success: true, data: result.value as T };
+}
+
 export const _safeParse: (_Err: $ZodErrorClass) => $SafeParse = (_Err) => (schema, value, _ctx) => {
   const ctx: schemas.ParseContextInternal = _ctx ? { ..._ctx, async: false } : { async: false };
   const result = schema._zod.run({ value, issues: [] }, ctx);
@@ -63,12 +77,7 @@ export const _safeParse: (_Err: $ZodErrorClass) => $SafeParse = (_Err) => (schem
     throw new core.$ZodAsyncError();
   }
 
-  return result.issues.length
-    ? {
-        success: false,
-        error: new (_Err ?? errors.$ZodError)(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
-      }
-    : ({ success: true, data: result.value } as any);
+  return handleSafeParseResult<core.output<typeof schema>>(result, ctx, _Err);
 };
 export const safeParse: $SafeParse = /* @__PURE__*/ _safeParse(errors.$ZodRealError);
 
@@ -83,15 +92,25 @@ export const _safeParseAsync: (_Err: $ZodErrorClass) => $SafeParseAsync = (_Err)
   let result = schema._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise) result = await result;
 
-  return result.issues.length
-    ? {
-        success: false,
-        error: new _Err(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
-      }
-    : ({ success: true, data: result.value } as any);
+  return handleSafeParseResult<core.output<typeof schema>>(result, ctx, _Err);
 };
 
 export const safeParseAsync: $SafeParseAsync = /* @__PURE__*/ _safeParseAsync(errors.$ZodRealError);
+
+function toStandardResult<T>(result: util.SafeParseResult<T>): { value: T } | { issues: errors.$ZodIssue[] } {
+  return result.success ? { value: result.data } : { issues: result.error.issues };
+}
+
+export function _standardValidate<T extends schemas.$ZodType>(
+  schema: T,
+  value: unknown
+): { value: core.output<T> } | { issues: errors.$ZodIssue[] } | Promise<{ value: core.output<T> } | { issues: errors.$ZodIssue[] }> {
+  try {
+    return toStandardResult(safeParse(schema, value));
+  } catch (_) {
+    return safeParseAsync(schema, value).then(toStandardResult);
+  }
+}
 
 // Codec functions
 export type $Encode = <T extends schemas.$ZodType>(
