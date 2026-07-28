@@ -132,3 +132,31 @@ test("z.toJSONSchema() returns StandardJSONSchemaV1", async () => {
 		}
 	`);
 });
+
+test("Standard Schema validation preserves finalized issues", async () => {
+  const schema = z.union([
+    z.string({ error: "expected text" }),
+    z.object({ count: z.number({ error: "expected count" }) }),
+  ]);
+  const syncResult = schema.safeParse({ count: "one" });
+  const standardResult = await schema["~standard"].validate({ count: "one" });
+
+  expect(syncResult.success).toBe(false);
+  if (syncResult.success) throw new Error("Expected validation to fail");
+  expect(standardResult).toEqual({ issues: syncResult.error.issues });
+  expect(syncResult.error.issues[0]).toMatchObject({
+    code: "invalid_union",
+    errors: [
+      [{ message: "expected text", path: [] }],
+      [{ message: "expected count", path: ["count"] }],
+    ],
+  });
+
+  const asyncSchema = z.string().refine(async () => false, { error: "async failure" });
+  const asyncResult = await asyncSchema.safeParseAsync("value");
+  const asyncStandardResult = await asyncSchema["~standard"].validate("value");
+
+  expect(asyncResult.success).toBe(false);
+  if (asyncResult.success) throw new Error("Expected validation to fail");
+  expect(asyncStandardResult).toEqual({ issues: asyncResult.error.issues });
+});
