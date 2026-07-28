@@ -142,3 +142,19 @@ test("abort early", () => {
   const result = z.safeParse(schema, data);
   expect(result.error!.issues.length).toEqual(2);
 });
+
+test("property checks preserve async validation", async () => {
+  const schema = z.object({ name: z.string() }).check(
+    z.property(
+      "name",
+      z.string().check(z.refine(async (value) => value === "valid"))
+    )
+  );
+
+  expect(() => z.safeParse(schema, { name: "valid" })).toThrow();
+  await expect(z.safeParseAsync(schema, { name: "valid" })).resolves.toMatchObject({ success: true });
+  await expect(z.safeParseAsync(schema, { name: "invalid" })).resolves.toMatchObject({
+    success: false,
+    error: { issues: [{ path: ["name"] }] },
+  });
+});

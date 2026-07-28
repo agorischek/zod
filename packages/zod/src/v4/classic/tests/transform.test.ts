@@ -124,6 +124,15 @@ test("sync coercion async error", async () => {
   // expect(data).toEqual({ id: '5' });
 });
 
+test("native Promise transforms use async parse paths", async () => {
+  const schema = z.string().transform((value) => Promise.resolve(value.toUpperCase()));
+
+  expect(() => schema.parse("hello")).toThrow();
+  expect(() => schema.safeParse("hello")).toThrow();
+  await expect(schema.parseAsync("hello")).resolves.toBe("HELLO");
+  await expect(schema.safeParseAsync("hello")).resolves.toEqual({ success: true, data: "HELLO" });
+});
+
 test("default", () => {
   const data = z.string().default("asdf").parse(undefined); // => "asdf"
   expect(data).toEqual("asdf");
