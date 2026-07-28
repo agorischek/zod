@@ -288,6 +288,18 @@ test("base64url validations", () => {
   }
 });
 
+test("base64 rejects non-canonical pad bits", () => {
+  expect(z.base64().safeParse("ZA==").success).toBe(true);
+  expect(z.base64().safeParse("ZE==").success).toBe(false);
+  expect(z.base64().safeParse("Zm8=").success).toBe(true);
+  expect(z.base64().safeParse("Zm9=").success).toBe(false);
+
+  expect(z.base64url().safeParse("ZA").success).toBe(true);
+  expect(z.base64url().safeParse("ZE").success).toBe(false);
+  expect(z.base64url().safeParse("Zm8").success).toBe(true);
+  expect(z.base64url().safeParse("Zm9").success).toBe(false);
+});
+
 test("big base64 and base64url", () => {
   const bigbase64 = randomBytes(1024 * 1024 * 10).toString("base64");
   z.base64().parse(bigbase64);
