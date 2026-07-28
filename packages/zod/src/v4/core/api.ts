@@ -1811,7 +1811,13 @@ export function _stringFormat<Format extends string>(
     check: "string_format",
     type: "string",
     format,
-    fn: typeof fnOrRegex === "function" ? fnOrRegex : (val) => fnOrRegex.test(val),
+    fn:
+      typeof fnOrRegex === "function"
+        ? fnOrRegex
+        : (val) => {
+            fnOrRegex.lastIndex = 0;
+            return fnOrRegex.test(val);
+          },
     ...params,
   };
   if (fnOrRegex instanceof RegExp) {
