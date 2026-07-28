@@ -18,6 +18,17 @@ afterEach(() => {
   }
 });
 
+test("fails validation when File is not available globally", () => {
+  const file = globalThis.File;
+  Reflect.deleteProperty(globalThis, "File");
+
+  try {
+    expect(z.file().safeParse("not a file").success).toBe(false);
+  } finally {
+    globalThis.File = file;
+  }
+});
+
 test("passing validations", () => {
   minCheck.safeParse(new File(["12345"], "test.txt"));
   maxCheck.safeParse(new File(["12345678"], "test.txt"));
