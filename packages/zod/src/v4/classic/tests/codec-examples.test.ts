@@ -339,10 +339,17 @@ const base64urlToBytes = () =>
 test("base64urlToBytes codec", () => {
   const codec = base64urlToBytes();
 
-  // Test decode
-  const decoded = z.decode(codec, "SGVsbG8");
-  expect(decoded).toBeInstanceOf(Uint8Array);
-  expect(Array.from(decoded)).toEqual([72, 101, 108, 108, 111]);
+  // Test decode across both padding widths and URL-safe characters
+  for (const [input, expected] of [
+    ["Zg", [102]],
+    ["Zm8", [102, 111]],
+    ["-_8", [251, 255]],
+  ] as const) {
+    expect(z.base64url().safeParse(input).success).toBe(true);
+    const decoded = z.decode(codec, input);
+    expect(decoded).toBeInstanceOf(Uint8Array);
+    expect(Array.from(decoded)).toEqual(expected);
+  }
 
   // Test encode
   const bytes = new Uint8Array([72, 101, 108, 108, 111]);
