@@ -132,6 +132,28 @@ test("z.overwrite", () => {
 // toUpperCase;
 // property
 
+test("property check supports synchronous and asynchronous schemas", async () => {
+  const syncSchema = z.string().check(z.property("length", z.number().check(z.minimum(3))));
+  expect(z.safeParse(syncSchema, "abc")).toMatchObject({ success: true, data: "abc" });
+  expect(z.safeParse(syncSchema, "ab")).toMatchObject({
+    success: false,
+    error: { issues: [{ path: ["length"] }] },
+  });
+
+  const asyncSchema = z.string().check(
+    z.property(
+      "length",
+      z.number().check(z.refine(async (length) => length >= 3))
+    )
+  );
+  expect(() => z.parse(asyncSchema, "abc")).toThrow("Encountered Promise during synchronous parse");
+  await expect(z.parseAsync(asyncSchema, "abc")).resolves.toBe("abc");
+  await expect(z.safeParseAsync(asyncSchema, "ab")).resolves.toMatchObject({
+    success: false,
+    error: { issues: [{ path: ["length"] }] },
+  });
+});
+
 test("abort early", () => {
   const schema = z.string().check(
     z.refine((val) => val.length > 1),
