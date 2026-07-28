@@ -124,6 +124,21 @@ test("sync coercion async error", async () => {
   // expect(data).toEqual({ id: '5' });
 });
 
+test("native Promise detection across transforms and property checks", async () => {
+  const transformed = z.string().transform(async (value) => value.length);
+  expect(() => transformed.parse("abcd")).toThrow(z.core.$ZodAsyncError);
+  await expect(transformed.parseAsync("abcd")).resolves.toBe(4);
+
+  const propertyChecked = z.object({ value: z.string() }).check(
+    z.property(
+      "value",
+      z.string().refine(async (value) => value.length > 0)
+    )
+  );
+  expect(() => propertyChecked.parse({ value: "ok" })).toThrow(z.core.$ZodAsyncError);
+  await expect(propertyChecked.parseAsync({ value: "ok" })).resolves.toEqual({ value: "ok" });
+});
+
 test("default", () => {
   const data = z.string().default("asdf").parse(undefined); // => "asdf"
   expect(data).toEqual("asdf");
