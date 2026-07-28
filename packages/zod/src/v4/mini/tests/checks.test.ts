@@ -130,7 +130,14 @@ test("z.overwrite", () => {
 // trim;
 // toLowerCase;
 // toUpperCase;
-// property
+
+test("nested validation issues preserve their paths", () => {
+  const arrayResult = z.safeParse(z.array(z.string()), ["valid", 42]);
+  expect(arrayResult.error?.issues).toMatchObject([{ path: [1] }]);
+
+  const propertyResult = z.safeParse(z.string().check(z.property("length", z.number().minimum(5))), "no");
+  expect(propertyResult.error?.issues).toMatchObject([{ path: ["length"] }]);
+});
 
 test("abort early", () => {
   const schema = z.string().check(
