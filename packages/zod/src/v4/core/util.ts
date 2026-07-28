@@ -868,6 +868,14 @@ export function finalizeIssue(
   return rest;
 }
 
+export function finalizeIssues(
+  issues: errors.$ZodRawIssue[],
+  ctx: schemas.ParseContextInternal | undefined,
+  config: $ZodConfig
+): errors.$ZodIssue[] {
+  return issues.map((iss) => finalizeIssue(iss, ctx, config));
+}
+
 export function getSizableOrigin(input: any): "set" | "map" | "file" | "unknown" {
   if (input instanceof Set) return "set";
   if (input instanceof Map) return "map";
