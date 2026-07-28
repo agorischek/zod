@@ -112,7 +112,7 @@ test("async coercion", async () => {
   expect(data).toEqual({ id: "5" });
 });
 
-test("sync coercion async error", async () => {
+test("sync coercion async error", () => {
   const asyncNumberToString = z.number().transform(async (n) => String(n));
   expect(() =>
     z
@@ -120,8 +120,7 @@ test("sync coercion async error", async () => {
         id: asyncNumberToString,
       })
       .parse({ id: 5 })
-  ).toThrow();
-  // expect(data).toEqual({ id: '5' });
+  ).toThrowError("Encountered Promise during synchronous parse. Use .parseAsync() instead.");
 });
 
 test("default", () => {

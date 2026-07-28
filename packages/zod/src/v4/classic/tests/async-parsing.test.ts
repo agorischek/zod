@@ -279,6 +279,15 @@ test("nativeEnum async parse", async () => {
 
 /// promise
 const promiseSchema = z.promise(z.number());
+
+test("promise schema rejects synchronous parse APIs", () => {
+  const input = Promise.resolve(123);
+  const message = "Encountered Promise during synchronous parse. Use .parseAsync() instead.";
+
+  expect(() => promiseSchema.parse(input)).toThrowError(message);
+  expect(() => promiseSchema.safeParse(input)).toThrowError(message);
+});
+
 test("promise async parse good", async () => {
   const goodData = Promise.resolve(123);
 
