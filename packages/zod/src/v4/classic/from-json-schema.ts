@@ -1,3 +1,4 @@
+import { jsonClone } from "../core/json-clone.js";
 import type * as JSONSchema from "../core/json-schema.js";
 import { type $ZodRegistry, globalRegistry } from "../core/registries.js";
 import * as _checks from "./checks.js";
@@ -638,7 +639,7 @@ export function fromJSONSchema(schema: JSONSchema.JSONSchema | boolean, params?:
   // class instances collapse to plain objects.
   let normalized: JSONSchema.JSONSchema;
   try {
-    normalized = JSON.parse(JSON.stringify(schema));
+    normalized = jsonClone(schema);
   } catch {
     throw new Error("fromJSONSchema input is not valid JSON (possibly cyclic); use $defs/$ref for recursive schemas");
   }

@@ -2631,6 +2631,19 @@ test("defaults/prefaults", () => {
       "type": "string",
     }
   `);
+
+  const date = new Date("2026-01-02T03:04:05.000Z");
+  expect(z.toJSONSchema(z.any().default(date)).default).toBe(date.toISOString());
+  expect(z.toJSONSchema(z.any().prefault(date), { io: "input" }).default).toBe(date.toISOString());
+  expect(() => z.toJSONSchema(z.any().default(1n))).toThrow(TypeError);
+  expect(() => z.toJSONSchema(z.any().prefault(1n), { io: "input" })).toThrow(TypeError);
+});
+
+test("non-JSON metadata throws the conversion error", () => {
+  const meta: Record<string, unknown> = {};
+  meta.self = meta;
+
+  expect(() => z.toJSONSchema(z.string().meta(meta))).toThrow("Error converting schema to JSON.");
 });
 
 test("falsy prefaults (false, 0, empty string)", () => {
