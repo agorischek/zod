@@ -402,6 +402,16 @@ test("is not vulnerable to prototype pollution", async () => {
   }
 });
 
+test("finite-key records drop __proto__", () => {
+  const schema = z.record(z.literal("__proto__"), z.object({ isAdmin: z.boolean() }));
+  const input = JSON.parse('{"__proto__":{"isAdmin":true}}');
+
+  const result = schema.parse(input);
+  expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+  expect(Object.prototype.hasOwnProperty.call(result, "__proto__")).toBe(false);
+  expect((result as { isAdmin?: boolean }).isAdmin).toBeUndefined();
+});
+
 test("dont remove undefined values", () => {
   const result1 = z.record(z.string(), z.any()).parse({ foo: undefined });
 
