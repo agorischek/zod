@@ -76,6 +76,17 @@ test("enum exhaustiveness", () => {
   `);
 });
 
+test("enum exhaustiveness rejects extra symbol keys", () => {
+  const extra = Symbol("extra");
+  const schema = z.record(z.enum(["Tuna", "Salmon"]), z.string());
+  const result = schema.safeParse({ Tuna: "asdf", Salmon: "asdf", [extra]: "asdf" });
+
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues).toMatchObject([{ code: "invalid_key", path: [extra] }]);
+  }
+});
+
 test("typescript enum exhaustiveness", () => {
   enum BigFish {
     Tuna = 0,
