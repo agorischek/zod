@@ -170,6 +170,14 @@ test("invalid object merge", async () => {
   );
 });
 
+test("invalid object merge with symbol key", () => {
+  const key = Symbol("key");
+  const Left = z.null().transform(() => ({ [key]: "left" }));
+  const Right = z.null().transform(() => ({ [key]: "right" }));
+
+  expect(() => z.intersection(Left, Right).parse(null)).toThrow("Unmergable intersection");
+});
+
 test("invalid deep merge of object and array combination", async () => {
   const University = z.object({
     students: z.array(
