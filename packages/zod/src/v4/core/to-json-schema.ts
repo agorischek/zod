@@ -1,4 +1,5 @@
 import type * as core from "../core/index.js";
+import { jsonClone } from "./json-clone.js";
 import type * as JSONSchema from "./json-schema.js";
 import { type $ZodRegistry, globalRegistry } from "./registries.js";
 import type * as schemas from "./schemas.js";
@@ -504,7 +505,7 @@ export function finalize<T extends schemas.$ZodType>(
     // this "finalizes" this schema and ensures all cycles are removed
     // each call to finalize() is functionally independent
     // though the seen map is shared
-    const finalized = JSON.parse(JSON.stringify(result));
+    const finalized = jsonClone(result);
     Object.defineProperty(finalized, "~standard", {
       value: {
         ...schema["~standard"],
@@ -517,7 +518,7 @@ export function finalize<T extends schemas.$ZodType>(
       writable: false,
     });
 
-    return finalized;
+    return finalized as ZodStandardJSONSchemaPayload<T>;
   } catch (_err) {
     throw new Error("Error converting schema to JSON.");
   }

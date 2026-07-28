@@ -847,7 +847,9 @@ test("circular input throws a clear error", () => {
     required: ["name"],
   };
   person.properties.bestFriend = person;
-  expect(() => fromJSONSchema(person)).toThrow(/not valid JSON/);
+  expect(() => fromJSONSchema(person)).toThrow(
+    "fromJSONSchema input is not valid JSON (possibly cyclic); use $defs/$ref for recursive schemas"
+  );
 });
 
 test("getter-based input that synthesizes a cycle throws", () => {
