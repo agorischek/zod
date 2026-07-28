@@ -245,12 +245,27 @@ test("catch error", () => {
   `);
 });
 
-test("ctx.input", () => {
-  const schema = z.string().catch((ctx) => {
-    return String(ctx.input);
-  });
+test("catch context preserves original input", async () => {
+  const contexts: { value: unknown; input: unknown }[] = [];
+  const catchValue = (ctx: { value: unknown; input: unknown }) => {
+    contexts.push(ctx);
+    return 0;
+  };
 
-  expect(schema.parse(123)).toEqual("123");
+  const syncSchema = z.coerce.number().pipe(z.int()).catch(catchValue);
+  expect(syncSchema.parse("1.5")).toBe(0);
+
+  const asyncSchema = z
+    .string()
+    .transform(async () => 123)
+    .pipe(z.number().min(200))
+    .catch(catchValue);
+  expect(await asyncSchema.parseAsync("original")).toBe(0);
+
+  expect(contexts).toMatchObject([
+    { value: "1.5", input: "1.5" },
+    { value: "original", input: "original" },
+  ]);
 });
 
 test("direction-aware catch", () => {
