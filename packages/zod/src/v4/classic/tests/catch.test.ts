@@ -253,6 +253,25 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("catch context preserves input after inner mutation", async () => {
+  const syncSchema = z.coerce.number().min(10).catch((ctx) => {
+    expect(ctx.value).toBe("5");
+    expect(ctx.input).toBe("5");
+    return 10;
+  });
+  expect(syncSchema.parse("5")).toBe(10);
+
+  const asyncSchema = z.coerce
+    .number()
+    .refine(async () => false)
+    .catch((ctx) => {
+      expect(ctx.value).toBe("5");
+      expect(ctx.input).toBe("5");
+      return 10;
+    });
+  expect(await asyncSchema.parseAsync("5")).toBe(10);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
