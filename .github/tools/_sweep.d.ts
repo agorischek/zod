@@ -4,6 +4,18 @@ declare module "@sweep/tools" {
 
 declare module "@sweep/code" {
   type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
+  type PathSearchResponse = {
+    results: Array<{
+      moduleId: string;
+      logicalPath?: string;
+    }>;
+    metadata: {
+      incomplete: boolean;
+      budget: {
+        truncated: boolean;
+      };
+    };
+  };
 
   export const code: {
     applyBatch(input: unknown): Promise<JsonValue>;
@@ -16,7 +28,7 @@ declare module "@sweep/code" {
     orient(input: unknown): Promise<JsonValue>;
     querySymbolRelationships(input: unknown): Promise<JsonValue>;
     read(path: string): Promise<JsonValue>;
-    searchPaths(input: unknown): Promise<JsonValue>;
+    searchPaths(input: unknown): Promise<PathSearchResponse>;
     searchSymbolsByName(input: unknown): Promise<JsonValue>;
     searchText(input: unknown): Promise<JsonValue>;
   };

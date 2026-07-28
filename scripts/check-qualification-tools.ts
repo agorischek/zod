@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import {
+  type ExactPathSearchInput,
+  type ExactPathSearchResponse,
+  focusedVitestRequest,
+  resolveModuleIds,
+} from "../.github/tools/_validation.ts";
 
 const toolsDirectory = join(process.cwd(), ".github", "tools");
 const expectedInventory = new Map([
@@ -9,7 +15,13 @@ const expectedInventory = new Map([
   ["sandbox.ts", ["execute"]],
   ["validation.ts", ["biome", "openapiSchemas", "typecheck", "vitest", "vitestAll"]],
 ]);
-const allowedImports = new Set(["@sweep/code", "@sweep/processors/biome", "@sweep/processors/vitest", "@sweep/tools"]);
+const allowedImports = new Set([
+  "./_validation.js",
+  "@sweep/code",
+  "@sweep/processors/biome",
+  "@sweep/processors/vitest",
+  "@sweep/tools",
+]);
 const forbiddenSchemaProperties = new Set([
   "authority",
   "environmentId",
@@ -21,6 +33,21 @@ const forbiddenSchemaProperties = new Set([
   "workspaceDigest",
 ]);
 const forbiddenRuntimeNames = /\b(?:Bun|Deno|fetch|process)\b|node:|child_process|node_modules/;
+const canonicalSandboxDescription =
+  'Execute JavaScript in an isolated sandbox. Every other tool granted to this run is available as an async API through tools["tool.name"] and nested namespaces such as tools.code.read(input). Return a JSON-serializable value. The sandbox has no filesystem, subprocess, environment, PATH, module-import, or direct network access.';
+const canonicalSandboxSchema = `{
+      type: "object",
+      additionalProperties: false,
+      required: ["code"],
+      properties: {
+        code: {
+          type: "string",
+          minLength: 1,
+          maxLength: 262144,
+          description: "Async JavaScript function body. Use return to produce the tool result.",
+        },
+      },
+    }`;
 
 const publicEntries = readdirSync(toolsDirectory)
   .filter((name) => /\.(?:mjs|js|ts)$/.test(name) && !name.startsWith("_") && !name.endsWith(".d.ts"))
@@ -70,6 +97,80 @@ for (const method of ["beginChange", "applyBatch", "inspectChange", "finalizeCha
   assert.match(changes, new RegExp(`code\\.${method}\\b`), `changes.ts must use code.${method}`);
 }
 
+const sandbox = readFileSync(join(toolsDirectory, "sandbox.ts"), "utf8");
+assert.equal(extractStringConstant(sandbox, "description"), canonicalSandboxDescription);
+const sandboxExecute = extractNamedObject(extractObjectAfter(sandbox, "export default tools("), "execute");
+assert.equal(extractObjectAfter(sandboxExecute, "inputSchema:"), canonicalSandboxSchema);
+
+const validation = readFileSync(join(toolsDirectory, "validation.ts"), "utf8");
+assert.doesNotMatch(
+  validation,
+  /selector:\s*(?:input|\{\s*(?:testPath|testPaths|projectRoot)\s*:)/,
+  "Vitest processor requests must not use path selectors"
+);
+assert.equal(
+  [...validation.matchAll(/vitestTest\(focusedVitestRequest\(moduleIds\)\)/g)].length,
+  2,
+  "focused Vitest tools must invoke the processor with exact moduleIds"
+);
+assert.deepEqual(focusedVitestRequest(["module-a", "module-b"]), {
+  selector: {
+    moduleIds: ["module-a", "module-b"],
+  },
+});
+
+const requests: ExactPathSearchInput[] = [];
+const responses = new Map<string, ExactPathSearchResponse>([
+  ["a.test.ts", exactPathResponse("a.test.ts", "module-a")],
+  ["b.test.ts", exactPathResponse("b.test.ts", "module-b")],
+]);
+assert.deepEqual(
+  await resolveModuleIds(["a.test.ts", "b.test.ts"], async (request) => {
+    requests.push(request);
+    const response = responses.get(request.query);
+    assert.ok(response);
+    return response;
+  }),
+  ["module-a", "module-b"]
+);
+assert.deepEqual(requests, [
+  { query: "a.test.ts", mode: "exact", limit: 2 },
+  { query: "b.test.ts", mode: "exact", limit: 2 },
+]);
+
+await assert.rejects(
+  resolveModuleIds(["missing.test.ts"], async () => exactPathResponse("other.test.ts", "module-other")),
+  /Expected exactly one hosted module/
+);
+await assert.rejects(
+  resolveModuleIds(["ambiguous.test.ts"], async () => ({
+    ...exactPathResponse("ambiguous.test.ts", "module-a"),
+    results: [
+      { moduleId: "module-a", logicalPath: "ambiguous.test.ts" },
+      { moduleId: "module-b", logicalPath: "ambiguous.test.ts" },
+    ],
+  })),
+  /Expected exactly one hosted module/
+);
+await assert.rejects(
+  resolveModuleIds(["incomplete.test.ts"], async () => ({
+    ...exactPathResponse("incomplete.test.ts", "module-a"),
+    metadata: { incomplete: true, budget: { truncated: false } },
+  })),
+  /resolution was incomplete/
+);
+await assert.rejects(
+  resolveModuleIds(["truncated.test.ts"], async () => ({
+    ...exactPathResponse("truncated.test.ts", "module-a"),
+    metadata: { incomplete: false, budget: { truncated: true } },
+  })),
+  /resolution was incomplete/
+);
+await assert.rejects(
+  resolveModuleIds(["a.test.ts", "b.test.ts"], async (request) => exactPathResponse(request.query, "same-module")),
+  /distinct hosted modules/
+);
+
 const documentation = readFileSync(join(toolsDirectory, "README.md"), "utf8");
 for (const phrase of [
   "orient` once",
@@ -118,6 +219,25 @@ function extractBalancedObject(source: string, openIndex: number): string {
   }
 
   throw new Error("unterminated object literal");
+}
+
+function extractStringConstant(source: string, name: string): string {
+  const match = new RegExp(`const ${escapeRegExp(name)}\\s*=\\s*(['"])(.*?)\\1;`, "s").exec(source);
+  assert.ok(match?.[2], `missing string constant ${name}`);
+  assert.doesNotMatch(match[2], /\\/, `${name} must be a direct canonical string`);
+  return match[2];
+}
+
+function exactPathResponse(logicalPath: string, moduleId: string): ExactPathSearchResponse {
+  return {
+    results: [{ moduleId, logicalPath }],
+    metadata: {
+      incomplete: false,
+      budget: {
+        truncated: false,
+      },
+    },
+  };
 }
 
 function escapeRegExp(value: string): string {

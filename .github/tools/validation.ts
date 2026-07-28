@@ -2,10 +2,10 @@ import { code } from "@sweep/code";
 import { check as biomeCheck } from "@sweep/processors/biome";
 import { test as vitestTest } from "@sweep/processors/vitest";
 import { tools } from "@sweep/tools";
+import { focusedVitestRequest, resolveModuleIds } from "./_validation.js";
 
 type FocusedVitestInput = {
   testPaths: string[];
-  projectRoot?: string;
 };
 
 const relativePathSchema = {
@@ -21,7 +21,7 @@ const openApiSchemaTest = "packages/zod/src/v4/classic/tests/to-json-schema.test
 export default tools({
   vitest: {
     description:
-      "Run focused Vitest tests in the exact active workspace after mutation. Pass exact repository-relative test files selected from the orientation result.",
+      "Run focused Vitest tests in the exact active workspace after mutation. Exact repository-relative paths are resolved to hosted module IDs; missing, ambiguous, incomplete, or duplicate resolution fails instead of broadening the run.",
     processors: ["vitest"],
     inputSchema: {
       type: "object",
@@ -35,11 +35,11 @@ export default tools({
           uniqueItems: true,
           items: relativePathSchema,
         },
-        projectRoot: relativePathSchema,
       },
     },
     async run(input: FocusedVitestInput) {
-      return vitestTest({ selector: input });
+      const moduleIds = await resolveModuleIds(input.testPaths, (request) => code.searchPaths(request));
+      return vitestTest(focusedVitestRequest(moduleIds));
     },
   },
 
@@ -87,7 +87,8 @@ export default tools({
       properties: {},
     },
     async run() {
-      return vitestTest({ selector: { testPath: openApiSchemaTest } });
+      const moduleIds = await resolveModuleIds([openApiSchemaTest], (request) => code.searchPaths(request));
+      return vitestTest(focusedVitestRequest(moduleIds));
     },
   },
 

@@ -1,7 +1,7 @@
 import { tools } from "@sweep/tools";
 
 const description =
-  'Batch independent calls to the other granted tools in isolated async JavaScript through tools["tool.name"] or namespace syntax. Return JSON-serializable data. The sandbox has no filesystem, subprocess, environment, module-import, PATH, or direct network access.';
+  'Execute JavaScript in an isolated sandbox. Every other tool granted to this run is available as an async API through tools["tool.name"] and nested namespaces such as tools.code.read(input). Return a JSON-serializable value. The sandbox has no filesystem, subprocess, environment, PATH, module-import, or direct network access.';
 
 export default tools({
   execute: {
@@ -15,7 +15,7 @@ export default tools({
           type: "string",
           minLength: 1,
           maxLength: 262144,
-          description: "Async JavaScript function body; use return to produce the result.",
+          description: "Async JavaScript function body. Use return to produce the tool result.",
         },
       },
     },

@@ -12,8 +12,9 @@ server-owned workspace, overlay, environment, repository, branch, and publicatio
    semantic result is insufficient. Batch independent reads with `sandbox.execute`.
 3. Call `changes.begin`, then make one coherent `changes.applyBatch` mutation and inspect it with `changes.inspect`.
 4. Run the smallest applicable `validation.vitest` selection, `validation.typecheck`, and
-   `validation.openapiSchemas` for JSON Schema/OpenAPI changes. Use `validation.vitestAll` and `validation.biome`
-   when the change scope requires them.
+   `validation.openapiSchemas` for JSON Schema/OpenAPI changes. Focused Vitest paths are resolved to exact hosted
+   module IDs and fail closed if resolution is missing, ambiguous, incomplete, or duplicated. Use
+   `validation.vitestAll` and `validation.biome` when the change scope requires them.
 5. Call `changes.finalize` only after validation passes. `changes.publish` is available when a pull request is
    requested; its schema accepts semantic PR content only.
 6. After finalization or publication, rerun the applicable validation tools against the unchanged exact workspace.
