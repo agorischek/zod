@@ -408,6 +408,7 @@ export function shallowClone(o: any): any {
   if (Array.isArray(o)) return [...o];
   if (o instanceof Map) return new Map(o);
   if (o instanceof Set) return new Set(o);
+  if (o instanceof Date) return new Date(o);
   return o;
 }
 

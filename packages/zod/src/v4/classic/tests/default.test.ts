@@ -348,6 +348,13 @@ test("defaulted Set schema returns shallow clone", () => {
   expect(result1).toEqual(result2);
 });
 
+test("mutations on a defaulted Date do not affect subsequent parses", () => {
+  const schema = z.date().default(new Date(0));
+  const result1 = schema.parse(undefined);
+  result1.setTime(1);
+  expect(schema.parse(undefined).getTime()).toBe(0);
+});
+
 test("mutations on defaulted Map do not affect subsequent parses", () => {
   const schema = z.map(z.string(), z.number()).default(new Map());
   const result1 = schema.parse(undefined);
