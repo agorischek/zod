@@ -842,6 +842,15 @@ export function prefixIssues(path: PropertyKey, issues: errors.$ZodRawIssue[]): 
   });
 }
 
+export function appendIssues(
+  target: schemas.ParsePayload,
+  source: schemas.ParsePayload,
+  path?: PropertyKey
+): void {
+  if (!source.issues.length) return;
+  target.issues.push(...(path === undefined ? source.issues : prefixIssues(path, source.issues)));
+}
+
 export function unwrapMessage(message: string | { message: string } | undefined | null): string | undefined {
   return typeof message === "string" ? message : message?.message;
 }

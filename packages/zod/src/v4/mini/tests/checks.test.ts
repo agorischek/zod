@@ -130,7 +130,24 @@ test("z.overwrite", () => {
 // trim;
 // toLowerCase;
 // toUpperCase;
-// property
+
+test("property and collection checks preserve nested issue paths", async () => {
+  const propertySchema = z.unknown().check(z.property("value", z.string()));
+  const propertyResult = z.safeParse(propertySchema, { value: 1 });
+  expect(propertyResult.error?.issues).toMatchObject([{ path: ["value"] }]);
+
+  const asyncPropertySchema = z.unknown().check(
+    z.property(
+      "value",
+      z.string().check(z.refine(async (value) => value === "valid"))
+    )
+  );
+  const asyncPropertyResult = await z.safeParseAsync(asyncPropertySchema, { value: "invalid" });
+  expect(asyncPropertyResult.error?.issues).toMatchObject([{ path: ["value"] }]);
+
+  const arrayResult = z.safeParse(z.array(z.string()), ["valid", 1]);
+  expect(arrayResult.error?.issues).toMatchObject([{ path: [1] }]);
+});
 
 test("abort early", () => {
   const schema = z.string().check(
