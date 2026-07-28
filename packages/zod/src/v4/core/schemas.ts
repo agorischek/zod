@@ -492,9 +492,7 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
             code: "invalid_format",
             format: "url",
             note: "Invalid URL format",
-            input: payload.value,
-            inst,
-            continue: !def.abort,
+            ...checks._issue(inst, payload.value),
           });
           return;
         }
@@ -511,9 +509,7 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
             format: "url",
             note: "Invalid hostname",
             pattern: def.hostname.source,
-            input: payload.value,
-            inst,
-            continue: !def.abort,
+            ...checks._issue(inst, payload.value),
           });
         }
       }
@@ -526,9 +522,7 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
             format: "url",
             note: "Invalid protocol",
             pattern: def.protocol.source,
-            input: payload.value,
-            inst,
-            continue: !def.abort,
+            ...checks._issue(inst, payload.value),
           });
         }
       }
@@ -547,9 +541,7 @@ export const $ZodURL: core.$constructor<$ZodURL> = /*@__PURE__*/ core.$construct
       payload.issues.push({
         code: "invalid_format",
         format: "url",
-        input: payload.value,
-        inst,
-        continue: !def.abort,
+        ...checks._issue(inst, payload.value),
       });
     }
   };
@@ -815,9 +807,7 @@ export const $ZodIPv6: core.$constructor<$ZodIPv6> = /*@__PURE__*/ core.$constru
       payload.issues.push({
         code: "invalid_format",
         format: "ipv6",
-        input: payload.value,
-        inst,
-        continue: !def.abort,
+        ...checks._issue(inst, payload.value),
       });
     }
   };
@@ -900,9 +890,7 @@ export const $ZodCIDRv6: core.$constructor<$ZodCIDRv6> = /*@__PURE__*/ core.$con
         payload.issues.push({
           code: "invalid_format",
           format: "cidrv6",
-          input: payload.value,
-          inst,
-          continue: !def.abort,
+          ...checks._issue(inst, payload.value),
         });
       }
     };
@@ -945,9 +933,7 @@ export const $ZodBase64: core.$constructor<$ZodBase64> = /*@__PURE__*/ core.$con
       payload.issues.push({
         code: "invalid_format",
         format: "base64",
-        input: payload.value,
-        inst,
-        continue: !def.abort,
+        ...checks._issue(inst, payload.value),
       });
     };
   }
@@ -982,9 +968,7 @@ export const $ZodBase64URL: core.$constructor<$ZodBase64URL> = /*@__PURE__*/ cor
       payload.issues.push({
         code: "invalid_format",
         format: "base64url",
-        input: payload.value,
-        inst,
-        continue: !def.abort,
+        ...checks._issue(inst, payload.value),
       });
     };
   }
@@ -1043,9 +1027,7 @@ export const $ZodJWT: core.$constructor<$ZodJWT> = /*@__PURE__*/ core.$construct
     payload.issues.push({
       code: "invalid_format",
       format: "jwt",
-      input: payload.value,
-      inst,
-      continue: !def.abort,
+      ...checks._issue(inst, payload.value),
     });
   };
 });
@@ -1075,9 +1057,7 @@ export const $ZodCustomStringFormat: core.$constructor<$ZodCustomStringFormat> =
       payload.issues.push({
         code: "invalid_format",
         format: def.format,
-        input: payload.value,
-        inst,
-        continue: !def.abort,
+        ...checks._issue(inst, payload.value),
       });
     };
   }

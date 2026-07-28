@@ -38,6 +38,15 @@ export const $ZodCheck: core.$constructor<$ZodCheck<any>> = /*@__PURE__*/ core.$
   }
 );
 
+/** @internal */
+export function _issue<T extends $ZodCheck>(inst: T, input: unknown) {
+  return {
+    input,
+    inst,
+    continue: !inst._zod.def.abort,
+  };
+}
+
 ///////////////////////////////////////
 /////      $ZodCheckLessThan      /////
 ///////////////////////////////////////
@@ -816,10 +825,8 @@ export const $ZodCheckStringFormat: core.$constructor<$ZodCheckStringFormat> = /
           origin: "string",
           code: "invalid_format",
           format: def.format,
-          input: payload.value,
           ...(def.pattern ? { pattern: def.pattern.toString() } : {}),
-          inst,
-          continue: !def.abort,
+          ..._issue(inst, payload.value),
         });
       };
     else inst._zod.check ??= () => {};
@@ -855,10 +862,8 @@ export const $ZodCheckRegex: core.$constructor<$ZodCheckRegex> = /*@__PURE__*/ c
         origin: "string",
         code: "invalid_format",
         format: "regex",
-        input: payload.value,
         pattern: def.pattern.toString(),
-        inst,
-        continue: !def.abort,
+        ..._issue(inst, payload.value),
       });
     };
   }
@@ -982,9 +987,7 @@ export const $ZodCheckIncludes: core.$constructor<$ZodCheckIncludes> = /*@__PURE
         code: "invalid_format",
         format: "includes",
         includes: def.includes,
-        input: payload.value,
-        inst,
-        continue: !def.abort,
+        ..._issue(inst, payload.value),
       });
     };
   }
@@ -1026,9 +1029,7 @@ export const $ZodCheckStartsWith: core.$constructor<$ZodCheckStartsWith> = /*@__
         code: "invalid_format",
         format: "starts_with",
         prefix: def.prefix,
-        input: payload.value,
-        inst,
-        continue: !def.abort,
+        ..._issue(inst, payload.value),
       });
     };
   }
@@ -1070,9 +1071,7 @@ export const $ZodCheckEndsWith: core.$constructor<$ZodCheckEndsWith> = /*@__PURE
         code: "invalid_format",
         format: "ends_with",
         suffix: def.suffix,
-        input: payload.value,
-        inst,
-        continue: !def.abort,
+        ..._issue(inst, payload.value),
       });
     };
   }
