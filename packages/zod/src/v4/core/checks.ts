@@ -1081,15 +1081,6 @@ export const $ZodCheckEndsWith: core.$constructor<$ZodCheckEndsWith> = /*@__PURE
 ///////////////////////////////////
 /////    $ZodCheckProperty    /////
 ///////////////////////////////////
-function handleCheckPropertyResult(
-  result: schemas.ParsePayload<unknown>,
-  payload: schemas.ParsePayload<unknown>,
-  property: string
-) {
-  if (result.issues.length) {
-    payload.issues.push(...util.prefixIssues(property, result.issues));
-  }
-}
 export interface $ZodCheckPropertyDef extends $ZodCheckDef {
   check: "property";
   property: string;
@@ -1120,10 +1111,10 @@ export const $ZodCheckProperty: core.$constructor<$ZodCheckProperty> = /*@__PURE
       );
 
       if (result instanceof Promise) {
-        return result.then((result) => handleCheckPropertyResult(result, payload, def.property));
+        return result.then((result) => util.appendIssues(payload, result, def.property));
       }
 
-      handleCheckPropertyResult(result, payload, def.property);
+      util.appendIssues(payload, result, def.property);
       return;
     };
   }
