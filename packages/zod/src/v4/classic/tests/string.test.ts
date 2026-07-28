@@ -411,6 +411,16 @@ test("url normalize flag", () => {
   expect(preserveUrl.parse("  https://example.com?key=value  ")).toBe("https://example.com?key=value");
 });
 
+test("url resets stateful hostname and protocol regexes", () => {
+  const url = z.url({ hostname: /^example\.com$/g, protocol: /^https$/g });
+
+  for (let i = 0; i < 3; i++) {
+    expect(url.safeParse("https://example.com").success).toBe(true);
+    expect(url.safeParse("http://example.com").success).toBe(false);
+    expect(url.safeParse("https://example.org").success).toBe(false);
+  }
+});
+
 test("url normalize with hostname and protocol constraints", () => {
   const constrainedNormalizeUrl = z.url({
     normalize: true,
