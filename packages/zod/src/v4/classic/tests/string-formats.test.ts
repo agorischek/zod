@@ -108,6 +108,17 @@ test("z.stringFormat", () => {
   );
 });
 
+test("z.stringFormat resets stateful regexes", () => {
+  const global = z.stringFormat("digits", /^\d+$/g);
+  const sticky = z.stringFormat("digits", /^\d+$/y);
+
+  for (const schema of [global, sticky]) {
+    expect(schema.safeParse("123").success).toBe(true);
+    expect(schema.safeParse("123").success).toBe(true);
+    expect(schema.safeParse("abc").success).toBe(false);
+  }
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 
