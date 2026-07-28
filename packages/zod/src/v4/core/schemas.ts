@@ -2495,7 +2495,7 @@ export const $ZodIntersection: core.$constructor<$ZodIntersection> = /*@__PURE__
 function mergeValues(
   a: any,
   b: any
-): { valid: true; data: any } | { valid: false; mergeErrorPath: (string | number)[] } {
+): { valid: true; data: any } | { valid: false; mergeErrorPath: PropertyKey[] } {
   // const aType = parse.t(a);
   // const bType = parse.t(b);
 
@@ -2506,8 +2506,10 @@ function mergeValues(
     return { valid: true, data: a };
   }
   if (util.isPlainObject(a) && util.isPlainObject(b)) {
-    const bKeys = Object.keys(b);
-    const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
+    const bKeys = Reflect.ownKeys(b).filter((key) => Object.prototype.propertyIsEnumerable.call(b, key));
+    const sharedKeys = Reflect.ownKeys(a).filter(
+      (key) => Object.prototype.propertyIsEnumerable.call(a, key) && bKeys.indexOf(key) !== -1
+    );
 
     const newObj: any = { ...a, ...b };
     for (const key of sharedKeys) {
