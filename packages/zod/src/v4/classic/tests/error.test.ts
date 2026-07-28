@@ -59,6 +59,20 @@ test("type error with custom error map", () => {
   `);
 });
 
+test("finalizes top-level and nested issues with contextual errors", () => {
+  const error = () => "contextual";
+
+  const topLevel = z.string().safeParse(123, { error });
+  expect(topLevel.error?.issues[0]?.message).toBe("contextual");
+
+  const nested = z.union([z.string(), z.number()]).safeParse(true, { error });
+  expect(nested.error?.issues[0]).toMatchObject({
+    code: "invalid_union",
+    message: "contextual",
+    errors: [[{ message: "contextual" }], [{ message: "contextual" }]],
+  });
+});
+
 test("refinement fail with params", () => {
   const result = z
     .number()
