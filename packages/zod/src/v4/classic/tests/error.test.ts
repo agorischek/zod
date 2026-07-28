@@ -81,6 +81,29 @@ test("refinement fail with params", () => {
   `);
 });
 
+test("finalizes issues consistently across parse paths", async () => {
+  const syncSchema = z.string().min(3);
+  const asyncSchema = z.string().refine(async () => false, "async failure");
+  const error = (issue: z.core.$ZodRawIssue) => `custom:${issue.code}`;
+
+  expect(syncSchema.safeParse("x", { error }).error?.issues[0].message).toBe("custom:too_small");
+  expect(() => syncSchema.parse("x", { error })).toThrow("custom:too_small");
+  expect((await asyncSchema.safeParseAsync("x", { error })).error?.issues[0].message).toBe("async failure");
+  await expect(asyncSchema.parseAsync("x", { error })).rejects.toThrow("async failure");
+});
+
+test("finalizes nested validation issues consistently", () => {
+  const result = z.union([z.string(), z.number()]).safeParse(true, {
+    error: (issue) => `custom:${issue.code}`,
+  });
+
+  expect(result.error?.issues[0].message).toBe("custom:invalid_union");
+  expect(result.error?.issues[0]).toMatchObject({
+    code: "invalid_union",
+    errors: [[{ message: "custom:invalid_type" }], [{ message: "custom:invalid_type" }]],
+  });
+});
+
 test("hard coded error  with custom errormap", () => {
   const result = z
     .string()
