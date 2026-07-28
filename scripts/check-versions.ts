@@ -2,8 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { version } from "../packages/zod/src/v4/core/versions.js";
+import { checkPackageBoundary } from "./check-package-boundary.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
+
+checkPackageBoundary();
 
 // Get zod package path
 const zodPackagePath = join(__dirname, "..", "packages", "zod");
