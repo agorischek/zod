@@ -75,7 +75,18 @@ test("z.length", () => {
 test("z.regex", () => {
   const a = z.string().check(z.regex(/^aaa$/));
   expect(z.safeParse(a, "aaa")).toMatchObject({ success: true, data: "aaa" });
-  expect(z.safeParse(a, "aa")).toMatchObject({ success: false });
+  const result = z.safeParse(a, "aa");
+  expect(result).toMatchObject({ success: false });
+  expect(result.error?.issues).toEqual([
+    {
+      origin: "string",
+      code: "invalid_format",
+      format: "regex",
+      pattern: "/^aaa$/",
+      path: [],
+      message: "Invalid string: must match pattern /^aaa$/",
+    },
+  ]);
 });
 
 // includes;
