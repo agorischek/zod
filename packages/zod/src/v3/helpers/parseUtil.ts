@@ -98,11 +98,16 @@ export class ParseStatus {
     if (this.value !== "aborted") this.value = "aborted";
   }
 
+  static mergeResult<T>(status: ParseStatus, result: SyncParseReturnType<T>): result is OK<T> | DIRTY<T> {
+    if (result.status === "aborted") return false;
+    if (result.status === "dirty") status.dirty();
+    return true;
+  }
+
   static mergeArray(status: ParseStatus, results: SyncParseReturnType<any>[]): SyncParseReturnType {
     const arrayValue: any[] = [];
     for (const s of results) {
-      if (s.status === "aborted") return INVALID;
-      if (s.status === "dirty") status.dirty();
+      if (!ParseStatus.mergeResult(status, s)) return INVALID;
       arrayValue.push(s.value);
     }
 
@@ -136,10 +141,7 @@ export class ParseStatus {
     const finalObject: any = {};
     for (const pair of pairs) {
       const { key, value } = pair;
-      if (key.status === "aborted") return INVALID;
-      if (value.status === "aborted") return INVALID;
-      if (key.status === "dirty") status.dirty();
-      if (value.status === "dirty") status.dirty();
+      if (!ParseStatus.mergeResult(status, key) || !ParseStatus.mergeResult(status, value)) return INVALID;
 
       if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
         finalObject[key.value] = value.value;

@@ -93,18 +93,19 @@ test("dirty", async () => {
     }),
     z.string()
   );
-  const result = await map.spa(
-    new Map([
-      ["first", "foo"],
-      ["second", "bar"],
-    ])
-  );
-  expect(result.success).toEqual(false);
-  if (!result.success) {
-    expect(result.error.issues.length).toEqual(2);
-    expect(result.error.issues[0].code).toEqual(z.ZodIssueCode.custom);
-    expect(result.error.issues[0].message).toEqual("Keys must be uppercase");
-    expect(result.error.issues[1].code).toEqual(z.ZodIssueCode.custom);
-    expect(result.error.issues[1].message).toEqual("Keys must be uppercase");
+  const input = new Map([
+    ["first", "foo"],
+    ["second", "bar"],
+  ]);
+
+  for (const result of [map.safeParse(input), await map.spa(input)]) {
+    expect(result.success).toEqual(false);
+    if (!result.success) {
+      expect(result.error.issues.length).toEqual(2);
+      expect(result.error.issues[0].code).toEqual(z.ZodIssueCode.custom);
+      expect(result.error.issues[0].message).toEqual("Keys must be uppercase");
+      expect(result.error.issues[1].code).toEqual(z.ZodIssueCode.custom);
+      expect(result.error.issues[1].message).toEqual("Keys must be uppercase");
+    }
   }
 });
