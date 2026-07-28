@@ -745,10 +745,22 @@ test("z.with (alias for z.check)", () => {
 
 test("z.instanceof", () => {
   class A {}
+  class B extends A {}
 
-  const a = z.instanceof(A);
+  const a = z.instanceof(A, { error: "Expected A", path: ["value"] });
   expect(z.parse(a, new A())).toBeInstanceOf(A);
-  expect(() => z.parse(a, {})).toThrow();
+  expect(z.parse(a, new B())).toBeInstanceOf(B);
+
+  const result = z.safeParse(a, {});
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues[0]).toMatchObject({
+      code: "invalid_type",
+      expected: "A",
+      message: "Expected A",
+      path: ["value"],
+    });
+  }
 });
 
 test("z.refine", () => {
