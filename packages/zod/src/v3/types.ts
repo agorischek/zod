@@ -3627,11 +3627,8 @@ export class ZodMap<Key extends ZodTypeAny = ZodTypeAny, Value extends ZodTypeAn
         for (const pair of pairs) {
           const key = await pair.key;
           const value = await pair.value;
-          if (key.status === "aborted" || value.status === "aborted") {
+          if (!ParseStatus.mergeResult(status, key) || !ParseStatus.mergeResult(status, value)) {
             return INVALID;
-          }
-          if (key.status === "dirty" || value.status === "dirty") {
-            status.dirty();
           }
 
           finalMap.set(key.value, value.value);
@@ -3643,11 +3640,8 @@ export class ZodMap<Key extends ZodTypeAny = ZodTypeAny, Value extends ZodTypeAn
       for (const pair of pairs) {
         const key = pair.key as SyncParseReturnType;
         const value = pair.value as SyncParseReturnType;
-        if (key.status === "aborted" || value.status === "aborted") {
+        if (!ParseStatus.mergeResult(status, key) || !ParseStatus.mergeResult(status, value)) {
           return INVALID;
-        }
-        if (key.status === "dirty" || value.status === "dirty") {
-          status.dirty();
         }
 
         finalMap.set(key.value, value.value);
@@ -3734,8 +3728,7 @@ export class ZodSet<Value extends ZodTypeAny = ZodTypeAny> extends ZodType<
     function finalizeSet(elements: SyncParseReturnType<any>[]) {
       const parsedSet = new Set();
       for (const element of elements) {
-        if (element.status === "aborted") return INVALID;
-        if (element.status === "dirty") status.dirty();
+        if (!ParseStatus.mergeResult(status, element)) return INVALID;
         parsedSet.add(element.value);
       }
       return { status: status.value, value: parsedSet };
