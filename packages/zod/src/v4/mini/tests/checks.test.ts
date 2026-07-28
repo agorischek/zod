@@ -126,6 +126,15 @@ test("z.overwrite", () => {
   expect(z.safeParse(a, "asdf")).toMatchObject({ data: "ASDF" });
 });
 
+test("z.hash", () => {
+  const digest = "a".repeat(64);
+  expect(z.hash("sha256").parse(digest)).toBe(digest);
+  expect(() => z.hash("sha999" as any)).toThrow("Unrecognized hash format: sha999_hex");
+  expect(() => z.hash("sha256", { enc: "binary" as any })).toThrow(
+    "Unrecognized hash format: sha256_binary"
+  );
+});
+
 // normalize;
 // trim;
 // toLowerCase;
