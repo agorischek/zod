@@ -314,6 +314,11 @@ test("jwt token", () => {
   jwt.parse(d1);
   es256jwt.parse(d1);
 
+  // Base64url headers may contain URL-safe replacements for '+' and '/'
+  const base64urlJwt = makeJwt({ typ: "JWT", alg: "HS256", emoji: "\u{1f600}" }, {});
+  expect(base64urlJwt.split(".")[0]).toMatch(/[-_]/);
+  jwt.parse(base64urlJwt);
+
   // Invalid header
   const d2 = makeJwt({}, {});
   expect(() => jwt.parse(d2)).toThrow();
