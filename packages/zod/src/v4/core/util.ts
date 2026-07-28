@@ -842,6 +842,14 @@ export function prefixIssues(path: PropertyKey, issues: errors.$ZodRawIssue[]): 
   });
 }
 
+export function appendIssues(
+  target: errors.$ZodRawIssue[],
+  issues: errors.$ZodRawIssue[],
+  path: PropertyKey
+): void {
+  if (issues.length) target.push(...prefixIssues(path, issues));
+}
+
 export function unwrapMessage(message: string | { message: string } | undefined | null): string | undefined {
   return typeof message === "string" ? message : message?.message;
 }
