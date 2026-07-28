@@ -798,6 +798,14 @@ test("regex lastIndex reset", () => {
   expect(schema.safeParse("123").success).toEqual(true);
 });
 
+test("regex does not mutate the supplied pattern", () => {
+  const pattern = Object.freeze(/^\d+$/g);
+  const schema = z.string().regex(pattern);
+
+  expect(schema.parse("123")).toBe("123");
+  expect(pattern.lastIndex).toBe(0);
+});
+
 test("format", () => {
   expect(z.string().email().format).toEqual("email");
   expect(z.string().url().format).toEqual("url");
