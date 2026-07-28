@@ -1,3 +1,4 @@
+import { classifyParsedType } from "../../helpers/parsed-type.js";
 import type * as checks from "./checks.js";
 import { globalConfig } from "./core.js";
 import type { $ZodConfig } from "./core.js";
@@ -422,58 +423,9 @@ export function numKeys(data: any): number {
 }
 
 export const getParsedType = (data: any): ParsedTypes => {
-  const t = typeof data;
-
-  switch (t) {
-    case "undefined":
-      return "undefined";
-
-    case "string":
-      return "string";
-
-    case "number":
-      return Number.isNaN(data) ? "nan" : "number";
-
-    case "boolean":
-      return "boolean";
-
-    case "function":
-      return "function";
-
-    case "bigint":
-      return "bigint";
-
-    case "symbol":
-      return "symbol";
-
-    case "object":
-      if (Array.isArray(data)) {
-        return "array";
-      }
-      if (data === null) {
-        return "null";
-      }
-      if (data.then && typeof data.then === "function" && data.catch && typeof data.catch === "function") {
-        return "promise";
-      }
-      if (typeof Map !== "undefined" && data instanceof Map) {
-        return "map";
-      }
-      if (typeof Set !== "undefined" && data instanceof Set) {
-        return "set";
-      }
-      if (typeof Date !== "undefined" && data instanceof Date) {
-        return "date";
-      }
-      // @ts-ignore
-      if (typeof File !== "undefined" && data instanceof File) {
-        return "file";
-      }
-      return "object";
-
-    default:
-      throw new Error(`Unknown data type: ${t}`);
-  }
+  const parsedType = classifyParsedType(data, true);
+  if (parsedType) return parsedType;
+  throw new Error(`Unknown data type: ${typeof data}`);
 };
 
 export const propertyKeyTypes: Set<string> = /* @__PURE__*/ new Set(["string", "number", "symbol"]);
