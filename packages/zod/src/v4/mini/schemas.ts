@@ -57,16 +57,7 @@ export const ZodMiniType: core.$constructor<ZodMiniType> = /*@__PURE__*/ core.$c
       return inst.clone(
         {
           ...def,
-          checks: [
-            ...(def.checks ?? []),
-            ...checks.map((ch) =>
-              typeof ch === "function"
-                ? {
-                    _zod: { check: ch, def: { check: "custom" }, onattach: [] },
-                  }
-                : ch
-            ),
-          ],
+          checks: [...(def.checks ?? []), ...util.normalizeChecks(checks)],
         },
         { parent: true }
       );

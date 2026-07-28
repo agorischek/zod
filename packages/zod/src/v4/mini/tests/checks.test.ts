@@ -1,6 +1,26 @@
 import { expect, test } from "vitest";
 import * as z from "../index.js";
 
+test("check inputs preserve their execution order", () => {
+  const calls: string[] = [];
+  const schema = z
+    .string()
+    .check(() => {
+      calls.push("existing callback");
+    })
+    .check(
+      z.check(() => {
+        calls.push("check object");
+      }),
+      () => {
+        calls.push("new callback");
+      }
+    );
+
+  z.parse(schema, "test");
+  expect(calls).toEqual(["existing callback", "check object", "new callback"]);
+});
+
 // lt;
 test("z.lt", () => {
   const a = z.number().check(z.lt(10));

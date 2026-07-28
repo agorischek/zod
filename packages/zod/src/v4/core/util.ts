@@ -313,6 +313,14 @@ export function cloneDef(schema: schemas.$ZodType): any {
   return mergeDefs(schema._zod.def);
 }
 
+export function normalizeChecks<T>(
+  chks: readonly (schemas.CheckFn<T> | checks.$ZodCheck<T>)[]
+): checks.$ZodCheck<T>[] {
+  return chks.map((ch): checks.$ZodCheck<T> =>
+    typeof ch === "function" ? { _zod: { check: ch, def: { check: "custom" }, onattach: [] } } : ch
+  );
+}
+
 export function getElementAtPath(obj: any, path: (string | number)[] | null | undefined): any {
   if (!path) return obj;
   return path.reduce((acc, key) => acc?.[key], obj);

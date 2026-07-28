@@ -1,6 +1,26 @@
 import { describe, expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
+test("check inputs preserve their execution order", () => {
+  const calls: string[] = [];
+  const schema = z
+    .string()
+    .check(() => {
+      calls.push("existing callback");
+    })
+    .check(
+      z.check(() => {
+        calls.push("check object");
+      }),
+      () => {
+        calls.push("new callback");
+      }
+    );
+
+  schema.parse("test");
+  expect(calls).toEqual(["existing callback", "check object", "new callback"]);
+});
+
 describe("basic refinement functionality", () => {
   test("should create a new schema instance when refining", () => {
     const obj1 = z.object({
