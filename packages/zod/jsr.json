@@ -1,6 +1,7 @@
 {
   "name": "@zod/zod",
   "version": "4.4.3",
+  "license": "MIT",
   "exports": {
     "./package.json": "./package.json",
     ".": "./src/index.ts",
