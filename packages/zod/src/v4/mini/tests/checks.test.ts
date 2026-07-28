@@ -132,6 +132,27 @@ test("z.overwrite", () => {
 // toUpperCase;
 // property
 
+test("z.property prefixes nested issues", () => {
+  const schema = z.object({ profile: z.unknown() }).check(
+    z.property(
+      "profile",
+      z.object({
+        name: z.string(),
+      })
+    )
+  );
+
+  const result = z.safeParse(schema, { profile: { name: 42 } });
+  expect(result.error?.issues).toMatchObject([{ code: "invalid_type", path: ["profile", "name"] }]);
+});
+
+test("array items prefix nested issues", () => {
+  const schema = z.array(z.object({ name: z.string() }));
+
+  const result = z.safeParse(schema, [{ name: 42 }]);
+  expect(result.error?.issues).toMatchObject([{ code: "invalid_type", path: [0, "name"] }]);
+});
+
 test("abort early", () => {
   const schema = z.string().check(
     z.refine((val) => val.length > 1),
