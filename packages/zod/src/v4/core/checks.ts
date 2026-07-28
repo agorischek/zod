@@ -847,10 +847,11 @@ export const $ZodCheckRegex: core.$constructor<$ZodCheckRegex> = /*@__PURE__*/ c
   "$ZodCheckRegex",
   (inst, def) => {
     $ZodCheckStringFormat.init(inst, def);
+    const pattern = new RegExp(def.pattern);
 
     inst._zod.check = (payload) => {
-      def.pattern.lastIndex = 0;
-      if (def.pattern.test(payload.value)) return;
+      pattern.lastIndex = 0;
+      if (pattern.test(payload.value)) return;
       payload.issues.push({
         origin: "string",
         code: "invalid_format",
