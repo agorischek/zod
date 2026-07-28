@@ -1,6 +1,7 @@
 import * as core from "./core.js";
 import * as errors from "./errors.js";
 import type * as schemas from "./schemas.js";
+import { assertSync } from "./assert-sync.js";
 import * as util from "./util.js";
 
 export type $ZodErrorClass = { new (issues: errors.$ZodIssue[]): errors.$ZodError };
@@ -15,10 +16,7 @@ export type $Parse = <T extends schemas.$ZodType>(
 
 export const _parse: (_Err: $ZodErrorClass) => $Parse = (_Err) => (schema, value, _ctx, _params) => {
   const ctx: schemas.ParseContextInternal = _ctx ? { ..._ctx, async: false } : { async: false };
-  const result = schema._zod.run({ value, issues: [] }, ctx);
-  if (result instanceof Promise) {
-    throw new core.$ZodAsyncError();
-  }
+  const result = assertSync(schema._zod.run({ value, issues: [] }, ctx));
   if (result.issues.length) {
     const e = new (_params?.Err ?? _Err)(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())));
     util.captureStackTrace(e, _params?.callee);
@@ -58,10 +56,7 @@ export type $SafeParse = <T extends schemas.$ZodType>(
 
 export const _safeParse: (_Err: $ZodErrorClass) => $SafeParse = (_Err) => (schema, value, _ctx) => {
   const ctx: schemas.ParseContextInternal = _ctx ? { ..._ctx, async: false } : { async: false };
-  const result = schema._zod.run({ value, issues: [] }, ctx);
-  if (result instanceof Promise) {
-    throw new core.$ZodAsyncError();
-  }
+  const result = assertSync(schema._zod.run({ value, issues: [] }, ctx));
 
   return result.issues.length
     ? {
