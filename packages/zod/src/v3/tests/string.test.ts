@@ -267,9 +267,11 @@ test("jwt validations", () => {
   expect(() => jwt.parse(d1)).not.toThrow();
   expect(() => jwtWithAlg.parse(d1)).not.toThrow();
 
-  // Invalid header
+  // Invalid headers
   const d2 = makeJwt({}, {});
   expect(() => jwt.parse(d2)).toThrow();
+  const primitiveHeader = Buffer.from(JSON.stringify("header")).toString("base64url");
+  expect(() => jwt.parse(`${primitiveHeader}.e30.signature`)).toThrow();
 
   // Wrong algorithm
   const d3 = makeJwt({ typ: "JWT", alg: "RS256" }, {});
