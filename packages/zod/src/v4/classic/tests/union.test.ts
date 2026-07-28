@@ -60,6 +60,27 @@ test("return errors from both union arms", () => {
   }
 });
 
+test("nested issues use the parse context", () => {
+  const result = z.union([z.number(), z.boolean()]).safeParse("invalid", {
+    error: (issue) => `context: ${issue.code}`,
+    reportInput: true,
+  });
+
+  expect(result.success).toBe(false);
+  if (result.success) return;
+
+  const issue = result.error.issues[0]!;
+  expect(issue.message).toBe("context: invalid_union");
+  expect(issue.input).toBe("invalid");
+  if (issue.code !== "invalid_union") return;
+
+  expect(issue.errors).toHaveLength(2);
+  for (const nested of issue.errors) {
+    expect(nested[0]?.message).toBe("context: invalid_type");
+    expect(nested[0]?.input).toBe("invalid");
+  }
+});
+
 test("options getter", async () => {
   const union = z.union([z.string(), z.number()]);
   union.options[0].parse("asdf");
