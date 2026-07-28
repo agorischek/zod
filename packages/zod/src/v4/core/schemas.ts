@@ -2872,6 +2872,14 @@ export interface $ZodRecord<Key extends $ZodRecordKey = $ZodRecordKey, Value ext
   _zod: $ZodRecordInternals<Key, Value>;
 }
 
+function setRecordProperty(target: Record<PropertyKey, unknown>, key: PropertyKey, value: unknown) {
+  if (key === "__proto__") {
+    Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+  } else {
+    target[key] = value;
+  }
+}
+
 export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$constructor("$ZodRecord", (inst, def) => {
   $ZodType.init(inst, def);
 
@@ -2922,14 +2930,14 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
                 if (result.issues.length) {
                   payload.issues.push(...util.prefixIssues(key, result.issues));
                 }
-                payload.value[outKey] = result.value;
+                setRecordProperty(payload.value, outKey, result.value);
               })
             );
           } else {
             if (result.issues.length) {
               payload.issues.push(...util.prefixIssues(key, result.issues));
             }
-            payload.value[outKey] = result.value;
+            setRecordProperty(payload.value, outKey, result.value);
           }
         }
       }
@@ -3000,14 +3008,14 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
               if (result.issues.length) {
                 payload.issues.push(...util.prefixIssues(key, result.issues));
               }
-              payload.value[keyResult.value as PropertyKey] = result.value;
+              setRecordProperty(payload.value, keyResult.value as PropertyKey, result.value);
             })
           );
         } else {
           if (result.issues.length) {
             payload.issues.push(...util.prefixIssues(key, result.issues));
           }
-          payload.value[keyResult.value as PropertyKey] = result.value;
+          setRecordProperty(payload.value, keyResult.value as PropertyKey, result.value);
         }
       }
     }
