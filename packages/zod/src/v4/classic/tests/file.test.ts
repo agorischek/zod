@@ -30,6 +30,15 @@ test("types", () => {
   expectTypeOf(z.file().parse(new File([], "test.txt"))).toEqualTypeOf(new File([], "test.txt"));
 });
 
+test("returns an invalid type error when File is unavailable", () => {
+  delete (globalThis as { File?: typeof File }).File;
+
+  const result = z.file().safeParse({});
+
+  expect(result.success).toBe(false);
+  expect(result.error?.issues[0]?.code).toBe("invalid_type");
+});
+
 test("failing validations", () => {
   expect(minCheck.safeParse(new File(["1234"], "test.txt"))).toMatchInlineSnapshot(`
     {
