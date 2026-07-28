@@ -108,6 +108,39 @@ test("z.stringFormat", () => {
   );
 });
 
+test("format issue metadata and abort behavior", () => {
+  const checkFormat = z
+    .string()
+    .startsWith("ok", { abort: true, error: "check format" })
+    .refine(() => false, "later check");
+  const schemaFormat = z.base64({ abort: true, error: "schema format" }).refine(() => false, "later check");
+
+  const checkResult = z.safeParse(checkFormat, "bad", { reportInput: true });
+  const schemaResult = z.safeParse(schemaFormat, "bad", { reportInput: true });
+
+  expect(checkResult.error?.issues).toEqual([
+    {
+      origin: "string",
+      code: "invalid_format",
+      format: "starts_with",
+      prefix: "ok",
+      input: "bad",
+      path: [],
+      message: "check format",
+    },
+  ]);
+  expect(schemaResult.error?.issues).toEqual([
+    {
+      origin: "string",
+      code: "invalid_format",
+      format: "base64",
+      input: "bad",
+      path: [],
+      message: "schema format",
+    },
+  ]);
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 
