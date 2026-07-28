@@ -112,16 +112,15 @@ test("async coercion", async () => {
   expect(data).toEqual({ id: "5" });
 });
 
-test("sync coercion async error", async () => {
-  const asyncNumberToString = z.number().transform(async (n) => String(n));
-  expect(() =>
-    z
-      .object({
-        id: asyncNumberToString,
-      })
-      .parse({ id: 5 })
-  ).toThrow();
-  // expect(data).toEqual({ id: '5' });
+test("sync coercion async error", () => {
+  const schema = z.object({
+    id: z.number().transform(async (n) => String(n)),
+  });
+
+  expect(() => schema.parse({ id: 5 })).toThrowError(z.core.$ZodAsyncError);
+  expect(() => schema.safeParse({ id: 5 })).toThrowError(
+    "Encountered Promise during synchronous parse. Use .parseAsync() instead."
+  );
 });
 
 test("default", () => {
