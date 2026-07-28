@@ -314,9 +314,11 @@ test("jwt token", () => {
   jwt.parse(d1);
   es256jwt.parse(d1);
 
-  // Invalid header
+  // Invalid headers
   const d2 = makeJwt({}, {});
   expect(() => jwt.parse(d2)).toThrow();
+  const primitiveHeader = Buffer.from(JSON.stringify("header")).toString("base64url");
+  expect(() => jwt.parse(`${primitiveHeader}.e30.signature`)).toThrow();
 
   // Wrong algorithm
   const d3 = makeJwt({ typ: "JWT", alg: "RS256" }, {});
