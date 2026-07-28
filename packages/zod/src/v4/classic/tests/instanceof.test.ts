@@ -31,6 +31,12 @@ test("instanceof fatal", () => {
   const schema = z.instanceof(Date).refine((d) => d.toString());
   const res = schema.safeParse(null);
   expect(res.success).toBe(false);
+  if (!res.success) {
+    expect(res.error.issues[0]).toMatchObject({
+      code: "invalid_type",
+      expected: "Date",
+    });
+  }
 });
 
 test("instanceof respects customError", () => {

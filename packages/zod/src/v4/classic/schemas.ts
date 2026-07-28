@@ -2655,36 +2655,11 @@ export function superRefine<T>(
 export const describe = core.describe;
 export const meta = core.meta;
 
-type ZodInstanceOfParams = core.Params<
-  ZodCustom,
-  core.$ZodIssueCustom,
-  "type" | "check" | "checks" | "fn" | "abort" | "error" | "params" | "path"
->;
 function _instanceof<T extends typeof util.Class>(
   cls: T,
-  params: ZodInstanceOfParams = {}
+  params: core.$ZodInstanceOfParams = {}
 ): ZodCustom<InstanceType<T>, InstanceType<T>> {
-  const inst = new ZodCustom({
-    type: "custom",
-    check: "custom",
-    fn: (data) => data instanceof cls,
-    abort: true,
-    ...(util.normalizeParams(params) as any),
-  });
-  inst._zod.bag.Class = cls;
-  // Override check to emit invalid_type instead of custom
-  inst._zod.check = (payload) => {
-    if (!(payload.value instanceof cls)) {
-      payload.issues.push({
-        code: "invalid_type",
-        expected: cls.name,
-        input: payload.value,
-        inst,
-        path: [...(inst._zod.def.path ?? [])],
-      });
-    }
-  };
-  return inst as any;
+  return core._instanceof(ZodCustom, cls, params) as ZodCustom<InstanceType<T>, InstanceType<T>>;
 }
 export { _instanceof as instanceof };
 
