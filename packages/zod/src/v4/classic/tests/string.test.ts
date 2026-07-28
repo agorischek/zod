@@ -232,6 +232,15 @@ test("base64 validations", () => {
   for (const str of invalidBase64Strings) {
     expect(str + z.string().base64().safeParse(str).success).toBe(`${str}false`);
   }
+
+  expect(z.base64().safeParse("not base64").error?.issues).toEqual([
+    {
+      code: "invalid_format",
+      format: "base64",
+      path: [],
+      message: "Invalid base64-encoded string",
+    },
+  ]);
 });
 
 test("base64url validations", () => {

@@ -942,13 +942,7 @@ export const $ZodBase64: core.$constructor<$ZodBase64> = /*@__PURE__*/ core.$con
     inst._zod.check = (payload) => {
       if (isValidBase64(payload.value)) return;
 
-      payload.issues.push({
-        code: "invalid_format",
-        format: "base64",
-        input: payload.value,
-        inst,
-        continue: !def.abort,
-      });
+      util.addInvalidFormatIssue(payload, { format: "base64" }, inst, def.abort);
     };
   }
 );
@@ -979,13 +973,7 @@ export const $ZodBase64URL: core.$constructor<$ZodBase64URL> = /*@__PURE__*/ cor
     inst._zod.check = (payload) => {
       if (isValidBase64URL(payload.value)) return;
 
-      payload.issues.push({
-        code: "invalid_format",
-        format: "base64url",
-        input: payload.value,
-        inst,
-        continue: !def.abort,
-      });
+      util.addInvalidFormatIssue(payload, { format: "base64url" }, inst, def.abort);
     };
   }
 );

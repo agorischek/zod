@@ -851,15 +851,16 @@ export const $ZodCheckRegex: core.$constructor<$ZodCheckRegex> = /*@__PURE__*/ c
     inst._zod.check = (payload) => {
       def.pattern.lastIndex = 0;
       if (def.pattern.test(payload.value)) return;
-      payload.issues.push({
-        origin: "string",
-        code: "invalid_format",
-        format: "regex",
-        input: payload.value,
-        pattern: def.pattern.toString(),
+      util.addInvalidFormatIssue(
+        payload,
+        {
+          origin: "string",
+          format: "regex",
+          pattern: def.pattern.toString(),
+        },
         inst,
-        continue: !def.abort,
-      });
+        def.abort
+      );
     };
   }
 );

@@ -812,6 +812,26 @@ export function required(
 export type Constructor<T, Def extends any[] = any[]> = new (...args: Def) => T;
 
 // invalid_type | too_big | too_small | invalid_format | not_multiple_of | unrecognized_keys | invalid_union | invalid_key | invalid_element | invalid_value | custom
+type InvalidFormatIssue = Omit<
+  errors.$ZodRawIssue<errors.$ZodIssueInvalidStringFormat>,
+  "code" | "input" | "inst" | "continue"
+>;
+
+export function addInvalidFormatIssue(
+  payload: schemas.ParsePayload,
+  issue: InvalidFormatIssue,
+  inst: schemas.$ZodType | checks.$ZodCheck,
+  abort: boolean | undefined
+): void {
+  payload.issues.push({
+    code: "invalid_format",
+    input: payload.value,
+    inst,
+    continue: !abort,
+    ...issue,
+  });
+}
+
 export function aborted(x: schemas.ParsePayload, startIndex = 0): boolean {
   if (x.aborted === true) return true;
   for (let i = startIndex; i < x.issues.length; i++) {
