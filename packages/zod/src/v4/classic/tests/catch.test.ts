@@ -253,6 +253,22 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("ctx.input preserves the original input after a transform", async () => {
+  const inputs: unknown[] = [];
+  const schema = z
+    .string()
+    .transform((value) => value.length)
+    .pipe(z.number().min(10))
+    .catch((ctx) => {
+      inputs.push(ctx.input);
+      return 0;
+    });
+
+  expect(schema.parse("short")).toBe(0);
+  expect(await schema.parseAsync("tiny")).toBe(0);
+  expect(inputs).toEqual(["short", "tiny"]);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
