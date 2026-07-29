@@ -245,12 +245,26 @@ test("catch error", () => {
   `);
 });
 
-test("ctx.input", () => {
+test("ctx.input", async () => {
   const schema = z.string().catch((ctx) => {
     return String(ctx.input);
   });
 
   expect(schema.parse(123)).toEqual("123");
+
+  const inputs: unknown[] = [];
+  const transformed = z
+    .string()
+    .transform((value) => value.length)
+    .pipe(z.number().min(10))
+    .catch((ctx) => {
+      inputs.push(ctx.input);
+      return 0;
+    });
+
+  expect(transformed.parse("abc")).toBe(0);
+  expect(await transformed.parseAsync("def")).toBe(0);
+  expect(inputs).toEqual(["abc", "def"]);
 });
 
 test("direction-aware catch", () => {
