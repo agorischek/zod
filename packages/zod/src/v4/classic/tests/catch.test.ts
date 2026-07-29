@@ -253,6 +253,27 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("ctx.input preserves input mutated by the inner schema", async () => {
+  const input = { valueOf: () => 1 };
+  const schema = z.coerce
+    .number()
+    .min(2)
+    .catch((ctx) => {
+      expect(ctx.input).toBe(input);
+      return 0;
+    });
+  const asyncSchema = z.coerce
+    .number()
+    .refine(async (value) => value >= 2)
+    .catch((ctx) => {
+      expect(ctx.input).toBe(input);
+      return 0;
+    });
+
+  expect(schema.parse(input)).toBe(0);
+  await expect(asyncSchema.parseAsync(input)).resolves.toBe(0);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
