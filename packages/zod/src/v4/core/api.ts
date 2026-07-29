@@ -1597,6 +1597,23 @@ export function _promise<T extends schemas.$ZodObject>(
 
 // ZodCustom
 export type $ZodCustomParams = CheckTypeParams<schemas.$ZodCustom, "fn">;
+
+export function _instanceof<T extends schemas.$ZodCustom>(inst: T, cls: typeof util.Class): T {
+  inst._zod.bag.Class = cls;
+  inst._zod.check = (payload) => {
+    if (!(payload.value instanceof cls)) {
+      payload.issues.push({
+        code: "invalid_type",
+        expected: cls.name,
+        input: payload.value,
+        inst,
+        path: [...(inst._zod.def.path ?? [])],
+      });
+    }
+  };
+  return inst;
+}
+
 // @__NO_SIDE_EFFECTS__
 export function _custom<O = unknown, I = O>(
   Class: util.SchemaClass<schemas.$ZodCustom>,
