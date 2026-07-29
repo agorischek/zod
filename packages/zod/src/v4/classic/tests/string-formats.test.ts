@@ -108,6 +108,14 @@ test("z.stringFormat", () => {
   );
 });
 
+test("z.stringFormat resets stateful regexes", () => {
+  const schema = z.stringFormat("digits", /^\d+$/g);
+
+  expect(schema.safeParse("123").success).toBe(true);
+  expect(schema.safeParse("123").success).toBe(true);
+  expect(schema.safeParse("abc").success).toBe(false);
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 
