@@ -361,6 +361,10 @@ export function isObject(data: any): data is Record<PropertyKey, unknown> {
   return typeof data === "object" && data !== null && !Array.isArray(data);
 }
 
+export function isAsync<T>(value: T | Promise<T>): value is Promise<T> {
+  return value instanceof Promise;
+}
+
 export const allowsEval: { value: boolean } = /* @__PURE__*/ cached(() => {
   // Skip the probe under `jitless`: strict CSPs report the caught `new Function`
   // as a `securitypolicyviolation` even though the throw is swallowed.

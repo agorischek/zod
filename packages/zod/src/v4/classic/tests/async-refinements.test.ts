@@ -45,6 +45,16 @@ test("async refine with Promises", async () => {
   return await expect(schema3.parseAsync("qwer")).resolves.toEqual("qwer");
 });
 
+test("native Promise results are handled by refinements and transforms", async () => {
+  const refined = z.string().refine(() => Promise.resolve(true));
+  expect(() => refined.parse("value")).toThrow("Encountered Promise during synchronous parse");
+  await expect(refined.parseAsync("value")).resolves.toBe("value");
+
+  const transformed = z.string().transform(() => Promise.resolve("transformed"));
+  expect(() => transformed.parse("value")).toThrow("Encountered Promise during synchronous parse");
+  await expect(transformed.parseAsync("value")).resolves.toBe("transformed");
+});
+
 test("async refine that uses value", async () => {
   const schema1 = z.string().refine(async (val) => {
     return val.length > 5;
