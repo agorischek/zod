@@ -51,12 +51,14 @@ const probeArgs: Record<string, unknown[]> = {
   finite: [],
 };
 
-test("detached parse-family methods work without `this` binding", () => {
+test("detached parse-family methods work without `this` binding", async () => {
   const schema = z.string();
-  const { parse, safeParse } = schema;
+  const { parse, safeParse, parseAsync, safeParseAsync } = schema;
 
   expect(parse("hello")).toBe("hello");
-  expect(safeParse("hello").success).toBe(true);
+  expect(safeParse(123).success).toBe(false);
+  await expect(parseAsync("hello")).resolves.toBe("hello");
+  expect((await safeParseAsync(123)).success).toBe(false);
 });
 
 test("detached schema.optional() returns a working ZodOptional", () => {

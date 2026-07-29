@@ -2,6 +2,16 @@ import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/mini";
 import type { util } from "zod/v4/core";
 
+test("schema parse-family methods work without `this` binding", async () => {
+  const schema = z.string();
+  const { parse, safeParse, parseAsync, safeParseAsync } = schema;
+
+  expect(parse("hello")).toBe("hello");
+  expect(safeParse(123).success).toBe(false);
+  await expect(parseAsync("hello")).resolves.toBe("hello");
+  expect((await safeParseAsync(123)).success).toBe(false);
+});
+
 test("z.boolean", () => {
   const a = z.boolean();
   expect(z.parse(a, true)).toEqual(true);

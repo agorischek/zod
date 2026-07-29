@@ -93,6 +93,43 @@ export const _safeParseAsync: (_Err: $ZodErrorClass) => $SafeParseAsync = (_Err)
 
 export const safeParseAsync: $SafeParseAsync = /* @__PURE__*/ _safeParseAsync(errors.$ZodRealError);
 
+/** @internal Shared method wiring for schema implementations. */
+export interface $ParseMethodImplementations {
+  parse: $Parse;
+  safeParse: $SafeParse;
+  parseAsync: $ParseAsync;
+  safeParseAsync: $SafeParseAsync;
+}
+
+/** @internal */
+export interface $ParseMethods<T extends schemas.$ZodType> {
+  parse(data: unknown, params?: schemas.ParseContext<errors.$ZodIssue>): core.output<T>;
+  safeParse(data: unknown, params?: schemas.ParseContext<errors.$ZodIssue>): util.SafeParseResult<core.output<T>>;
+  parseAsync(data: unknown, params?: schemas.ParseContext<errors.$ZodIssue>): Promise<core.output<T>>;
+  safeParseAsync(
+    data: unknown,
+    params?: schemas.ParseContext<errors.$ZodIssue>
+  ): Promise<util.SafeParseResult<core.output<T>>>;
+}
+
+/** @internal */
+export function _parseMethods<T extends schemas.$ZodType>(
+  schema: T,
+  implementations: $ParseMethodImplementations
+): $ParseMethods<T> {
+  const parse = (data: unknown, params?: schemas.ParseContext<errors.$ZodIssue>) =>
+    implementations.parse(schema, data, params, { callee: parse });
+  const parseAsync = async (data: unknown, params?: schemas.ParseContext<errors.$ZodIssue>) =>
+    implementations.parseAsync(schema, data, params, { callee: parseAsync });
+
+  return {
+    parse,
+    safeParse: (data, params) => implementations.safeParse(schema, data, params),
+    parseAsync,
+    safeParseAsync: async (data, params) => implementations.safeParseAsync(schema, data, params),
+  };
+}
+
 // Codec functions
 export type $Encode = <T extends schemas.$ZodType>(
   schema: T,
