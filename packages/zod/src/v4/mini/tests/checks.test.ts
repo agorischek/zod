@@ -130,7 +130,24 @@ test("z.overwrite", () => {
 // trim;
 // toLowerCase;
 // toUpperCase;
-// property
+
+test("z.property with async schema", async () => {
+  const schema = z.unknown().check(
+    z.property(
+      "name",
+      z.string().check(z.refine(async (value) => value === "valid"))
+    )
+  );
+
+  expect(() => z.parse(schema, { name: "valid" })).toThrow(
+    "Encountered Promise during synchronous parse. Use .parseAsync() instead."
+  );
+  await expect(z.parseAsync(schema, { name: "valid" })).resolves.toEqual({ name: "valid" });
+
+  const result = await z.safeParseAsync(schema, { name: "invalid" });
+  expect(result.success).toBe(false);
+  expect(result.error?.issues[0]?.path).toEqual(["name"]);
+});
 
 test("abort early", () => {
   const schema = z.string().check(
