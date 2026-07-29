@@ -8,21 +8,16 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 describe("Are The Types Wrong (attw) tests", () => {
-  it("should run attw --pack node_modules/zod and check output", async () => {
-    // check if node_modules/zod/index.js exists
+  it("publishes matching JavaScript and declaration module formats", async () => {
     const zodIndexPath = path.join(__dirname, "node_modules", "zod", "index.js");
-    if (!existsSync(zodIndexPath)) {
-      // Zod has not been build
-      return;
-    }
+    if (!existsSync(zodIndexPath)) return;
 
-    // Check if attw is available before running the test
     try {
       await execa("pnpm", ["attw", "--version"], {
         cwd: __dirname,
         timeout: 5000,
       });
-    } catch (_: any) {
+    } catch {
       console.warn("attw not available, skipping test");
       return;
     }
@@ -30,115 +25,11 @@ describe("Are The Types Wrong (attw) tests", () => {
     const zodPackagePath = path.join(__dirname, "node_modules", "zod");
     const result = await execa("pnpm", ["attw", "--pack", zodPackagePath, "--format", "ascii"], {
       cwd: __dirname,
-      reject: false, // Don't throw on non-zero exit codes
+      reject: false,
     });
+    const output = result.stdout + (result.stderr ? `\n${result.stderr}` : "");
 
-    // Combine stdout and stderr for comprehensive output
-    const output = result.stdout + (result.stderr ? "\n" + result.stderr : "");
-    // remove first line
-    const outputWithoutFirstLine = output.split("\n").slice(2).join("\n").trim();
-    expect(outputWithoutFirstLine).toMatchInlineSnapshot(`
-      "🎭 Import resolved to a CommonJS type declaration file, but an ESM JavaScript file. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/FalseCJS.md
-
-
-      "zod/package.json"
-
-      node10: 🟢 (JSON)
-      node16 (from CJS): 🟢 (JSON)
-      node16 (from ESM): 🟢 (JSON)
-      bundler: 🟢 (JSON)
-
-      ***********************************
-
-      "zod"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/mini"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/locales"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v3"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4-mini"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4/mini"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4/core"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4/locales"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4/locales/*"
-
-      node10: (wildcard)
-      node16 (from CJS): (wildcard)
-      node16 (from ESM): (wildcard)
-      bundler: (wildcard)
-
-      ***********************************"
-    `);
-  }, 120000); // 30 second timeout for the command
+    expect(result.exitCode, output).toBe(0);
+    expect(output).not.toContain("Masquerading as CJS");
+  }, 120000);
 });
