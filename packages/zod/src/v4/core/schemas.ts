@@ -1867,7 +1867,7 @@ function handleCatchall(
   const t = _catchall.def.type;
   const isOptionalIn = _catchall.optin === "optional";
   const isOptionalOut = _catchall.optout === "optional";
-  for (const key in input) {
+  for (const key of Object.keys(input)) {
     // skip __proto__ so it can't replace the result prototype via the
     // assignment setter on the plain {} we build into
     if (key === "__proto__") continue;
