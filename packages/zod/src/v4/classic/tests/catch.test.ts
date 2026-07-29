@@ -253,6 +253,23 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("catch context preserves input changed by the inner schema", async () => {
+  const fallback = (ctx: { value: unknown; input: unknown }) => {
+    expect(ctx.value).toBe("5");
+    expect(ctx.input).toBe("5");
+    return 10;
+  };
+
+  expect(z.coerce.number().min(10).catch(fallback).parse("5")).toBe(10);
+  expect(
+    await z.coerce
+      .number()
+      .refine(async (value) => value >= 10)
+      .catch(fallback)
+      .parseAsync("5")
+  ).toBe(10);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
