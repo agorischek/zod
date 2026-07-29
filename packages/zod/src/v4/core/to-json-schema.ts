@@ -3,6 +3,7 @@ import type * as JSONSchema from "./json-schema.js";
 import { type $ZodRegistry, globalRegistry } from "./registries.js";
 import type * as schemas from "./schemas.js";
 import type { StandardJSONSchemaV1, StandardSchemaWithJSONProps } from "./standard-schema.js";
+import { cloneJson } from "./util.js";
 
 export type Processor<T extends schemas.$ZodType = schemas.$ZodType> = (
   schema: T,
@@ -504,7 +505,7 @@ export function finalize<T extends schemas.$ZodType>(
     // this "finalizes" this schema and ensures all cycles are removed
     // each call to finalize() is functionally independent
     // though the seen map is shared
-    const finalized = JSON.parse(JSON.stringify(result));
+    const finalized = cloneJson(result);
     Object.defineProperty(finalized, "~standard", {
       value: {
         ...schema["~standard"],
