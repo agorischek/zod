@@ -144,6 +144,18 @@ test("object freezing", async () => {
   expect(Object.isFrozen(await z.promise(z.string()).readonly().parseAsync(Promise.resolve("a")))).toBe(true);
 });
 
+test("failed parses do not freeze values", async () => {
+  const syncValue = {};
+  const syncResult = z.any().refine(() => false).readonly().safeParse(syncValue);
+  expect(syncResult.success).toBe(false);
+  expect(Object.isFrozen(syncValue)).toBe(false);
+
+  const asyncValue = {};
+  const asyncResult = await z.any().refine(async () => false).readonly().safeParseAsync(asyncValue);
+  expect(asyncResult.success).toBe(false);
+  expect(Object.isFrozen(asyncValue)).toBe(false);
+});
+
 test("async object freezing", async () => {
   expect(Object.isFrozen(await z.array(z.string()).readonly().parseAsync(["a"]))).toBe(true);
   expect(Object.isFrozen(await z.tuple([z.string(), z.number()]).readonly().parseAsync(["a", 1]))).toBe(true);
