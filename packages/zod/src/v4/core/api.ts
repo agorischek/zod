@@ -1806,12 +1806,19 @@ export function _stringFormat<Format extends string>(
   _params: string | $ZodStringFormatParams = {}
 ): schemas.$ZodCustomStringFormat<Format> {
   const params = util.normalizeParams(_params);
+  const fn =
+    typeof fnOrRegex === "function"
+      ? fnOrRegex
+      : (val: string) => {
+          fnOrRegex.lastIndex = 0;
+          return fnOrRegex.test(val);
+        };
   const def: schemas.$ZodCustomStringFormatDef = {
     ...util.normalizeParams(_params),
     check: "string_format",
     type: "string",
     format,
-    fn: typeof fnOrRegex === "function" ? fnOrRegex : (val) => fnOrRegex.test(val),
+    fn,
     ...params,
   };
   if (fnOrRegex instanceof RegExp) {
