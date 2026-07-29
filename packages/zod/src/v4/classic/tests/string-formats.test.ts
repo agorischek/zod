@@ -108,6 +108,42 @@ test("z.stringFormat", () => {
   );
 });
 
+test("invalid format issues preserve metadata and abort behavior", () => {
+  const regexResult = z
+    .string()
+    .regex(/^ok$/, { error: "Invalid regex", abort: false })
+    .refine(() => false, "Later issue")
+    .safeParse("no");
+  expect(regexResult.error?.issues).toEqual([
+    {
+      origin: "string",
+      code: "invalid_format",
+      format: "regex",
+      pattern: "/^ok$/",
+      path: [],
+      message: "Invalid regex",
+    },
+    {
+      code: "custom",
+      path: [],
+      message: "Later issue",
+    },
+  ]);
+
+  const base64Result = z
+    .base64({ error: "Invalid base64", abort: true })
+    .refine(() => false, "Later issue")
+    .safeParse("*");
+  expect(base64Result.error?.issues).toEqual([
+    {
+      code: "invalid_format",
+      format: "base64",
+      path: [],
+      message: "Invalid base64",
+    },
+  ]);
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 
