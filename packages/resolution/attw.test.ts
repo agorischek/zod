@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
@@ -6,6 +6,26 @@ import { describe, expect, it } from "vitest";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+describe("package exports", () => {
+  it("uses module-kind-specific declarations for the root entry point", () => {
+    const packageJson = JSON.parse(readFileSync(new URL("../zod/package.json", import.meta.url), "utf8")) as {
+      exports: Record<string, unknown>;
+    };
+
+    expect(packageJson.exports["."]).toEqual({
+      "@zod/source": "./src/index.ts",
+      import: {
+        types: "./index.d.ts",
+        default: "./index.js",
+      },
+      require: {
+        types: "./index.d.cts",
+        default: "./index.cjs",
+      },
+    });
+  });
+});
 
 describe("Are The Types Wrong (attw) tests", () => {
   it("should run attw --pack node_modules/zod and check output", async () => {
@@ -54,7 +74,7 @@ describe("Are The Types Wrong (attw) tests", () => {
 
       node10: 🟢 
       node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
+      node16 (from ESM): 🟢 (ESM)
       bundler: 🟢 
 
       ***********************************
