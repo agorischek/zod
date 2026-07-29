@@ -79,6 +79,24 @@ export const cidrv6: RegExp =
 export const base64: RegExp = /^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$/;
 export const base64url: RegExp = /^[A-Za-z0-9_-]*$/;
 
+export function isValidBase64(data: string): boolean {
+  if (!base64.test(data)) return false;
+  try {
+    // @ts-ignore
+    atob(data);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isValidBase64URL(data: string): boolean {
+  if (!base64url.test(data)) return false;
+  const normalized = data.replace(/[-_]/g, (c) => (c === "-" ? "+" : "/"));
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+  return isValidBase64(padded);
+}
+
 // based on https://stackoverflow.com/questions/106179/regular-expression-to-match-dns-hostname-or-ip-address
 // export const hostname: RegExp = /^([a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+$/;
 export const hostname: RegExp =
