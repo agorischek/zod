@@ -1086,9 +1086,7 @@ function handleCheckPropertyResult(
   payload: schemas.ParsePayload<unknown>,
   property: string
 ) {
-  if (result.issues.length) {
-    payload.issues.push(...util.prefixIssues(property, result.issues));
-  }
+  util.appendIssues(payload, result.issues, property);
 }
 export interface $ZodCheckPropertyDef extends $ZodCheckDef {
   check: "property";

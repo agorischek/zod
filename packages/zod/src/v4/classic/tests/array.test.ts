@@ -104,6 +104,15 @@ test("get element", () => {
   expect(() => schema.element.parse(12)).toThrow();
 });
 
+test("prefixes issues from array elements and property checks", () => {
+  const schema = z.array(z.object({ name: z.string() })).check(
+    z.property("length", z.literal(2), { when: () => true })
+  );
+  const result = schema.safeParse([{ name: 1 }]);
+
+  expect(result.error?.issues.map((issue) => issue.path)).toEqual([[0, "name"], ["length"]]);
+});
+
 test("continue parsing despite array size error", () => {
   const schema = z.object({
     people: z.string().array().min(2),
