@@ -329,6 +329,11 @@ test("jwt token", () => {
   // type isn't JWT
   const d5 = makeJwt({ typ: "SUP", alg: "HS256" }, { foo: "bar" });
   expect(() => jwt.parse(d5)).toThrow();
+
+  // base64url headers may contain URL-safe characters that atob does not accept directly
+  const d6 = makeJwt({ typ: "JWT", alg: "HS256", xxx: "ÿÿþþ\n" }, {});
+  expect(d6.split(".")[0]).toMatch(/[-_]/);
+  jwt.parse(d6);
 });
 
 test("url validations", () => {
