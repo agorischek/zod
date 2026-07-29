@@ -171,6 +171,23 @@ test("async object freezing", async () => {
   expect(Object.isFrozen(await z.promise(z.string()).readonly().parseAsync(Promise.resolve("a")))).toBe(true);
 });
 
+test("failed parses do not freeze input", async () => {
+  const input = {};
+  const schema = z.any().refine(() => false).readonly();
+
+  expect(schema.safeParse(input).success).toBe(false);
+  expect(Object.isFrozen(input)).toBe(false);
+
+  const asyncInput = {};
+  const asyncSchema = z
+    .any()
+    .refine(async () => false)
+    .readonly();
+
+  expect((await asyncSchema.safeParseAsync(asyncInput)).success).toBe(false);
+  expect(Object.isFrozen(asyncInput)).toBe(false);
+});
+
 test("readonly inference", () => {
   const readonlyStringArray = z.string().array().readonly();
   const readonlyStringTuple = z.tuple([z.string()]).readonly();
