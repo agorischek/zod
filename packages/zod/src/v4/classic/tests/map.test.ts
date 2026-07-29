@@ -99,6 +99,32 @@ test("failing when map is bigger than max() ", () => {
   expect(result.error!.issues[0].code).toEqual("too_big");
 });
 
+test("async parse preserves insertion order", async () => {
+  let releaseFirst!: () => void;
+  const firstPending = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
+  const asyncMap = z.map(
+    z.string(),
+    z.string().transform(async (value) => {
+      if (value === "first") await firstPending;
+      return value;
+    })
+  );
+
+  const parsing = asyncMap.parseAsync(
+    new Map([
+      ["first", "first"],
+      ["second", "second"],
+    ])
+  );
+  await Promise.resolve();
+  await Promise.resolve();
+  releaseFirst();
+
+  expect([...((await parsing).keys())]).toEqual(["first", "second"]);
+});
+
 test("valid parse async", async () => {
   const asyncMap = z.map(
     z.string().refine(async () => false, "bad key"),
