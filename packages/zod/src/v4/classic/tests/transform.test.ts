@@ -27,6 +27,21 @@ test("transform ctx.addIssue with parse", () => {
   `);
 });
 
+test("transform ctx.addIssue supports string shorthand", () => {
+  const schema = z.string().transform((data, ctx) => {
+    ctx.addIssue("not transformable");
+    return data.length;
+  });
+
+  const result = schema.safeParse("asdf");
+  expect(result.success).toEqual(false);
+  if (!result.success) {
+    expect(result.error.issues).toEqual([
+      expect.objectContaining({ code: "custom", message: "not transformable" }),
+    ]);
+  }
+});
+
 test("transform ctx.addIssue with parseAsync", async () => {
   const strs = ["foo", "bar"];
 
