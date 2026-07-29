@@ -376,3 +376,17 @@ test("transform context should have addIssue", () => {
     expect(result.error.issues[0].message).toBe("Not valid");
   }
 });
+
+test("transform addIssue accepts string shorthand", () => {
+  const schema = z.transform((val, ctx) => {
+    ctx.addIssue("Not valid");
+    return val;
+  });
+
+  const result = schema.safeParse("test");
+
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues).toMatchObject([{ code: "custom", message: "Not valid", path: [] }]);
+  }
+});
