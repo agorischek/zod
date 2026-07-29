@@ -942,13 +942,7 @@ export const $ZodBase64: core.$constructor<$ZodBase64> = /*@__PURE__*/ core.$con
     inst._zod.check = (payload) => {
       if (isValidBase64(payload.value)) return;
 
-      payload.issues.push({
-        code: "invalid_format",
-        format: "base64",
-        input: payload.value,
-        inst,
-        continue: !def.abort,
-      });
+      payload.issues.push(util.createInvalidFormatIssue(def, payload.value, inst));
     };
   }
 );
@@ -979,13 +973,7 @@ export const $ZodBase64URL: core.$constructor<$ZodBase64URL> = /*@__PURE__*/ cor
     inst._zod.check = (payload) => {
       if (isValidBase64URL(payload.value)) return;
 
-      payload.issues.push({
-        code: "invalid_format",
-        format: "base64url",
-        input: payload.value,
-        inst,
-        continue: !def.abort,
-      });
+      payload.issues.push(util.createInvalidFormatIssue(def, payload.value, inst));
     };
   }
 );
@@ -1040,13 +1028,7 @@ export const $ZodJWT: core.$constructor<$ZodJWT> = /*@__PURE__*/ core.$construct
   inst._zod.check = (payload) => {
     if (isValidJWT(payload.value, def.alg)) return;
 
-    payload.issues.push({
-      code: "invalid_format",
-      format: "jwt",
-      input: payload.value,
-      inst,
-      continue: !def.abort,
-    });
+    payload.issues.push(util.createInvalidFormatIssue(def, payload.value, inst));
   };
 });
 
@@ -1072,13 +1054,7 @@ export const $ZodCustomStringFormat: core.$constructor<$ZodCustomStringFormat> =
     inst._zod.check = (payload) => {
       if (def.fn(payload.value)) return;
 
-      payload.issues.push({
-        code: "invalid_format",
-        format: def.format,
-        input: payload.value,
-        inst,
-        continue: !def.abort,
-      });
+      payload.issues.push(util.createInvalidFormatIssue(def, payload.value, inst));
     };
   }
 );

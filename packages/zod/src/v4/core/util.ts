@@ -834,6 +834,27 @@ export function explicitlyAborted(x: schemas.ParsePayload, startIndex = 0): bool
   return false;
 }
 
+interface InvalidFormatIssueMetadata {
+  origin?: "string" | undefined;
+  pattern?: string | undefined;
+}
+
+export function createInvalidFormatIssue(
+  def: Pick<checks.$ZodCheckStringFormatDef, "format" | "abort">,
+  input: string,
+  inst: schemas.$ZodType | checks.$ZodCheck<string>,
+  metadata?: InvalidFormatIssueMetadata
+): errors.$ZodRawIssue<errors.$ZodIssueInvalidStringFormat> {
+  return {
+    ...metadata,
+    code: "invalid_format",
+    format: def.format,
+    input,
+    inst,
+    continue: !def.abort,
+  };
+}
+
 export function prefixIssues(path: PropertyKey, issues: errors.$ZodRawIssue[]): errors.$ZodRawIssue[] {
   return issues.map((iss) => {
     (iss as any).path ??= [];
