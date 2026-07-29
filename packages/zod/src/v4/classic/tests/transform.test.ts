@@ -27,6 +27,28 @@ test("transform ctx.addIssue with parse", () => {
   `);
 });
 
+test("addIssue normalizes legacy issue data across refinement contexts", () => {
+  const schemas = [
+    z.string().superRefine((_, ctx) => {
+      ctx.addIssue({ message: "invalid", fatal: true } as any);
+    }),
+    z.string().transform((value, ctx) => {
+      ctx.addIssue({ message: "invalid", fatal: true } as any);
+      return value;
+    }),
+  ];
+
+  for (const schema of schemas) {
+    const result = schema.safeParse("input", { reportInput: true });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues).toEqual([
+        expect.objectContaining({ code: "custom", input: "input", message: "invalid" }),
+      ]);
+    }
+  }
+});
+
 test("transform ctx.addIssue with parseAsync", async () => {
   const strs = ["foo", "bar"];
 
