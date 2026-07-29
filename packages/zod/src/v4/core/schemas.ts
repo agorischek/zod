@@ -1628,9 +1628,7 @@ export interface $ZodArrayInternals<T extends SomeType = $ZodType> extends _$Zod
 export interface $ZodArray<T extends SomeType = $ZodType> extends $ZodType<any, any, $ZodArrayInternals<T>> {}
 
 function handleArrayResult(result: ParsePayload<any>, final: ParsePayload<any[]>, index: number) {
-  if (result.issues.length) {
-    final.issues.push(...util.prefixIssues(index, result.issues));
-  }
+  util.appendIssues(final, result.issues, index);
   final.value[index] = result.value;
 }
 
@@ -1761,7 +1759,7 @@ function handlePropertyResult(
     if (isOptionalIn && isOptionalOut && !isPresent) {
       return;
     }
-    final.issues.push(...util.prefixIssues(key, result.issues));
+    util.appendIssues(final, result.issues, key);
   }
 
   if (!isPresent && !isOptionalIn) {
@@ -2756,9 +2754,7 @@ function getTupleOptStart(items: readonly $ZodType[], key: "optin" | "optout") {
 }
 
 function handleTupleResult(result: ParsePayload, final: ParsePayload<any[]>, index: number) {
-  if (result.issues.length) {
-    final.issues.push(...util.prefixIssues(index, result.issues));
-  }
+  util.appendIssues(final, result.issues, index);
   final.value[index] = result.value;
 }
 
@@ -2780,7 +2776,7 @@ function handleTupleResults(
         final.value.length = i;
         break;
       }
-      final.issues.push(...util.prefixIssues(i, r.issues));
+      util.appendIssues(final, r.issues, i);
     }
     final.value[i] = r.value;
   }
@@ -2919,16 +2915,12 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
           if (result instanceof Promise) {
             proms.push(
               result.then((result) => {
-                if (result.issues.length) {
-                  payload.issues.push(...util.prefixIssues(key, result.issues));
-                }
+                util.appendIssues(payload, result.issues, key);
                 payload.value[outKey] = result.value;
               })
             );
           } else {
-            if (result.issues.length) {
-              payload.issues.push(...util.prefixIssues(key, result.issues));
-            }
+            util.appendIssues(payload, result.issues, key);
             payload.value[outKey] = result.value;
           }
         }
@@ -2997,16 +2989,12 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
         if (result instanceof Promise) {
           proms.push(
             result.then((result) => {
-              if (result.issues.length) {
-                payload.issues.push(...util.prefixIssues(key, result.issues));
-              }
+              util.appendIssues(payload, result.issues, key);
               payload.value[keyResult.value as PropertyKey] = result.value;
             })
           );
         } else {
-          if (result.issues.length) {
-            payload.issues.push(...util.prefixIssues(key, result.issues));
-          }
+          util.appendIssues(payload, result.issues, key);
           payload.value[keyResult.value as PropertyKey] = result.value;
         }
       }
@@ -3094,7 +3082,7 @@ function handleMapResult(
 ): void {
   if (keyResult.issues.length) {
     if (util.propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...util.prefixIssues(key as PropertyKey, keyResult.issues));
+      util.appendIssues(final, keyResult.issues, key as PropertyKey);
     } else {
       final.issues.push({
         code: "invalid_key",
@@ -3108,7 +3096,7 @@ function handleMapResult(
   }
   if (valueResult.issues.length) {
     if (util.propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...util.prefixIssues(key as PropertyKey, valueResult.issues));
+      util.appendIssues(final, valueResult.issues, key as PropertyKey);
     } else {
       final.issues.push({
         origin: "map",
