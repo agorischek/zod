@@ -744,11 +744,20 @@ test("z.with (alias for z.check)", () => {
 });
 
 test("z.instanceof", () => {
-  class A {}
+  abstract class A {}
+  class B extends A {}
 
-  const a = z.instanceof(A);
-  expect(z.parse(a, new A())).toBeInstanceOf(A);
-  expect(() => z.parse(a, {})).toThrow();
+  const schema = z.instanceof(A);
+  expect(schema._zod.bag.Class).toBe(A);
+  expect(z.parse(schema, new B())).toBeInstanceOf(A);
+
+  const result = z.safeParse(schema, {});
+  expect(result).toMatchObject({
+    success: false,
+    error: {
+      issues: [{ code: "invalid_type", expected: "A", path: [] }],
+    },
+  });
 });
 
 test("z.refine", () => {

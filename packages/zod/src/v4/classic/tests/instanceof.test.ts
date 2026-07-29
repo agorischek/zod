@@ -45,6 +45,7 @@ test("instanceof respects customError", () => {
   });
 
   const TestSchema = z.instanceof(Test);
+  expect(TestSchema._zod.bag.Class).toBe(Test);
   const result = TestSchema.safeParse("whatever");
   expect(result.success).toBe(false);
   if (!result.success) {
