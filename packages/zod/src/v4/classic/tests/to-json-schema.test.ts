@@ -2633,6 +2633,13 @@ test("defaults/prefaults", () => {
   `);
 });
 
+test("defaults and prefaults are normalized to JSON values", () => {
+  const date = new Date("2026-01-02T03:04:05.000Z");
+
+  expect(z.toJSONSchema(z.any().default(date)).default).toBe(date.toISOString());
+  expect(z.toJSONSchema(z.any().prefault(date), { io: "input" }).default).toBe(date.toISOString());
+});
+
 test("falsy prefaults (false, 0, empty string)", () => {
   // boolean prefault false
   const a = z.boolean().prefault(false);

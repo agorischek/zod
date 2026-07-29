@@ -221,6 +221,10 @@ export function jsonStringifyReplacer(_: string, value: any): any {
   return value;
 }
 
+export function cloneJson<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value));
+}
+
 export function cached<T>(getter: () => T): { value: T } {
   const set = false;
   return {
