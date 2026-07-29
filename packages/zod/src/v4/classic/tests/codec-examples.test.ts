@@ -348,6 +348,17 @@ test("base64urlToBytes codec", () => {
   const bytes = new Uint8Array([72, 101, 108, 108, 111]);
   expect(z.encode(codec, bytes)).toBe("SGVsbG8");
 
+  // Test URL-safe alphabet across padding lengths
+  const vectors = [
+    { encoded: "-w", bytes: [251] },
+    { encoded: "-_8", bytes: [251, 255] },
+    { encoded: "-_8A", bytes: [251, 255, 0] },
+  ];
+  for (const vector of vectors) {
+    expect(Array.from(z.decode(codec, vector.encoded))).toEqual(vector.bytes);
+    expect(z.encode(codec, new Uint8Array(vector.bytes))).toBe(vector.encoded);
+  }
+
   // Test round trip with padding case
   const original = "SGVsbG9Xb3JsZA";
   const roundTrip = z.encode(codec, z.decode(codec, original));

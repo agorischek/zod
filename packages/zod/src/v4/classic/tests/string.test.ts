@@ -288,6 +288,14 @@ test("base64url validations", () => {
   }
 });
 
+test("base64url validates URL-safe characters across padding lengths", () => {
+  const base64url = z.base64url();
+
+  for (const value of ["-w", "-_8", "-_8A"]) {
+    expect(base64url.parse(value)).toBe(value);
+  }
+});
+
 test("big base64 and base64url", () => {
   const bigbase64 = randomBytes(1024 * 1024 * 10).toString("base64");
   z.base64().parse(bigbase64);
