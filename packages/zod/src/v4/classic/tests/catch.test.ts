@@ -245,12 +245,16 @@ test("catch error", () => {
   `);
 });
 
-test("ctx.input", () => {
-  const schema = z.string().catch((ctx) => {
-    return String(ctx.input);
-  });
+test("ctx.input", async () => {
+  const schema = z
+    .string()
+    .trim()
+    .min(3)
+    .catch((ctx) => String(ctx.input));
 
   expect(schema.parse(123)).toEqual("123");
+  expect(schema.parse(" x ")).toEqual(" x ");
+  expect(await schema.parseAsync(" x ")).toEqual(" x ");
 });
 
 test("direction-aware catch", () => {
