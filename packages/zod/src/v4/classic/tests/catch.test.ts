@@ -253,6 +253,17 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("ctx.input preserves the original input after a transform", async () => {
+  const schema = z
+    .string()
+    .transform((value) => value.toUpperCase())
+    .refine(() => false)
+    .catch((ctx) => ctx.input as string);
+
+  expect(schema.parse("original")).toBe("original");
+  expect(await schema.parseAsync("original")).toBe("original");
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
