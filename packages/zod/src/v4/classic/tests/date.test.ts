@@ -17,6 +17,18 @@ test("passing validations", () => {
   maxCheck.parse(beforeBenchmarkDate);
 });
 
+test("date validation ignores a shadowed getTime method", () => {
+  const validDate = new Date(0);
+  validDate.getTime = () => {
+    throw new Error("shadowed method called");
+  };
+  expect(z.date().parse(validDate)).toBe(validDate);
+
+  const invalidDate = new Date(Number.NaN);
+  invalidDate.getTime = () => 0;
+  expect(z.date().safeParse(invalidDate).success).toBe(false);
+});
+
 test("date min", () => {
   const result = minCheck.safeParse(beforeBenchmarkDate);
 
