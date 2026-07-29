@@ -84,6 +84,16 @@ test("z.stringbool codec encoding with custom values", () => {
   expect(z.encode(schema, false)).toEqual("no");
 });
 
+test("z.stringbool codec encoding with an empty string value", () => {
+  const schema = z.stringbool({
+    truthy: [""],
+    falsy: ["no"],
+  });
+
+  expect(z.decode(schema, "")).toEqual(true);
+  expect(z.encode(schema, true)).toEqual("");
+});
+
 test("z.stringbool codec round trip", () => {
   const schema = z.stringbool({
     truthy: ["enabled", "active"],
