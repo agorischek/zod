@@ -1811,7 +1811,7 @@ export function _stringFormat<Format extends string>(
     check: "string_format",
     type: "string",
     format,
-    fn: typeof fnOrRegex === "function" ? fnOrRegex : (val) => fnOrRegex.test(val),
+    fn: typeof fnOrRegex === "function" ? fnOrRegex : (val) => util.regexTest(fnOrRegex, val),
     ...params,
   };
   if (fnOrRegex instanceof RegExp) {
