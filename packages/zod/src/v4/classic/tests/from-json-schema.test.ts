@@ -247,6 +247,15 @@ test("type with oneOf creates intersection", () => {
   expect(() => schema.parse("apple")).toThrow();
 });
 
+test("boolean not schemas", () => {
+  const noOp = fromJSONSchema({ type: "string", not: false });
+  expect(noOp.parse("hello")).toBe("hello");
+  expect(() => noOp.parse(42)).toThrow();
+
+  const never = fromJSONSchema({ not: true });
+  expect(() => never.parse("anything")).toThrow();
+});
+
 test("unevaluatedItems throws error", () => {
   expect(() => {
     fromJSONSchema({

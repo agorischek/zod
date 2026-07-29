@@ -145,12 +145,12 @@ function resolveRef(ref: string, ctx: ConversionContext): JSONSchema.JSONSchema 
 
 function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext): ZodType {
   // Handle unsupported features
-  if (schema.not !== undefined) {
-    // Special case: { not: {} } represents never
-    if (typeof schema.not === "object" && Object.keys(schema.not).length === 0) {
+  if (schema.not !== undefined && schema.not !== false) {
+    // Both { not: true } and { not: {} } represent never.
+    if (schema.not === true || (typeof schema.not === "object" && Object.keys(schema.not).length === 0)) {
       return z.never();
     }
-    throw new Error("not is not supported in Zod (except { not: {} } for never)");
+    throw new Error("not is not supported in Zod (except boolean schemas and { not: {} } for never)");
   }
   if (schema.unevaluatedItems !== undefined) {
     throw new Error("unevaluatedItems is not supported");
