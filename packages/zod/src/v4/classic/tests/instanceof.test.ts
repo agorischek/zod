@@ -9,7 +9,7 @@ test("instanceof", async () => {
   }
   class Bar extends AbstractBar {}
 
-  const TestSchema = z.instanceof(Test);
+  const TestSchema = z.instanceof(Test, { path: ["value"] });
   const SubtestSchema = z.instanceof(Subtest);
   const AbstractSchema = z.instanceof(AbstractBar);
   const BarSchema = z.instanceof(Bar);
@@ -23,6 +23,15 @@ test("instanceof", async () => {
 
   await expect(() => SubtestSchema.parse(new Test())).toThrow();
   await expect(() => TestSchema.parse(12)).toThrow();
+  const result = TestSchema.safeParse({});
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues[0]).toMatchObject({
+      code: "invalid_type",
+      expected: "Test",
+      path: ["value"],
+    });
+  }
 
   expectTypeOf<Test>().toEqualTypeOf<z.infer<typeof TestSchema>>();
 });
