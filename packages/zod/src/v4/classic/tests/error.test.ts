@@ -59,6 +59,39 @@ test("type error with custom error map", () => {
   `);
 });
 
+test("finalizes issues consistently across validation paths", async () => {
+  const options = { error: () => "contextual" };
+  const schema = z.string();
+
+  expect(schema.safeParse(1, options).error?.issues[0]?.message).toBe("contextual");
+  expect(() => schema.parse(1, options)).toThrowError("contextual");
+  expect((await schema.safeParseAsync(1, options)).error?.issues[0]?.message).toBe("contextual");
+  await expect(schema.parseAsync(1, options)).rejects.toMatchObject({
+    issues: [{ message: "contextual" }],
+  });
+
+  const unionResult = z.union([z.string(), z.number()]).safeParse(false, options);
+  expect(unionResult.success).toBe(false);
+  if (unionResult.success) throw new Error("Expected union validation to fail");
+  const unionIssue = unionResult.error.issues[0];
+  if (unionIssue?.code !== "invalid_union") throw new Error("Expected an invalid_union issue");
+  expect(unionIssue.errors.flatMap((issues) => issues.map((issue) => issue.message))).toEqual([
+    "contextual",
+    "contextual",
+  ]);
+
+  let caughtIssues: z.core.$ZodIssue[] = [];
+  const catchResult = z
+    .string()
+    .catch((ctx) => {
+      caughtIssues = ctx.error.issues;
+      return "fallback";
+    })
+    .parse(1, options);
+  expect(catchResult).toBe("fallback");
+  expect(caughtIssues[0]?.message).toBe("contextual");
+});
+
 test("refinement fail with params", () => {
   const result = z
     .number()

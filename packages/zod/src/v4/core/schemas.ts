@@ -2183,7 +2183,7 @@ function handleUnionResults(results: ParsePayload[], final: ParsePayload, inst: 
 
     input: final.value,
     inst,
-    errors: results.map((result) => result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
+    errors: results.map((result) => util.finalizeIssues(result.issues, ctx, core.config())),
   });
 
   return final;
@@ -2267,7 +2267,7 @@ function handleExclusiveUnionResults(
       code: "invalid_union",
       input: final.value,
       inst,
-      errors: results.map((result) => result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
+      errors: results.map((result) => util.finalizeIssues(result.issues, ctx, core.config())),
     });
   } else {
     // Multiple matches - exclusive union failure
@@ -2906,7 +2906,7 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
             payload.issues.push({
               code: "invalid_key",
               origin: "record",
-              issues: keyResult.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())),
+              issues: util.finalizeIssues(keyResult.issues, ctx, core.config()),
               input: key,
               path: [key],
               inst,
@@ -2983,7 +2983,7 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
             payload.issues.push({
               code: "invalid_key",
               origin: "record",
-              issues: keyResult.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())),
+              issues: util.finalizeIssues(keyResult.issues, ctx, core.config()),
               input: key,
               path: [key],
               inst,
@@ -3102,7 +3102,7 @@ function handleMapResult(
         origin: "map",
         input,
         inst,
-        issues: keyResult.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())),
+        issues: util.finalizeIssues(keyResult.issues, ctx, core.config()),
       });
     }
   }
@@ -3117,7 +3117,7 @@ function handleMapResult(
         input,
         inst,
         key: key,
-        issues: valueResult.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())),
+        issues: util.finalizeIssues(valueResult.issues, ctx, core.config()),
       });
     }
   }
@@ -3913,7 +3913,7 @@ export const $ZodCatch: core.$constructor<$ZodCatch> = /*@__PURE__*/ core.$const
           payload.value = def.catchValue({
             ...payload,
             error: {
-              issues: result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())),
+              issues: util.finalizeIssues(result.issues, ctx, core.config()),
             },
             input: payload.value,
           });
@@ -3930,7 +3930,7 @@ export const $ZodCatch: core.$constructor<$ZodCatch> = /*@__PURE__*/ core.$const
       payload.value = def.catchValue({
         ...payload,
         error: {
-          issues: result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())),
+          issues: util.finalizeIssues(result.issues, ctx, core.config()),
         },
         input: payload.value,
       });
