@@ -24,6 +24,12 @@ test("instanceof", async () => {
   await expect(() => SubtestSchema.parse(new Test())).toThrow();
   await expect(() => TestSchema.parse(12)).toThrow();
 
+  expect(TestSchema.safeParse(12)).toMatchObject({
+    success: false,
+    error: {
+      issues: [{ code: "invalid_type", expected: "Test", path: [] }],
+    },
+  });
   expectTypeOf<Test>().toEqualTypeOf<z.infer<typeof TestSchema>>();
 });
 
