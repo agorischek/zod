@@ -4208,7 +4208,9 @@ export const $ZodReadonly: core.$constructor<$ZodReadonly> = /*@__PURE__*/ core.
 );
 
 function handleReadonlyResult(payload: ParsePayload): ParsePayload {
-  payload.value = Object.freeze(payload.value);
+  if (!payload.issues.length) {
+    payload.value = Object.freeze(payload.value);
+  }
   return payload;
 }
 
