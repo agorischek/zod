@@ -906,6 +906,33 @@ export function parsedType(data: unknown): errors.$ZodInvalidTypeExpected {
 }
 
 //////////    REFINES     //////////
+type RefinementIssue = Partial<errors.$ZodRawIssue> & {
+  fatal?: boolean;
+  [key: string]: unknown;
+};
+
+export function createIssueAdder(
+  payload: schemas.ParsePayload,
+  inst: schemas.$ZodType | checks.$ZodCheck,
+  options?: { stringInst?: unknown; defaultContinue?: boolean }
+): (issue: string | RefinementIssue) => void {
+  return (issueArg) => {
+    if (typeof issueArg === "string") {
+      payload.issues.push(issue(issueArg, payload.value, options?.stringInst ?? inst));
+      return;
+    }
+
+    if (issueArg.fatal) issueArg.continue = false;
+    issueArg.code ??= "custom";
+    issueArg.input ??= payload.value;
+    issueArg.inst ??= inst;
+    if (options?.defaultContinue !== undefined) {
+      issueArg.continue ??= options.defaultContinue;
+    }
+    payload.issues.push(issue(issueArg as errors.$ZodRawIssue));
+  };
+}
+
 export function issue(_iss: string, input: any, inst: any): errors.$ZodRawIssue;
 export function issue(_iss: errors.$ZodRawIssue): errors.$ZodRawIssue;
 export function issue(...args: [string | errors.$ZodRawIssue, any?, any?]): errors.$ZodRawIssue {

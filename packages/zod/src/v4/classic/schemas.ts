@@ -2079,21 +2079,7 @@ export const ZodTransform: core.$constructor<ZodTransform> = /*@__PURE__*/ core.
         throw new core.$ZodEncodeError(inst.constructor.name);
       }
 
-      (payload as core.$RefinementCtx).addIssue = (issue) => {
-        if (typeof issue === "string") {
-          payload.issues.push(util.issue(issue, payload.value, def));
-        } else {
-          // for Zod 3 backwards compatibility
-          const _issue = issue as any;
-
-          if (_issue.fatal) _issue.continue = false;
-          _issue.code ??= "custom";
-          _issue.input ??= payload.value;
-          _issue.inst ??= inst;
-          // _issue.continue ??= true;
-          payload.issues.push(util.issue(_issue));
-        }
-      };
+      (payload as core.$RefinementCtx).addIssue = util.createIssueAdder(payload, inst, { stringInst: def });
 
       const output = def.transform(payload.value, payload);
       if (output instanceof Promise) {
