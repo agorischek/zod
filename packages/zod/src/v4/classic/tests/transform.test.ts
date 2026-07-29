@@ -27,6 +27,19 @@ test("transform ctx.addIssue with parse", () => {
   `);
 });
 
+test("transform ctx.addIssue accepts string shorthand", () => {
+  const schema = z.string().transform((data, ctx) => {
+    ctx.addIssue("Not valid");
+    return data.length;
+  });
+
+  const result = schema.safeParse("test");
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues).toEqual([{ code: "custom", message: "Not valid", path: [] }]);
+  }
+});
+
 test("transform ctx.addIssue with parseAsync", async () => {
   const strs = ["foo", "bar"];
 

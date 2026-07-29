@@ -922,6 +922,37 @@ export function issue(...args: [string | errors.$ZodRawIssue, any?, any?]): erro
   return { ...iss };
 }
 
+export function createRefinementCtx<T>(
+  payload: schemas.ParsePayload<T>,
+  inst: schemas.$ZodType | checks.$ZodCheck,
+  options: {
+    stringIssueInst: any;
+    defaultContinue?: boolean | undefined;
+  }
+): schemas.ParsePayload<T> & { addIssue(issue: string | Record<string, unknown>): void } {
+  const ctx = payload as schemas.ParsePayload<T> & {
+    addIssue(issue: string | Record<string, unknown>): void;
+  };
+  ctx.addIssue = (iss) => {
+    if (typeof iss === "string") {
+      payload.issues.push(issue(iss, payload.value, options.stringIssueInst));
+      return;
+    }
+
+    // Zod 3 compatibility: `fatal` predates `continue`.
+    const normalized = iss as Record<string, any>;
+    if (normalized.fatal) normalized.continue = false;
+    normalized.code ??= "custom";
+    normalized.input ??= payload.value;
+    normalized.inst ??= inst;
+    if (options.defaultContinue !== undefined) {
+      normalized.continue ??= options.defaultContinue;
+    }
+    payload.issues.push(issue(normalized as errors.$ZodRawIssue));
+  };
+  return ctx;
+}
+
 export function cleanEnum(obj: Record<string, EnumValue>): EnumValue[] {
   return Object.entries(obj)
     .filter(([k, _]) => {
