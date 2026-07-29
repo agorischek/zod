@@ -326,9 +326,14 @@ test("jwt token", () => {
   const d4 = makeJwt({ alg: "HS256" }, {});
   jwt.parse(d4);
 
+  // base64url headers may contain URL-safe characters
+  const d5 = makeJwt({ alg: "HS256", x: "???" }, {});
+  expect(d5.split(".")[0]).toContain("_");
+  jwt.parse(d5);
+
   // type isn't JWT
-  const d5 = makeJwt({ typ: "SUP", alg: "HS256" }, { foo: "bar" });
-  expect(() => jwt.parse(d5)).toThrow();
+  const d6 = makeJwt({ typ: "SUP", alg: "HS256" }, { foo: "bar" });
+  expect(() => jwt.parse(d6)).toThrow();
 });
 
 test("url validations", () => {
