@@ -84,6 +84,16 @@ test("z.stringbool codec encoding with custom values", () => {
   expect(z.encode(schema, false)).toEqual("no");
 });
 
+test("z.stringbool codec encoding with empty string values", () => {
+  const truthyEmpty = z.stringbool({ truthy: [""], falsy: ["no"] });
+  const falsyEmpty = z.stringbool({ truthy: ["yes"], falsy: [""] });
+
+  expect(z.encode(truthyEmpty, true)).toEqual("");
+  expect(z.decode(truthyEmpty, z.encode(truthyEmpty, true))).toEqual(true);
+  expect(z.encode(falsyEmpty, false)).toEqual("");
+  expect(z.decode(falsyEmpty, z.encode(falsyEmpty, false))).toEqual(false);
+});
+
 test("z.stringbool codec round trip", () => {
   const schema = z.stringbool({
     truthy: ["enabled", "active"],
