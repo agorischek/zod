@@ -45,6 +45,13 @@ test("failing validations", () => {
   expect(() => multipleOfFive.parse(BigInt(13))).toThrow();
 });
 
+test("multipleOf zero", () => {
+  const schema = z.bigint().multipleOf(BigInt(0));
+
+  expect(schema.safeParse(BigInt(0)).success).toBe(true);
+  expect(schema.safeParse(BigInt(1)).success).toBe(false);
+});
+
 test("min max getters", () => {
   expect(z.bigint().min(BigInt(5)).minValue).toEqual(BigInt(5));
   expect(z.bigint().min(BigInt(5)).min(BigInt(10)).minValue).toEqual(BigInt(10));
