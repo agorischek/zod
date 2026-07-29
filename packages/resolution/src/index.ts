@@ -6,6 +6,7 @@ import * as z5 from "zod/v3";
 import * as z4 from "zod/v4";
 import * as z8 from "zod/v4-mini";
 import fr from "zod/v4/locales/fr.js";
+import frExtensionless from "zod/v4/locales/fr";
 import * as z6 from "zod/v4/mini";
 
 console.log(z1.string().parse("Hello, world!"));
@@ -17,6 +18,7 @@ console.log(z6.string().parse("Hello, world!"));
 console.log(z7.string().parse("Hello, world!"));
 console.log(z8.string().parse("Hello, world!"));
 
+z4.config(frExtensionless());
 z4.config(fr());
 const schema = z4.object({
   name: z4.string(),
