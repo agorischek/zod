@@ -95,6 +95,11 @@ export type $ZodBranded<
 
 export type $ZodNarrow<T extends schemas.SomeType, Out> = T & { _zod: { output: Out } };
 
+/** @internal */
+export function isPromise<T>(value: T | Promise<T>): value is Promise<T> {
+  return value instanceof Promise;
+}
+
 export class $ZodAsyncError extends Error {
   constructor() {
     super(`Encountered Promise during synchronous parse. Use .parseAsync() instead.`);
