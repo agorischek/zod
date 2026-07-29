@@ -253,6 +253,22 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("catch context preserves input after a failing transform", async () => {
+  const transformed = z.string().transform((value, ctx) => {
+    ctx.issues.push({ code: "custom", input: value, message: "failed" });
+    return value.toUpperCase();
+  });
+  const getCatchValue = (ctx: z.core.$ZodCatchCtx) => {
+    expect(ctx.input).toBe("original");
+    expect(ctx.value).toBe("original");
+    expect(ctx.issues).toHaveLength(1);
+    return "fallback";
+  };
+
+  expect(transformed.catch(getCatchValue).parse("original")).toBe("fallback");
+  expect(await transformed.catch(getCatchValue).parseAsync("original")).toBe("fallback");
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
