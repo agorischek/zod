@@ -14,6 +14,7 @@ test("instanceof", async () => {
   const AbstractSchema = z.instanceof(AbstractBar);
   const BarSchema = z.instanceof(Bar);
 
+  expect(TestSchema._zod.bag.Class).toBe(Test);
   TestSchema.parse(new Test());
   TestSchema.parse(new Subtest());
   SubtestSchema.parse(new Subtest());
