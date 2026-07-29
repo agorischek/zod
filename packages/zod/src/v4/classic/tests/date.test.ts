@@ -60,3 +60,9 @@ test("min max getters", () => {
   expect(maxCheck.maxDate).toEqual(benchmarkDate);
   expect(maxCheck.max(beforeBenchmarkDate).maxDate).toEqual(beforeBenchmarkDate);
 });
+
+test("date prototype without internal slot", () => {
+  const dateLike = Object.create(Date.prototype);
+
+  expect(z.date().safeParse(dateLike).success).toBe(false);
+});
