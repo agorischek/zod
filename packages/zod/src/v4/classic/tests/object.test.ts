@@ -715,3 +715,15 @@ describe("__proto__ in object catchall paths", () => {
     expect(result.success).toBe(true);
   });
 });
+
+test("declared __proto__ key is preserved without changing the result prototype", () => {
+  const schema = z.object({ ["__proto__"]: z.object({ isAdmin: z.boolean() }) });
+  const input = JSON.parse('{"__proto__":{"isAdmin":true}}');
+
+  for (const params of [undefined, { jitless: true }] as const) {
+    const parsed = schema.parse(input, params);
+    expect(Object.prototype.hasOwnProperty.call(parsed, "__proto__")).toBe(true);
+    expect((parsed as any).__proto__).toEqual({ isAdmin: true });
+    expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
+  }
+});

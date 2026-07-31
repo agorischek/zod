@@ -1778,10 +1778,10 @@ function handlePropertyResult(
 
   if (result.value === undefined) {
     if (isPresent) {
-      (final.value as any)[key] = undefined;
+      util.assignProp(final.value as object, key, undefined);
     }
   } else {
-    (final.value as any)[key] = result.value;
+    util.assignProp(final.value as object, key, result.value);
   }
 }
 
@@ -2114,7 +2114,7 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
         return payload;
       }
 
-      if (jit && fastEnabled && ctx?.async === false && ctx.jitless !== true) {
+      if (jit && fastEnabled && ctx?.async === false && ctx.jitless !== true && !value.keySet.has("__proto__")) {
         // always synchronous
         if (!fastpass) fastpass = generateFastpass(def.shape);
         payload = fastpass(payload, ctx);
