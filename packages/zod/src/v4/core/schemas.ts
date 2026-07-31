@@ -2935,11 +2935,25 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
       }
 
       let unrecognized!: string[];
-      for (const key in input) {
-        if (!recordKeys.has(key)) {
-          unrecognized = unrecognized ?? [];
-          unrecognized.push(key);
+      for (const key of Reflect.ownKeys(input)) {
+        if (!Object.prototype.propertyIsEnumerable.call(input, key) || recordKeys.has(key)) continue;
+        if (typeof key === "symbol") {
+          const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+          if (keyResult instanceof Promise) {
+            throw new Error("Async schemas not supported in object keys currently");
+          }
+          payload.issues.push({
+            code: "invalid_key",
+            origin: "record",
+            issues: keyResult.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())),
+            input: key,
+            path: [key],
+            inst,
+          });
+          continue;
         }
+        unrecognized = unrecognized ?? [];
+        unrecognized.push(key);
       }
       if (unrecognized && unrecognized.length > 0) {
         payload.issues.push({
