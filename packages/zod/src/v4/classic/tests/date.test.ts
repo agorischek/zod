@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 
 import * as z from "zod/v4";
 
+const epochDate = new Date(0);
 const beforeBenchmarkDate = new Date(Date.UTC(2022, 10, 4));
 const benchmarkDate = new Date(Date.UTC(2022, 10, 5));
 const afterBenchmarkDate = new Date(Date.UTC(2022, 10, 6));
@@ -56,7 +57,9 @@ test("date max", () => {
 test("min max getters", () => {
   expect(minCheck.minDate).toEqual(benchmarkDate);
   expect(minCheck.min(afterBenchmarkDate).minDate).toEqual(afterBenchmarkDate);
+  expect(z.date().min(epochDate).minDate).toEqual(epochDate);
 
   expect(maxCheck.maxDate).toEqual(benchmarkDate);
   expect(maxCheck.max(beforeBenchmarkDate).maxDate).toEqual(beforeBenchmarkDate);
+  expect(z.date().max(epochDate).maxDate).toEqual(epochDate);
 });
