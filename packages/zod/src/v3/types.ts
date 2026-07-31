@@ -32,6 +32,7 @@ import {
 import type { partialUtil } from "./helpers/partialUtil.js";
 import type { Primitive } from "./helpers/typeAliases.js";
 import { util, ZodParsedType, getParsedType, type objectUtil } from "./helpers/util.js";
+import { isValidJWT } from "../shared/jwt.js";
 import type { StandardSchemaV1 } from "./standard-schema.js";
 
 ///////////////////////////////////////
@@ -695,28 +696,6 @@ function isValidIP(ip: string, version?: IpVersion) {
   return false;
 }
 
-function isValidJWT(jwt: string, alg?: string): boolean {
-  if (!jwtRegex.test(jwt)) return false;
-  try {
-    const [header] = jwt.split(".");
-    if (!header) return false;
-    // Convert base64url to base64
-    const base64 = header
-      .replace(/-/g, "+")
-      .replace(/_/g, "/")
-      .padEnd(header.length + ((4 - (header.length % 4)) % 4), "=");
-    // @ts-ignore
-    const decoded = JSON.parse(atob(base64));
-    if (typeof decoded !== "object" || decoded === null) return false;
-    if ("typ" in decoded && decoded?.typ !== "JWT") return false;
-    if (!decoded.alg) return false;
-    if (alg && decoded.alg !== alg) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function isValidCidr(ip: string, version?: IpVersion) {
   if ((version === "v4" || !version) && ipv4CidrRegex.test(ip)) {
     return true;
@@ -992,7 +971,13 @@ export class ZodString extends ZodType<string, ZodStringDef, string> {
           status.dirty();
         }
       } else if (check.kind === "jwt") {
-        if (!isValidJWT(input.data, check.alg)) {
+        if (
+          !isValidJWT(input.data, {
+            algorithm: check.alg,
+            tokenPattern: jwtRegex,
+            headerEncoding: "base64url",
+          })
+        ) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "jwt",

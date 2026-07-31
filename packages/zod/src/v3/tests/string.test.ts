@@ -267,9 +267,10 @@ test("jwt validations", () => {
   expect(() => jwt.parse(d1)).not.toThrow();
   expect(() => jwtWithAlg.parse(d1)).not.toThrow();
 
-  // Invalid header
+  // Invalid headers
   const d2 = makeJwt({}, {});
   expect(() => jwt.parse(d2)).toThrow();
+  expect(() => jwt.parse(`${Buffer.from(JSON.stringify("header")).toString("base64url")}.payload.signature`)).toThrow();
 
   // Wrong algorithm
   const d3 = makeJwt({ typ: "JWT", alg: "RS256" }, {});
@@ -282,6 +283,10 @@ test("jwt validations", () => {
   // type isn't JWT
   const d5 = makeJwt({ typ: "SUP", alg: "HS256" }, { foo: "bar" });
   expect(() => jwt.parse(d5)).toThrow();
+
+  // v3 continues to require all token segments to use base64url characters.
+  const header = Buffer.from(JSON.stringify({ alg: "HS256" })).toString("base64url");
+  expect(() => jwt.parse(`${header}.not base64url.signature`)).toThrow();
 
   // Custom error message
   const customMsg = "Invalid JWT token";

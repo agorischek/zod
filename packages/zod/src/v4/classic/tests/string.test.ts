@@ -314,9 +314,10 @@ test("jwt token", () => {
   jwt.parse(d1);
   es256jwt.parse(d1);
 
-  // Invalid header
+  // Invalid headers
   const d2 = makeJwt({}, {});
   expect(() => jwt.parse(d2)).toThrow();
+  expect(() => jwt.parse(`${Buffer.from(JSON.stringify("header")).toString("base64url")}.payload.signature`)).toThrow();
 
   // Wrong algorithm
   const d3 = makeJwt({ typ: "JWT", alg: "RS256" }, {});
@@ -329,6 +330,10 @@ test("jwt token", () => {
   // type isn't JWT
   const d5 = makeJwt({ typ: "SUP", alg: "HS256" }, { foo: "bar" });
   expect(() => jwt.parse(d5)).toThrow();
+
+  // v4 continues to validate only the decoded header and three-part token shape.
+  const header = Buffer.from(JSON.stringify({ alg: "HS256" })).toString("base64url");
+  jwt.parse(`${header}.not base64url.`);
 });
 
 test("url validations", () => {
