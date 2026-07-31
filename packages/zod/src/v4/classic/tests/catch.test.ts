@@ -253,6 +253,13 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("ctx.input preserves the original input after coercion", async () => {
+  const schema = z.coerce.number().min(10).catch((ctx) => (ctx.input === "5" ? 42 : 0));
+
+  expect(schema.parse("5")).toBe(42);
+  await expect(schema.parseAsync("5")).resolves.toBe(42);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
