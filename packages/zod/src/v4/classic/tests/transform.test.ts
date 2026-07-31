@@ -27,6 +27,38 @@ test("transform ctx.addIssue with parse", () => {
   `);
 });
 
+test("transform ctx.addIssue normalizes shorthand and legacy issues", () => {
+  const shorthand = z.transform((value, ctx) => {
+    ctx.addIssue("shorthand issue");
+    return value;
+  });
+  const shorthandResult = shorthand.safeParse("input", { reportInput: true });
+
+  expect(shorthandResult.error?.issues[0]).toMatchObject({
+    code: "custom",
+    input: "input",
+    message: "shorthand issue",
+  });
+
+  const legacyIssue: Record<string, unknown> = { message: "legacy fatal issue", fatal: true };
+  const legacyFatal = z.string().transform((value, ctx) => {
+    ctx.addIssue(legacyIssue as any);
+    return value;
+  });
+  const fatalResult = legacyFatal.safeParse("input");
+
+  expect(fatalResult.error?.issues).toHaveLength(1);
+  expect(fatalResult.error?.issues[0]).toMatchObject({
+    code: "custom",
+    message: "legacy fatal issue",
+  });
+  expect(legacyIssue).toMatchObject({
+    code: "custom",
+    input: "input",
+    continue: false,
+  });
+});
+
 test("transform ctx.addIssue with parseAsync", async () => {
   const strs = ["foo", "bar"];
 

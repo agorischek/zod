@@ -922,6 +922,32 @@ export function issue(...args: [string | errors.$ZodRawIssue, any?, any?]): erro
   return { ...iss };
 }
 
+interface RefinementIssue {
+  code?: string;
+  input?: unknown;
+  inst?: schemas.$ZodType | checks.$ZodCheck;
+  continue?: boolean;
+  fatal?: boolean;
+}
+
+export function normalizeRefinementIssue(
+  iss: string | Record<string, unknown>,
+  input: unknown,
+  inst: schemas.$ZodType | checks.$ZodCheck,
+  defaultContinue?: boolean,
+  stringInst: unknown = inst
+): errors.$ZodRawIssue {
+  if (typeof iss === "string") return issue(iss, input, stringInst);
+
+  const normalized = iss as RefinementIssue;
+  if (normalized.fatal) normalized.continue = false;
+  normalized.code ??= "custom";
+  normalized.input ??= input;
+  normalized.inst ??= inst;
+  normalized.continue ??= defaultContinue;
+  return issue(normalized as errors.$ZodRawIssue);
+}
+
 export function cleanEnum(obj: Record<string, EnumValue>): EnumValue[] {
   return Object.entries(obj)
     .filter(([k, _]) => {
