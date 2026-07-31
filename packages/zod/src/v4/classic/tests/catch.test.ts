@@ -253,6 +253,25 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("catch context preserves input changed by transforms", async () => {
+  const inputs: unknown[] = [];
+  const fallback = (ctx: z.core.$ZodCatchCtx) => {
+    inputs.push(ctx.value, ctx.input);
+    return "fallback";
+  };
+
+  const schema = z.string().transform((value) => value.trim()).refine(Boolean).catch(fallback);
+  const asyncSchema = z
+    .string()
+    .transform(async (value) => value.trim())
+    .refine(Boolean)
+    .catch(fallback);
+
+  expect(schema.parse("  ")).toBe("fallback");
+  expect(await asyncSchema.parseAsync("\t")).toBe("fallback");
+  expect(inputs).toEqual(["  ", "  ", "\t", "\t"]);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
