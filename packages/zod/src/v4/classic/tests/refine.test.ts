@@ -333,8 +333,7 @@ describe("superRefine functionality", () => {
     const result = schema.safeParse("asdf");
     expect(result.success).toEqual(false);
     if (!result.success) {
-      expect(result.error.issues).toHaveLength(1);
-      expect(result.error.issues[0].message).toEqual("bad stuff");
+      expect(result.error.issues).toEqual([{ code: "custom", message: "bad stuff", path: [] }]);
     }
   });
 
