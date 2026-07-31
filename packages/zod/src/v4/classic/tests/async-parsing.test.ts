@@ -351,6 +351,16 @@ test("async validation multiple errors 2", async () => {
   });
 });
 
+test("sync parse methods reject async validation", async () => {
+  const schema = z.string().refine(async () => true);
+  const message = "Encountered Promise during synchronous parse. Use .parseAsync() instead.";
+
+  expect(() => schema.parse("value")).toThrow(message);
+  expect(() => schema.safeParse("value")).toThrow(message);
+  await expect(schema.parseAsync("value")).resolves.toBe("value");
+  await expect(schema.safeParseAsync("value")).resolves.toEqual({ success: true, data: "value" });
+});
+
 test("ensure early async failure prevents follow-up refinement checks", async () => {
   let count = 0;
   const base = z.object({
