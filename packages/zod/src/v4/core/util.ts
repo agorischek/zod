@@ -922,6 +922,28 @@ export function issue(...args: [string | errors.$ZodRawIssue, any?, any?]): erro
   return { ...iss };
 }
 
+export function addIssue(
+  payload: schemas.ParsePayload,
+  issueValue: string | errors.$ZodRawIssue,
+  inst: schemas.$ZodType | checks.$ZodCheck,
+  continueDefault?: boolean
+): void {
+  if (typeof issueValue === "string") {
+    payload.issues.push(issue(issueValue, payload.value, inst));
+    return;
+  }
+
+  const normalizedIssue = issueValue as Writeable<errors.$ZodRawIssue> & { fatal?: boolean };
+  if (normalizedIssue.fatal) normalizedIssue.continue = false;
+  normalizedIssue.code ??= "custom";
+  normalizedIssue.input ??= payload.value;
+  normalizedIssue.inst ??= inst;
+  if (normalizedIssue.continue === undefined && continueDefault !== undefined) {
+    normalizedIssue.continue = continueDefault;
+  }
+  payload.issues.push(issue(normalizedIssue));
+}
+
 export function cleanEnum(obj: Record<string, EnumValue>): EnumValue[] {
   return Object.entries(obj)
     .filter(([k, _]) => {
