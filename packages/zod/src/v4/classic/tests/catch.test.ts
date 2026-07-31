@@ -253,6 +253,32 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("catch context preserves the original input", async () => {
+  const syncContexts: { input: unknown; value: unknown }[] = [];
+  const syncSchema = z.coerce
+    .number()
+    .min(10)
+    .catch((ctx) => {
+      syncContexts.push({ input: ctx.input, value: ctx.value });
+      return 10;
+    });
+
+  expect(syncSchema.parse("5")).toBe(10);
+  expect(syncContexts).toEqual([{ input: "5", value: "5" }]);
+
+  const asyncContexts: { input: unknown; value: unknown }[] = [];
+  const asyncSchema = z.coerce
+    .number()
+    .refine(async () => false)
+    .catch((ctx) => {
+      asyncContexts.push({ input: ctx.input, value: ctx.value });
+      return 10;
+    });
+
+  expect(await asyncSchema.parseAsync("6")).toBe(10);
+  expect(asyncContexts).toEqual([{ input: "6", value: "6" }]);
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
