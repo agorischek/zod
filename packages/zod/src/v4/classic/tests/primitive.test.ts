@@ -100,6 +100,10 @@ test("date schema", async () => {
   expect(() => dateSchema.parse(true)).toThrow();
   expect(() => dateSchema.parse(undefined)).toThrow();
   expect(() => dateSchema.parse(null)).toThrow();
+
+  const dateImpostor = Object.create(Date.prototype);
+  expect(dateSchema.safeParse(dateImpostor).success).toBe(false);
+
   expect(await dateSchema.safeParseAsync(new Date("invalid"))).toMatchInlineSnapshot(`
     {
       "error": [ZodError: [
