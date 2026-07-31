@@ -45,6 +45,15 @@ test("failing validations", () => {
   expect(() => multipleOfFive.parse(BigInt(13))).toThrow();
 });
 
+test("multipleOf zero returns a validation error", () => {
+  const result = z.bigint().multipleOf(BigInt(0)).safeParse(BigInt(1));
+
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues[0]).toMatchObject({ code: "not_multiple_of", divisor: BigInt(0) });
+  }
+});
+
 test("min max getters", () => {
   expect(z.bigint().min(BigInt(5)).minValue).toEqual(BigInt(5));
   expect(z.bigint().min(BigInt(5)).min(BigInt(10)).minValue).toEqual(BigInt(10));
