@@ -343,10 +343,12 @@ test("base64urlToBytes codec", () => {
   const decoded = z.decode(codec, "SGVsbG8");
   expect(decoded).toBeInstanceOf(Uint8Array);
   expect(Array.from(decoded)).toEqual([72, 101, 108, 108, 111]);
+  expect(Array.from(z.decode(codec, "-_8"))).toEqual([251, 255]);
 
   // Test encode
   const bytes = new Uint8Array([72, 101, 108, 108, 111]);
   expect(z.encode(codec, bytes)).toBe("SGVsbG8");
+  expect(z.encode(codec, new Uint8Array([251, 255]))).toBe("-_8");
 
   // Test round trip with padding case
   const original = "SGVsbG9Xb3JsZA";
