@@ -108,6 +108,13 @@ test("z.stringFormat", () => {
   );
 });
 
+test("z.stringFormat regex lastIndex reset", () => {
+  const schema = z.stringFormat("letters", /^[a-z]+$/g);
+
+  expect(schema.safeParse("abc").success).toBe(true);
+  expect(schema.safeParse("abc").success).toBe(true);
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 
