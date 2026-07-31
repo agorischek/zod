@@ -746,9 +746,14 @@ test("z.with (alias for z.check)", () => {
 test("z.instanceof", () => {
   class A {}
 
-  const a = z.instanceof(A);
+  const a = z.instanceof(A, { path: ["value"], message: "Expected an A" });
   expect(z.parse(a, new A())).toBeInstanceOf(A);
-  expect(() => z.parse(a, {})).toThrow();
+  expect(z.safeParse(a, {})).toMatchObject({
+    success: false,
+    error: {
+      issues: [{ code: "invalid_type", expected: "A", path: ["value"], message: "Expected an A" }],
+    },
+  });
 });
 
 test("z.refine", () => {

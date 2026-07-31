@@ -1814,28 +1814,13 @@ export const describe = core.describe;
 export const meta = core.meta;
 
 // instanceof
-abstract class Class {
-  constructor(..._args: any[]) {}
-}
 // @__NO_SIDE_EFFECTS__
-function _instanceof<T extends typeof Class>(
+function _instanceof<T extends typeof util.Class>(
   cls: T,
   params: core.$ZodCustomParams = {}
 ): ZodMiniCustom<InstanceType<T>, InstanceType<T>> {
   const inst = custom((data) => data instanceof cls, params);
-  inst._zod.bag.Class = cls;
-  // Override check to emit invalid_type instead of custom
-  inst._zod.check = (payload) => {
-    if (!(payload.value instanceof cls)) {
-      payload.issues.push({
-        code: "invalid_type",
-        expected: cls.name,
-        input: payload.value,
-        inst,
-        path: [...(inst._zod.def.path ?? [])],
-      });
-    }
-  };
+  util._setInstanceofCheck(inst, cls);
   return inst as any;
 }
 export { _instanceof as instanceof };
