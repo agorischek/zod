@@ -348,6 +348,15 @@ test("defaulted Set schema returns shallow clone", () => {
   expect(result1).toEqual(result2);
 });
 
+test("defaulted Date schema returns shallow clone", () => {
+  const schema = z.date().default(new Date("2020-01-01T00:00:00.000Z"));
+  const result1 = schema.parse(undefined);
+  const result2 = schema.parse(undefined);
+  result1.setUTCFullYear(2021);
+  expect(result1).not.toBe(result2);
+  expect(result2.toISOString()).toBe("2020-01-01T00:00:00.000Z");
+});
+
 test("mutations on defaulted Map do not affect subsequent parses", () => {
   const schema = z.map(z.string(), z.number()).default(new Map());
   const result1 = schema.parse(undefined);
