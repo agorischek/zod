@@ -30,6 +30,17 @@ test("types", () => {
   expectTypeOf(z.file().parse(new File([], "test.txt"))).toEqualTypeOf(new File([], "test.txt"));
 });
 
+test("fails validation when File is not available globally", () => {
+  const File = globalThis.File;
+  expect(Reflect.deleteProperty(globalThis, "File")).toBe(true);
+
+  try {
+    expect(z.file().safeParse({})).toMatchObject({ success: false });
+  } finally {
+    globalThis.File = File;
+  }
+});
+
 test("failing validations", () => {
   expect(minCheck.safeParse(new File(["1234"], "test.txt"))).toMatchInlineSnapshot(`
     {
