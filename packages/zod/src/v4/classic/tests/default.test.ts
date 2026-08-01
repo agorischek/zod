@@ -332,6 +332,15 @@ test("defaulted array schema returns shallow clone", () => {
   expect(result1).toEqual(result2);
 });
 
+test("defaulted Date schema returns shallow clone", () => {
+  const schema = z.date().default(new Date(0));
+  const result1 = schema.parse(undefined);
+  const result2 = schema.parse(undefined);
+  result1.setTime(1);
+  expect(result1).not.toBe(result2);
+  expect(result2.getTime()).toBe(0);
+});
+
 test("defaulted Map schema returns shallow clone", () => {
   const schema = z.map(z.string(), z.number()).default(new Map([["a", 1]]));
   const result1 = schema.parse(undefined);
