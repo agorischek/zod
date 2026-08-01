@@ -44,7 +44,7 @@ test("instanceof respects customError", () => {
     },
   });
 
-  const TestSchema = z.instanceof(Test);
+  const TestSchema = z.instanceof(Test, { path: ["value"] });
   const result = TestSchema.safeParse("whatever");
   expect(result.success).toBe(false);
   if (!result.success) {
@@ -53,6 +53,7 @@ test("instanceof respects customError", () => {
     if (issue.code === "invalid_type") {
       expect(issue.expected).toBe("Test");
     }
+    expect(issue.path).toEqual(["value"]);
     expect(issue.message).toBe("This is invalid!");
   }
 
