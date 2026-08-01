@@ -16,6 +16,7 @@
   ],
   "typings": "./lib/index.d.ts",
   "scripts": {
+    "test:boundary": "pnpm vitest run package-boundary.test.ts",
     "test:all": "pnpm vitest run && tsx test-resolution.ts"
   },
   "zshy": "./src/index.ts",
