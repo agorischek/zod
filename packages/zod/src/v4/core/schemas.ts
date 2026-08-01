@@ -3060,7 +3060,10 @@ export const $ZodMap: core.$constructor<$ZodMap> = /*@__PURE__*/ core.$construct
       return payload;
     }
 
-    const proms: Promise<any>[] = [];
+    const results: Array<
+      [ParsePayload, ParsePayload, unknown] | Promise<[ParsePayload, ParsePayload, unknown]>
+    > = [];
+    let async = false;
     payload.value = new Map();
 
     for (const [key, value] of input) {
@@ -3068,17 +3071,28 @@ export const $ZodMap: core.$constructor<$ZodMap> = /*@__PURE__*/ core.$construct
       const valueResult = def.valueType._zod.run({ value: value, issues: [] }, ctx);
 
       if (keyResult instanceof Promise || valueResult instanceof Promise) {
-        proms.push(
-          Promise.all([keyResult, valueResult]).then(([keyResult, valueResult]) => {
-            handleMapResult(keyResult, valueResult, payload, key, input, inst, ctx);
-          })
+        async = true;
+        results.push(
+          Promise.all([keyResult, valueResult]).then(
+            ([keyResult, valueResult]) => [keyResult, valueResult, key] as [ParsePayload, ParsePayload, unknown]
+          )
         );
       } else {
-        handleMapResult(keyResult as ParsePayload, valueResult as ParsePayload, payload, key, input, inst, ctx);
+        results.push([keyResult as ParsePayload, valueResult as ParsePayload, key]);
       }
     }
 
-    if (proms.length) return Promise.all(proms).then(() => payload);
+    if (async) {
+      return Promise.all(results).then((results) => {
+        for (const [keyResult, valueResult, key] of results) {
+          handleMapResult(keyResult, valueResult, payload, key, input, inst, ctx);
+        }
+        return payload;
+      });
+    }
+    for (const [keyResult, valueResult, key] of results) {
+      handleMapResult(keyResult, valueResult, payload, key, input, inst, ctx);
+    }
     return payload;
   };
 });
