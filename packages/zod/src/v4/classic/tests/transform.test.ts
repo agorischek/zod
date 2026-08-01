@@ -369,10 +369,10 @@ test("transform context should have addIssue", () => {
     return val;
   });
 
-  const result = schema.safeParse("test");
+  const result = schema.safeParse("test", { reportInput: true });
 
   expect(result.success).toBe(false);
   if (!result.success) {
-    expect(result.error.issues[0].message).toBe("Not valid");
+    expect(result.error.issues[0]).toMatchObject({ code: "custom", input: "test", message: "Not valid" });
   }
 });
