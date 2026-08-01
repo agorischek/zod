@@ -1,3 +1,4 @@
+import { standardSchemaResult } from "../../_standard-schema.js";
 import type { $ZodTypeDiscriminable } from "./api.js";
 import * as checks from "./checks.js";
 import * as core from "./core.js";
@@ -309,9 +310,11 @@ export const $ZodType: core.$constructor<$ZodType> = /*@__PURE__*/ core.$constru
     validate: (value: unknown) => {
       try {
         const r = safeParse(inst, value);
-        return r.success ? { value: r.data } : { issues: r.error?.issues };
+        return standardSchemaResult(r.success, () => r.data, r.error?.issues ?? []);
       } catch (_) {
-        return safeParseAsync(inst, value).then((r) => (r.success ? { value: r.data } : { issues: r.error?.issues }));
+        return safeParseAsync(inst, value).then((r) =>
+          standardSchemaResult(r.success, () => r.data, r.error?.issues ?? [])
+        );
       }
     },
     vendor: "zod",
