@@ -46,6 +46,21 @@ test("valid parse async", async () => {
   expect(asyncResult.data!.has("third")).toEqual(false);
 });
 
+test("async parsing preserves insertion order", async () => {
+  let resolveFirst!: (value: string) => void;
+  let resolveSecond!: (value: string) => void;
+  const first = new Promise<string>((resolve) => (resolveFirst = resolve));
+  const second = new Promise<string>((resolve) => (resolveSecond = resolve));
+  const schema = z.set(z.string().transform((value) => (value === "first" ? first : second)));
+
+  const parsing = schema.parseAsync(new Set(["first", "second"]));
+  resolveSecond("second");
+  await second;
+  resolveFirst("first");
+
+  expect([...(await parsing)]).toEqual(["first", "second"]);
+});
+
 test("valid parse: size-related methods", () => {
   expect(() => {
     minTwo.parse(new Set(["a", "b"]));
