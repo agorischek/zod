@@ -1010,8 +1010,8 @@ export function isValidJWT(token: string, algorithm: util.JWTAlgorithm | null = 
   try {
     const tokensParts = token.split(".");
     if (tokensParts.length !== 3) return false;
-    const [header] = tokensParts;
-    if (!header) return false;
+    const [header, payload] = tokensParts;
+    if (!header || !payload || tokensParts.some((part) => !regexes.base64url.test(part))) return false;
     // @ts-ignore
     const parsedHeader = JSON.parse(atob(header));
     if ("typ" in parsedHeader && parsedHeader?.typ !== "JWT") return false;

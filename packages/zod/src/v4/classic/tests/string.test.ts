@@ -314,6 +314,11 @@ test("jwt token", () => {
   jwt.parse(d1);
   es256jwt.parse(d1);
 
+  const [validHeader, validPayload] = d1.split(".");
+  expect(jwt.safeParse(`${validHeader}..signature`).success).toBe(false);
+  expect(jwt.safeParse(`${validHeader}.${validPayload}.invalid+signature`).success).toBe(false);
+  jwt.parse(`${validHeader}.${validPayload}.`);
+
   // Invalid header
   const d2 = makeJwt({}, {});
   expect(() => jwt.parse(d2)).toThrow();
