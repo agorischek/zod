@@ -1,5 +1,6 @@
 import * as core from "./core.js";
 import * as errors from "./errors.js";
+import { runSafeParse } from "./parse-util.js";
 import type * as schemas from "./schemas.js";
 import * as util from "./util.js";
 
@@ -58,17 +59,11 @@ export type $SafeParse = <T extends schemas.$ZodType>(
 
 export const _safeParse: (_Err: $ZodErrorClass) => $SafeParse = (_Err) => (schema, value, _ctx) => {
   const ctx: schemas.ParseContextInternal = _ctx ? { ..._ctx, async: false } : { async: false };
-  const result = schema._zod.run({ value, issues: [] }, ctx);
+  const result = runSafeParse(schema, value, ctx, _Err);
   if (result instanceof Promise) {
     throw new core.$ZodAsyncError();
   }
-
-  return result.issues.length
-    ? {
-        success: false,
-        error: new (_Err ?? errors.$ZodError)(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
-      }
-    : ({ success: true, data: result.value } as any);
+  return result;
 };
 export const safeParse: $SafeParse = /* @__PURE__*/ _safeParse(errors.$ZodRealError);
 
@@ -80,15 +75,7 @@ export type $SafeParseAsync = <T extends schemas.$ZodType>(
 
 export const _safeParseAsync: (_Err: $ZodErrorClass) => $SafeParseAsync = (_Err) => async (schema, value, _ctx) => {
   const ctx: schemas.ParseContextInternal = _ctx ? { ..._ctx, async: true } : { async: true };
-  let result = schema._zod.run({ value, issues: [] }, ctx);
-  if (result instanceof Promise) result = await result;
-
-  return result.issues.length
-    ? {
-        success: false,
-        error: new _Err(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
-      }
-    : ({ success: true, data: result.value } as any);
+  return runSafeParse(schema, value, ctx, _Err);
 };
 
 export const safeParseAsync: $SafeParseAsync = /* @__PURE__*/ _safeParseAsync(errors.$ZodRealError);
