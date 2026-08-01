@@ -1,0 +1,3 @@
+name: lint
+description: Lint Zod without modifying files.
+command: pnpm lint:check
