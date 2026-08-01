@@ -27,6 +27,23 @@ test("transform ctx.addIssue with parse", () => {
   `);
 });
 
+test("transform ctx.addIssue normalizes string and object issues", () => {
+  const schema = z.string().transform((data, ctx) => {
+    ctx.addIssue("string issue");
+    ctx.addIssue({ code: "custom", message: "object issue" });
+    return data;
+  });
+
+  const result = schema.safeParse("asdf", { reportInput: true });
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues).toEqual([
+      { code: "custom", input: "asdf", message: "string issue", path: [] },
+      { code: "custom", input: "asdf", message: "object issue", path: [] },
+    ]);
+  }
+});
+
 test("transform ctx.addIssue with parseAsync", async () => {
   const strs = ["foo", "bar"];
 
