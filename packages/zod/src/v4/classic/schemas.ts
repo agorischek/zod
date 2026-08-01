@@ -1369,8 +1369,8 @@ export const ZodDate: core.$constructor<ZodDate> = /*@__PURE__*/ core.$construct
   inst.max = (value, params) => inst.check(checks.lte(value, params));
 
   const c = inst._zod.bag;
-  inst.minDate = c.minimum ? new Date(c.minimum) : null;
-  inst.maxDate = c.maximum ? new Date(c.maximum) : null;
+  inst.minDate = c.minimum !== undefined ? new Date(c.minimum) : null;
+  inst.maxDate = c.maximum !== undefined ? new Date(c.maximum) : null;
 });
 
 export function date(params?: string | core.$ZodDateParams): ZodDate {

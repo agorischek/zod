@@ -60,3 +60,10 @@ test("min max getters", () => {
   expect(maxCheck.maxDate).toEqual(benchmarkDate);
   expect(maxCheck.max(beforeBenchmarkDate).maxDate).toEqual(beforeBenchmarkDate);
 });
+
+test("min max getters at Unix epoch", () => {
+  const epoch = new Date(0);
+
+  expect(z.date().min(epoch).minDate).toEqual(epoch);
+  expect(z.date().max(epoch).maxDate).toEqual(epoch);
+});
