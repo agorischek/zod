@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { version } from "../packages/zod/src/v4/core/versions.js";
+import { checkPackageExports } from "./check-package-exports.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 
 // Get zod package path
 const zodPackagePath = join(__dirname, "..", "packages", "zod");
+checkPackageExports(zodPackagePath);
 
 // Read package.json version
 const packageJsonPath = join(zodPackagePath, "package.json");
