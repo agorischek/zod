@@ -1,5 +1,6 @@
 import * as core from "../core/index.js";
 import { util } from "../core/index.js";
+import { configureInstanceOf } from "../core/instanceof.js";
 import * as processors from "../core/json-schema-processors.js";
 import type { StandardSchemaWithJSONProps } from "../core/standard-schema.js";
 import { createStandardJSONSchemaMethod, createToJSONSchemaMethod } from "../core/to-json-schema.js";
@@ -2671,19 +2672,7 @@ function _instanceof<T extends typeof util.Class>(
     abort: true,
     ...(util.normalizeParams(params) as any),
   });
-  inst._zod.bag.Class = cls;
-  // Override check to emit invalid_type instead of custom
-  inst._zod.check = (payload) => {
-    if (!(payload.value instanceof cls)) {
-      payload.issues.push({
-        code: "invalid_type",
-        expected: cls.name,
-        input: payload.value,
-        inst,
-        path: [...(inst._zod.def.path ?? [])],
-      });
-    }
-  };
+  configureInstanceOf(inst, cls);
   return inst as any;
 }
 export { _instanceof as instanceof };
