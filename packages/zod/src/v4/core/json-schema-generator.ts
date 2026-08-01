@@ -2,6 +2,7 @@ import { allProcessors } from "./json-schema-processors.js";
 import type * as JSONSchema from "./json-schema.js";
 import type { $ZodRegistry } from "./registries.js";
 import type * as schemas from "./schemas.js";
+import { normalizeJSONSchemaTarget } from "./json-schema-target.js";
 import {
   type JSONSchemaGeneratorParams,
   type ProcessParams,
@@ -81,14 +82,9 @@ export class JSONSchemaGenerator {
   }
 
   constructor(params?: JSONSchemaGeneratorConstructorParams) {
-    // Normalize target for internal context
-    let normalizedTarget: ToJSONSchemaContext["target"] = params?.target ?? "draft-2020-12";
-    if (normalizedTarget === "draft-4") normalizedTarget = "draft-04";
-    if (normalizedTarget === "draft-7") normalizedTarget = "draft-07";
-
     this.ctx = initializeContext({
       processors: allProcessors,
-      target: normalizedTarget,
+      target: normalizeJSONSchemaTarget(params?.target),
       ...(params?.metadata && { metadata: params.metadata }),
       ...(params?.unrepresentable && { unrepresentable: params.unrepresentable }),
       ...(params?.override && { override: params.override as any }),
