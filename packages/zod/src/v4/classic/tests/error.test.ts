@@ -123,6 +123,21 @@ test("default error message", () => {
   `);
 });
 
+test("issue finalization is consistent across validation paths", async () => {
+  const schema = z.union([z.string("string issue"), z.number("number issue")]);
+
+  const syncResult = schema.safeParse(true);
+  const asyncResult = await schema.safeParseAsync(true);
+  const standardResult = await schema["~standard"].validate(true);
+
+  expect(syncResult.error?.issues).toEqual(asyncResult.error?.issues);
+  expect(standardResult).toEqual({ issues: syncResult.error?.issues });
+  expect(syncResult.error?.issues[0]).toMatchObject({
+    code: "invalid_union",
+    errors: [[{ message: "string issue" }], [{ message: "number issue" }]],
+  });
+});
+
 test("override error in refine", () => {
   const result = z
     .number()
