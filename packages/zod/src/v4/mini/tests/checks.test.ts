@@ -131,6 +131,14 @@ test("z.overwrite", () => {
 // toLowerCase;
 // toUpperCase;
 // property
+test("z.property prefixes nested issue paths", () => {
+  const schema = z.unknown().check(z.property("values", z.array(z.string())));
+  const result = z.safeParse(schema, { values: ["valid", 42] });
+
+  expect(result.success).toEqual(false);
+  expect(result.error!.issues).toHaveLength(1);
+  expect(result.error!.issues[0].path).toEqual(["values", 1]);
+});
 
 test("abort early", () => {
   const schema = z.string().check(
