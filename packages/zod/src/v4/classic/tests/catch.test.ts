@@ -245,12 +245,30 @@ test("catch error", () => {
   `);
 });
 
-test("ctx.input", () => {
+test("catch context preserves original input after transforms", async () => {
   const schema = z.string().catch((ctx) => {
     return String(ctx.input);
   });
 
   expect(schema.parse(123)).toEqual("123");
+
+  const transformed = z
+    .string()
+    .transform((value, ctx) => {
+      ctx.addIssue({ code: "custom", message: "failed" });
+      return value.toUpperCase();
+    })
+    .catch((ctx) => String(ctx.value));
+  expect(transformed.parse("original")).toBe("original");
+
+  const asyncTransformed = z
+    .string()
+    .transform(async (value, ctx) => {
+      ctx.addIssue({ code: "custom", message: "failed" });
+      return value.toUpperCase();
+    })
+    .catch((ctx) => String(ctx.input));
+  expect(await asyncTransformed.parseAsync("original")).toBe("original");
 });
 
 test("direction-aware catch", () => {
