@@ -130,6 +130,6 @@
     "postbuild": "tsx ../../scripts/write-stub-package-jsons.ts && pnpm biome check --write .",
     "test:watch": "pnpm vitest",
     "test": "pnpm vitest run",
-    "prepublishOnly": "tsx ../../scripts/check-versions.ts"
+    "prepublishOnly": "tsx ../../scripts/check-exports.ts && tsx ../../scripts/check-versions.ts"
   }
 }
