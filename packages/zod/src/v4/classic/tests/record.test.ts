@@ -402,6 +402,26 @@ test("is not vulnerable to prototype pollution", async () => {
   }
 });
 
+test("preserves transformed __proto__ keys as own properties", async () => {
+  const keySchema = z.string().transform(() => "__proto__" as const);
+  const value = { safe: true };
+
+  const parsed = z.record(keySchema, z.object({ safe: z.boolean() })).parse({ key: value });
+  expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
+  expect(Object.keys(parsed)).toEqual(["__proto__"]);
+  expect(parsed.__proto__).toEqual(value);
+
+  const asyncParsed = await z
+    .record(
+      keySchema,
+      z.object({ safe: z.boolean() }).transform(async (value) => value)
+    )
+    .parseAsync({ key: value });
+  expect(Object.getPrototypeOf(asyncParsed)).toBe(Object.prototype);
+  expect(Object.keys(asyncParsed)).toEqual(["__proto__"]);
+  expect(asyncParsed.__proto__).toEqual(value);
+});
+
 test("dont remove undefined values", () => {
   const result1 = z.record(z.string(), z.any()).parse({ foo: undefined });
 
