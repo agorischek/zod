@@ -278,6 +278,17 @@ test("direction-aware catch", () => {
   expect(z.encode(schema, "world")).toBe("world");
 });
 
+test("optional clobbers async catch through a union", async () => {
+  const schema = z
+    .union([
+      z.string().refine(async () => false).catch("X"),
+      z.number(),
+    ])
+    .optional();
+
+  expect(await schema.parseAsync(undefined)).toBeUndefined();
+});
+
 test("optional clobbers catch through pipe boundaries", () => {
   expect(
     z
