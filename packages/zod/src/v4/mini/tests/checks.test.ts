@@ -142,3 +142,15 @@ test("abort early", () => {
   const result = z.safeParse(schema, data);
   expect(result.error!.issues.length).toEqual(2);
 });
+
+test("z.superRefine addIssue normalizes and continues string issues", () => {
+  const schema = z.string().check(
+    z.superRefine((val, ctx) => ctx.addIssue(`invalid: ${val}`)),
+    z.refine(() => false, "second issue")
+  );
+  const result = z.safeParse(schema, "value");
+
+  expect(result.error!.issues).toHaveLength(2);
+  expect(result.error!.issues[0]).toMatchObject({ code: "custom", message: "invalid: value" });
+  expect(result.error!.issues[1]).toMatchObject({ code: "custom", message: "second issue" });
+});

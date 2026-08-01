@@ -1650,6 +1650,31 @@ export interface $RefinementCtx<T = unknown> extends schemas.ParsePayload<T> {
   addIssue(arg: string | $ZodSuperRefineIssue): void;
 }
 
+/** @internal */
+export function _createRefinementCtx<T>(
+  payload: schemas.ParsePayload<T>,
+  inst: schemas.$ZodType | checks.$ZodCheck,
+  defaultContinue?: boolean
+): $RefinementCtx<T> {
+  const ctx = payload as $RefinementCtx<T>;
+  ctx.addIssue = (issue) => {
+    if (typeof issue === "string") {
+      payload.issues.push(util.issue(issue, payload.value, inst._zod.def));
+      return;
+    }
+
+    // Normalize the legacy superRefine issue shape before it enters the parser.
+    const normalized = issue as any;
+    if (normalized.fatal) normalized.continue = false;
+    normalized.code ??= "custom";
+    normalized.input ??= payload.value;
+    normalized.inst ??= inst;
+    if (defaultContinue !== undefined) normalized.continue ??= defaultContinue;
+    payload.issues.push(util.issue(normalized));
+  };
+  return ctx;
+}
+
 export interface $ZodSuperRefineParams {
   /** If provided, the refinement runs only when this returns `true`. By default, it is skipped if prior parsing produced aborting issues. */
   when?: ((payload: schemas.ParsePayload) => boolean) | undefined;
@@ -1661,22 +1686,8 @@ export function _superRefine<T>(
   params?: $ZodSuperRefineParams
 ): checks.$ZodCheck<T> {
   const ch = _check<T>((payload) => {
-    (payload as $RefinementCtx).addIssue = (issue) => {
-      if (typeof issue === "string") {
-        payload.issues.push(util.issue(issue, payload.value, ch._zod.def));
-      } else {
-        // for Zod 3 backwards compatibility
-        const _issue: any = issue;
-        if (_issue.fatal) _issue.continue = false;
-        _issue.code ??= "custom";
-        _issue.input ??= payload.value;
-        _issue.inst ??= ch;
-        _issue.continue ??= !ch._zod.def.abort; // abort is always undefined, so this is always true...
-        payload.issues.push(util.issue(_issue));
-      }
-    };
-
-    return fn(payload.value, payload as $RefinementCtx<T>);
+    const ctx = _createRefinementCtx(payload, ch, !ch._zod.def.abort);
+    return fn(payload.value, ctx);
   }, params);
   return ch;
 }
