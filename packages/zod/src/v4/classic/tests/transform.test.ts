@@ -360,12 +360,9 @@ test("encode error", () => {
   );
 });
 
-test("transform context should have addIssue", () => {
+test("transform addIssue normalizes string issues", () => {
   const schema = z.transform((val, ctx) => {
-    ctx.addIssue({
-      code: "custom",
-      message: "Not valid",
-    });
+    ctx.addIssue("Not valid");
     return val;
   });
 
@@ -373,6 +370,6 @@ test("transform context should have addIssue", () => {
 
   expect(result.success).toBe(false);
   if (!result.success) {
-    expect(result.error.issues[0].message).toBe("Not valid");
+    expect(result.error.issues[0]).toMatchObject({ code: "custom", message: "Not valid" });
   }
 });
