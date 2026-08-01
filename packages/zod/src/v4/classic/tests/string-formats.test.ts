@@ -108,6 +108,21 @@ test("z.stringFormat", () => {
   );
 });
 
+test("string format issues preserve abort behavior", () => {
+  const formats = [
+    (abort: boolean) => z.stringFormat("digits", /^\d+$/, { abort }),
+    (abort: boolean) => z.base64({ abort }),
+  ];
+
+  for (const format of formats) {
+    const continuing = format(false).refine(() => false, "later check").safeParse("invalid");
+    expect(continuing.error?.issues.map((issue) => issue.code)).toEqual(["invalid_format", "custom"]);
+
+    const aborting = format(true).refine(() => false, "later check").safeParse("invalid");
+    expect(aborting.error?.issues.map((issue) => issue.code)).toEqual(["invalid_format"]);
+  }
+});
+
 test("z.hex", () => {
   const hexSchema = z.hex();
 

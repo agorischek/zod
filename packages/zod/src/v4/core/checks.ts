@@ -2,6 +2,7 @@
 
 import * as core from "./core.js";
 import type * as errors from "./errors.js";
+import { addCheckIssue } from "./issues.js";
 import * as regexes from "./regexes.js";
 import type * as schemas from "./schemas.js";
 import * as util from "./util.js";
@@ -81,15 +82,17 @@ export const $ZodCheckLessThan: core.$constructor<$ZodCheckLessThan> = /*@__PURE
         return;
       }
 
-      payload.issues.push({
-        origin,
-        code: "too_big",
-        maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
-        input: payload.value,
-        inclusive: def.inclusive,
-        inst,
-        continue: !def.abort,
-      });
+      addCheckIssue(
+        payload,
+        {
+          origin,
+          code: "too_big",
+          maximum: typeof def.value === "object" ? def.value.getTime() : def.value,
+          input: payload.value,
+          inclusive: def.inclusive,
+        },
+        inst
+      );
     };
   }
 );
@@ -132,15 +135,17 @@ export const $ZodCheckGreaterThan: core.$constructor<$ZodCheckGreaterThan> = /*@
         return;
       }
 
-      payload.issues.push({
-        origin,
-        code: "too_small",
-        minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
-        input: payload.value,
-        inclusive: def.inclusive,
-        inst,
-        continue: !def.abort,
-      });
+      addCheckIssue(
+        payload,
+        {
+          origin,
+          code: "too_small",
+          minimum: typeof def.value === "object" ? def.value.getTime() : def.value,
+          input: payload.value,
+          inclusive: def.inclusive,
+        },
+        inst
+      );
     };
   }
 );
@@ -812,15 +817,17 @@ export const $ZodCheckStringFormat: core.$constructor<$ZodCheckStringFormat> = /
       inst._zod.check ??= (payload) => {
         def.pattern!.lastIndex = 0;
         if (def.pattern!.test(payload.value)) return;
-        payload.issues.push({
-          origin: "string",
-          code: "invalid_format",
-          format: def.format,
-          input: payload.value,
-          ...(def.pattern ? { pattern: def.pattern.toString() } : {}),
-          inst,
-          continue: !def.abort,
-        });
+        addCheckIssue(
+          payload,
+          {
+            origin: "string",
+            code: "invalid_format",
+            format: def.format,
+            input: payload.value,
+            ...(def.pattern ? { pattern: def.pattern.toString() } : {}),
+          },
+          inst
+        );
       };
     else inst._zod.check ??= () => {};
   }
@@ -851,15 +858,17 @@ export const $ZodCheckRegex: core.$constructor<$ZodCheckRegex> = /*@__PURE__*/ c
     inst._zod.check = (payload) => {
       def.pattern.lastIndex = 0;
       if (def.pattern.test(payload.value)) return;
-      payload.issues.push({
-        origin: "string",
-        code: "invalid_format",
-        format: "regex",
-        input: payload.value,
-        pattern: def.pattern.toString(),
-        inst,
-        continue: !def.abort,
-      });
+      addCheckIssue(
+        payload,
+        {
+          origin: "string",
+          code: "invalid_format",
+          format: "regex",
+          input: payload.value,
+          pattern: def.pattern.toString(),
+        },
+        inst
+      );
     };
   }
 );
