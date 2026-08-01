@@ -1662,18 +1662,11 @@ export function _superRefine<T>(
 ): checks.$ZodCheck<T> {
   const ch = _check<T>((payload) => {
     (payload as $RefinementCtx).addIssue = (issue) => {
-      if (typeof issue === "string") {
-        payload.issues.push(util.issue(issue, payload.value, ch._zod.def));
-      } else {
-        // for Zod 3 backwards compatibility
-        const _issue: any = issue;
-        if (_issue.fatal) _issue.continue = false;
-        _issue.code ??= "custom";
-        _issue.input ??= payload.value;
-        _issue.inst ??= ch;
-        _issue.continue ??= !ch._zod.def.abort; // abort is always undefined, so this is always true...
-        payload.issues.push(util.issue(_issue));
-      }
+      util.addIssueToPayload(payload, issue, {
+        origin: ch,
+        stringOrigin: ch._zod.def,
+        continue: !ch._zod.def.abort,
+      });
     };
 
     return fn(payload.value, payload as $RefinementCtx<T>);
