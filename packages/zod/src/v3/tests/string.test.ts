@@ -267,9 +267,15 @@ test("jwt validations", () => {
   expect(() => jwt.parse(d1)).not.toThrow();
   expect(() => jwtWithAlg.parse(d1)).not.toThrow();
 
-  // Invalid header
+  // Invalid headers
   const d2 = makeJwt({}, {});
   expect(() => jwt.parse(d2)).toThrow();
+  for (const encodedHeader of ["bnVsbA", "W10", "ImhlYWRlciI"]) {
+    expect(() => jwt.parse(`${encodedHeader}.e30.signature`)).toThrow();
+  }
+
+  // Base64url header decoding
+  jwt.parse("eyJhbGciOiJIUzI1NiIsIngiOiI_Pz8ifQ.e30.signature");
 
   // Wrong algorithm
   const d3 = makeJwt({ typ: "JWT", alg: "RS256" }, {});
