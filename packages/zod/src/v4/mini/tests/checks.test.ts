@@ -132,6 +132,18 @@ test("z.overwrite", () => {
 // toUpperCase;
 // property
 
+test("z.property preserves nested issue paths", async () => {
+  const schema = z.array(z.string().check(z.property("length", z.number().check(z.minimum(10)))));
+  expect(z.safeParse(schema, ["short"]).error!.issues).toMatchObject([
+    { code: "too_small", path: [0, "length"] },
+  ]);
+
+  const asyncLength = z.number().check(z.refine(async (length) => length >= 10));
+  const asyncSchema = z.array(z.string().check(z.property("length", asyncLength)));
+  const result = await z.safeParseAsync(asyncSchema, ["short"]);
+  expect(result.error!.issues).toMatchObject([{ code: "custom", path: [0, "length"] }]);
+});
+
 test("abort early", () => {
   const schema = z.string().check(
     z.refine((val) => val.length > 1),
