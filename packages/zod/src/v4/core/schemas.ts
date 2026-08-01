@@ -1577,6 +1577,15 @@ export interface $ZodDate<T = unknown> extends $ZodType {
   _zod: $ZodDateInternals<T>;
 }
 
+function isValidDate(value: unknown): value is Date {
+  if (!(value instanceof Date)) return false;
+  try {
+    return !Number.isNaN(Date.prototype.getTime.call(value));
+  } catch {
+    return false;
+  }
+}
+
 export const $ZodDate: core.$constructor<$ZodDate> = /*@__PURE__*/ core.$constructor("$ZodDate", (inst, def) => {
   $ZodType.init(inst, def);
 
@@ -1589,8 +1598,7 @@ export const $ZodDate: core.$constructor<$ZodDate> = /*@__PURE__*/ core.$constru
     const input = payload.value;
 
     const isDate = input instanceof Date;
-    const isValidDate = isDate && !Number.isNaN(input.getTime());
-    if (isValidDate) return payload;
+    if (isValidDate(input)) return payload;
     payload.issues.push({
       expected: "date",
       code: "invalid_type",
