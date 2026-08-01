@@ -9,6 +9,7 @@ import * as regexes from "./regexes.js";
 import type { StandardSchemaV1 } from "./standard-schema.js";
 import type { ProcessParams, ToJSONSchemaContext } from "./to-json-schema.js";
 import * as util from "./util.js";
+import * as validate from "./validate.js";
 import { version } from "./versions.js";
 
 /////////////////////////////   PARSE   //////////////////////////////
@@ -910,19 +911,7 @@ export const $ZodCIDRv6: core.$constructor<$ZodCIDRv6> = /*@__PURE__*/ core.$con
 );
 
 //////////////////////////////   ZodBase64   //////////////////////////////
-export function isValidBase64(data: string): boolean {
-  if (data === "") return true;
-  // atob ignores whitespace, so reject it up front.
-  if (/\s/.test(data)) return false;
-  if (data.length % 4 !== 0) return false;
-  try {
-    // @ts-ignore
-    atob(data);
-    return true;
-  } catch {
-    return false;
-  }
-}
+export { isValidBase64, isValidBase64URL } from "./validate.js";
 
 export interface $ZodBase64Def extends $ZodStringFormatDef<"base64"> {}
 export interface $ZodBase64Internals extends $ZodStringFormatInternals<"base64"> {}
@@ -940,7 +929,7 @@ export const $ZodBase64: core.$constructor<$ZodBase64> = /*@__PURE__*/ core.$con
     inst._zod.bag.contentEncoding = "base64";
 
     inst._zod.check = (payload) => {
-      if (isValidBase64(payload.value)) return;
+      if (validate.isValidBase64(payload.value)) return;
 
       payload.issues.push({
         code: "invalid_format",
@@ -953,14 +942,7 @@ export const $ZodBase64: core.$constructor<$ZodBase64> = /*@__PURE__*/ core.$con
   }
 );
 
-//////////////////////////////   ZodBase64   //////////////////////////////
-export function isValidBase64URL(data: string): boolean {
-  if (!regexes.base64url.test(data)) return false;
-  const base64 = data.replace(/[-_]/g, (c) => (c === "-" ? "+" : "/"));
-  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
-  return isValidBase64(padded);
-}
-
+//////////////////////////////   ZodBase64URL   //////////////////////////////
 export interface $ZodBase64URLDef extends $ZodStringFormatDef<"base64url"> {}
 export interface $ZodBase64URLInternals extends $ZodStringFormatInternals<"base64url"> {}
 
@@ -977,7 +959,7 @@ export const $ZodBase64URL: core.$constructor<$ZodBase64URL> = /*@__PURE__*/ cor
     inst._zod.bag.contentEncoding = "base64url";
 
     inst._zod.check = (payload) => {
-      if (isValidBase64URL(payload.value)) return;
+      if (validate.isValidBase64URL(payload.value)) return;
 
       payload.issues.push({
         code: "invalid_format",
