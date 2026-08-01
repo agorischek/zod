@@ -1151,6 +1151,8 @@ test("hostname", () => {
 });
 
 test("hash validation", () => {
+  expect(() => z.hash("sha3" as "sha256")).toThrow("Unrecognized hash format: sha3_hex");
+
   // MD5 tests
   const md5hex = z.hash("md5");
   const md5base64 = z.hash("md5", { enc: "base64" });
