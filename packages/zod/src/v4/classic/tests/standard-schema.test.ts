@@ -56,6 +56,23 @@ test("length checks", async () => {
   `);
 });
 
+test("shared safe validation preserves sync and async results", async () => {
+  const syncSchema = z.string().transform((value) => value.length);
+  const syncStandardResult = syncSchema["~standard"].validate("abcd");
+  expect(syncStandardResult).not.toBeInstanceOf(Promise);
+  expect(syncStandardResult).toEqual({ value: 4 });
+  expect(syncSchema.safeParse("abcd")).toEqual({ success: true, data: 4 });
+
+  const asyncSchema = z.string().refine(async (value) => value.length > 3, "Too short");
+  const asyncStandardResult = asyncSchema["~standard"].validate("no");
+  expect(asyncStandardResult).toBeInstanceOf(Promise);
+
+  const safeResult = await asyncSchema.safeParseAsync("no");
+  expect(safeResult.success).toBe(false);
+  if (safeResult.success) throw new Error("Expected validation to fail");
+  expect(await asyncStandardResult).toEqual({ issues: safeResult.error.issues });
+});
+
 test("schemas conform to StandardJSONSchemaV1", async () => {
   const schema = z.codec(z.string(), z.number(), {
     decode: (str) => Number.parseFloat(str),

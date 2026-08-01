@@ -2,9 +2,10 @@ import type { $ZodTypeDiscriminable } from "./api.js";
 import * as checks from "./checks.js";
 import * as core from "./core.js";
 import { Doc } from "./doc.js";
-import type * as errors from "./errors.js";
+import * as errors from "./errors.js";
 import type * as JSONSchema from "./json-schema.js";
-import { parse, parseAsync, safeParse, safeParseAsync } from "./parse.js";
+import { runSafeParseAuto } from "./parse-util.js";
+import { parse, parseAsync } from "./parse.js";
 import * as regexes from "./regexes.js";
 import type { StandardSchemaV1 } from "./standard-schema.js";
 import type { ProcessParams, ToJSONSchemaContext } from "./to-json-schema.js";
@@ -307,12 +308,11 @@ export const $ZodType: core.$constructor<$ZodType> = /*@__PURE__*/ core.$constru
   // Lazy initialize ~standard to avoid creating objects for every schema
   util.defineLazy(inst, "~standard", () => ({
     validate: (value: unknown) => {
-      try {
-        const r = safeParse(inst, value);
-        return r.success ? { value: r.data } : { issues: r.error?.issues };
-      } catch (_) {
-        return safeParseAsync(inst, value).then((r) => (r.success ? { value: r.data } : { issues: r.error?.issues }));
+      const result = runSafeParseAuto(inst, value, errors.$ZodRealError);
+      if (result instanceof Promise) {
+        return result.then((result) => (result.success ? { value: result.data } : { issues: result.error.issues }));
       }
+      return result.success ? { value: result.data } : { issues: result.error.issues };
     },
     vendor: "zod",
     version: 1 as const,
