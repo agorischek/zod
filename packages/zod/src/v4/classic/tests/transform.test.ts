@@ -1,6 +1,26 @@
 import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
+test("transform ctx.addIssue accepts string shorthand", () => {
+  const schema = z.string().transform((data, ctx) => {
+    ctx.addIssue("transform failed");
+    return data.length;
+  });
+
+  const result = schema.safeParse("asdf", { reportInput: true });
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    expect(result.error.issues).toEqual([
+      {
+        code: "custom",
+        input: "asdf",
+        message: "transform failed",
+        path: [],
+      },
+    ]);
+  }
+});
+
 test("transform ctx.addIssue with parse", () => {
   const strs = ["foo", "bar"];
   const schema = z.string().transform((data, ctx) => {
