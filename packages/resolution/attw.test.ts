@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
@@ -6,6 +6,33 @@ import { describe, expect, it } from "vitest";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+type ZodPackageManifest = {
+  zshy: {
+    exports: Record<string, string>;
+  };
+  exports: Record<string, string | { "@zod/source"?: string }>;
+};
+
+describe("Zod package exports", () => {
+  it("keeps generated source exports aligned with npm exports", () => {
+    const packageJsonPath = path.join(__dirname, "..", "zod", "package.json");
+    const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as ZodPackageManifest;
+
+    for (const [subpath, sourceTarget] of Object.entries(packageJson.zshy.exports)) {
+      const publishedExport = packageJson.exports[subpath];
+      expect(publishedExport, `Missing npm export for ${subpath}`).toBeDefined();
+
+      if (subpath === "./package.json") {
+        expect(publishedExport).toBe(sourceTarget);
+      } else {
+        expect(publishedExport).toMatchObject({ "@zod/source": sourceTarget });
+      }
+    }
+
+    expect(Object.keys(packageJson.exports)).toEqual(Object.keys(packageJson.zshy.exports));
+  });
+});
 
 describe("Are The Types Wrong (attw) tests", () => {
   it("should run attw --pack node_modules/zod and check output", async () => {
