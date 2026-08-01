@@ -76,6 +76,16 @@ test("enum exhaustiveness", () => {
   `);
 });
 
+test("enum records ignore inherited enumerable keys", () => {
+  const schema = z.record(z.enum(["Tuna", "Salmon"]), z.string());
+  const input = Object.assign(Object.create({ Trout: "inherited" }), {
+    Tuna: "asdf",
+    Salmon: "asdf",
+  });
+
+  expect(schema.parse(input)).toEqual({ Tuna: "asdf", Salmon: "asdf" });
+});
+
 test("typescript enum exhaustiveness", () => {
   enum BigFish {
     Tuna = 0,
