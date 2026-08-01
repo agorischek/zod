@@ -60,6 +60,27 @@ test("return errors from both union arms", () => {
   }
 });
 
+test("contextual errors finalize consistently across union and parse results", () => {
+  const result = z.union([z.string(), z.number()]).safeParse(true, {
+    error: (issue) => `custom ${issue.code}`,
+    reportInput: true,
+  });
+
+  expect(result.success).toBe(false);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    expect(issue).toMatchObject({
+      code: "invalid_union",
+      input: true,
+      message: "custom invalid_union",
+    });
+    expect(issue.code === "invalid_union" && issue.errors).toEqual([
+      [{ code: "invalid_type", expected: "string", input: true, message: "custom invalid_type", path: [] }],
+      [{ code: "invalid_type", expected: "number", input: true, message: "custom invalid_type", path: [] }],
+    ]);
+  }
+});
+
 test("options getter", async () => {
   const union = z.union([z.string(), z.number()]);
   union.options[0].parse("asdf");

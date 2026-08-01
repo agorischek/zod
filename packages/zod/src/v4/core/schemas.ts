@@ -2183,7 +2183,7 @@ function handleUnionResults(results: ParsePayload[], final: ParsePayload, inst: 
 
     input: final.value,
     inst,
-    errors: results.map((result) => result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
+    errors: results.map((result) => util.finalizeIssues(result.issues, ctx, core.config())),
   });
 
   return final;
@@ -2267,7 +2267,7 @@ function handleExclusiveUnionResults(
       code: "invalid_union",
       input: final.value,
       inst,
-      errors: results.map((result) => result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
+      errors: results.map((result) => util.finalizeIssues(result.issues, ctx, core.config())),
     });
   } else {
     // Multiple matches - exclusive union failure

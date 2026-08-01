@@ -846,6 +846,14 @@ export function unwrapMessage(message: string | { message: string } | undefined 
   return typeof message === "string" ? message : message?.message;
 }
 
+export function finalizeIssues(
+  issues: errors.$ZodRawIssue[],
+  ctx: schemas.ParseContextInternal | undefined,
+  config: $ZodConfig
+): errors.$ZodIssue[] {
+  return issues.map((iss) => finalizeIssue(iss, ctx, config));
+}
+
 export function finalizeIssue(
   iss: errors.$ZodRawIssue,
   ctx: schemas.ParseContextInternal | undefined,
