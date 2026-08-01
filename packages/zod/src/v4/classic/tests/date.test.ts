@@ -17,6 +17,12 @@ test("passing validations", () => {
   maxCheck.parse(beforeBenchmarkDate);
 });
 
+test("rejects objects inheriting from Date.prototype", () => {
+  const dateImpostor = Object.create(Date.prototype);
+
+  expect(z.date().safeParse(dateImpostor).success).toBe(false);
+});
+
 test("date min", () => {
   const result = minCheck.safeParse(beforeBenchmarkDate);
 
