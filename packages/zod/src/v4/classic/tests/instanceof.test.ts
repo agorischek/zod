@@ -52,6 +52,7 @@ test("instanceof respects customError", () => {
     expect(issue.code).toBe("invalid_type");
     if (issue.code === "invalid_type") {
       expect(issue.expected).toBe("Test");
+      expect(issue.path).toEqual([]);
     }
     expect(issue.message).toBe("This is invalid!");
   }
