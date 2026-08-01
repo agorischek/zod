@@ -2168,6 +2168,7 @@ function handleUnionResults(results: ParsePayload[], final: ParsePayload, inst: 
   for (const result of results) {
     if (result.issues.length === 0) {
       final.value = result.value;
+      final.fallback = result.fallback;
       return final;
     }
   }
