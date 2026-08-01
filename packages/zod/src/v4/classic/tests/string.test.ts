@@ -35,6 +35,13 @@ test("includes", () => {
   expect(() => includesFromIndex2.parse("XincludesXX")).toThrow();
 });
 
+test("includes with negative position", () => {
+  const schema = z.string().includes("includes", { position: -1 });
+
+  expect(schema.parse("includes")).toBe("includes");
+  expect(schema.safeParse("include").success).toBe(false);
+});
+
 test("includes with string error message", () => {
   const schema = z.string().includes("test", "must contain test");
   schema.parse("this is a test");
