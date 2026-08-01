@@ -245,12 +245,23 @@ test("catch error", () => {
   `);
 });
 
-test("ctx.input", () => {
+test("ctx.input", async () => {
   const schema = z.string().catch((ctx) => {
     return String(ctx.input);
   });
 
   expect(schema.parse(123)).toEqual("123");
+
+  const transformed = z
+    .string()
+    .transform((value, ctx) => {
+      ctx.addIssue("failed transform");
+      return value.toUpperCase();
+    })
+    .catch((ctx) => String(ctx.input));
+
+  expect(transformed.parse("sync input")).toBe("sync input");
+  expect(await transformed.parseAsync("async input")).toBe("async input");
 });
 
 test("direction-aware catch", () => {
