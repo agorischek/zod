@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { expect, test } from "vitest";
 
 import * as z from "zod/v4";
@@ -15,6 +16,13 @@ test("passing validations", () => {
 
   maxCheck.parse(benchmarkDate);
   maxCheck.parse(beforeBenchmarkDate);
+});
+
+test("cross-realm date", () => {
+  const date = runInNewContext("new Date(0)") as Date;
+
+  expect(date).not.toBeInstanceOf(Date);
+  expect(z.date().parse(date)).toBe(date);
 });
 
 test("date min", () => {

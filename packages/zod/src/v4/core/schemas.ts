@@ -1588,8 +1588,13 @@ export const $ZodDate: core.$constructor<$ZodDate> = /*@__PURE__*/ core.$constru
     }
     const input = payload.value;
 
-    const isDate = input instanceof Date;
-    const isValidDate = isDate && !Number.isNaN(input.getTime());
+    let isDate = false;
+    let timestamp = Number.NaN;
+    try {
+      timestamp = Date.prototype.getTime.call(input);
+      isDate = true;
+    } catch {}
+    const isValidDate = isDate && !Number.isNaN(timestamp);
     if (isValidDate) return payload;
     payload.issues.push({
       expected: "date",
