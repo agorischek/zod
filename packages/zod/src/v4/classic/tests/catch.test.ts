@@ -253,6 +253,18 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("catch context preserves input through preprocessing", async () => {
+  const schema = z.preprocess(() => 123, z.string()).catch((ctx) => {
+    expect(ctx.value).toBe("original");
+    expect(ctx.input).toBe("original");
+    expect(ctx.issues).toHaveLength(1);
+    return String(ctx.value);
+  });
+
+  expect(schema.parse("original")).toBe("original");
+  await expect(schema.parseAsync("original")).resolves.toBe("original");
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
