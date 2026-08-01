@@ -2,6 +2,7 @@ import type * as core from "../core/index.js";
 import type * as JSONSchema from "./json-schema.js";
 import { type $ZodRegistry, globalRegistry } from "./registries.js";
 import type * as schemas from "./schemas.js";
+import { normalizeJSONSchemaTarget } from "./json-schema-target.js";
 import type { StandardJSONSchemaV1, StandardSchemaWithJSONProps } from "./standard-schema.js";
 
 export type Processor<T extends schemas.$ZodType = schemas.$ZodType> = (
@@ -116,10 +117,7 @@ export interface ToJSONSchemaContext {
 // }
 
 export function initializeContext(params: JSONSchemaGeneratorParams): ToJSONSchemaContext {
-  // Normalize target: convert old non-hyphenated versions to hyphenated versions
-  let target: ToJSONSchemaContext["target"] = params?.target ?? "draft-2020-12";
-  if (target === "draft-4") target = "draft-04";
-  if (target === "draft-7") target = "draft-07";
+  const target = normalizeJSONSchemaTarget(params.target);
 
   return {
     processors: params.processors ?? {},

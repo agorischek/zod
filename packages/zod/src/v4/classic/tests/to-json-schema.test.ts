@@ -728,6 +728,16 @@ describe("toJSONSchema", () => {
         "type": "number",
       }
     `);
+
+    const schema = z.number().gt(5);
+    for (const [alias, canonical] of [
+      ["draft-4", "draft-04"],
+      ["draft-7", "draft-07"],
+    ] as const) {
+      const generator = new z.core.JSONSchemaGenerator({ target: alias });
+      generator.process(schema);
+      expect(generator.emit(schema)).toEqual(z.toJSONSchema(schema, { target: canonical }));
+    }
   });
 
   test("nullable openapi-3.0", () => {
