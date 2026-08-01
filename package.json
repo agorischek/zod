@@ -82,10 +82,11 @@
     "moltar": "pnpm bench object-moltar",
     "prepare": "husky",
     "postbuild": "biome format --write .",
-    "publish:jsr": "jsr publish --dry-run",
+    "publish:jsr": "pnpm check:exports && jsr publish --dry-run",
     "bundle:rollup": "rollup -c",
     "bundle:esbuild": "esbuild --bundle ./scratch/input.ts --outfile=./scratch/out_esbuild.js --bundle --format=esm",
     "check:semver": "tsx scripts/check-versions.ts",
+    "check:exports": "tsx scripts/check-exports.ts",
     "check:circular": "madge --circular --extensions ts --exclude '(v4/core|v3)' packages/zod/src"
   }
 }
