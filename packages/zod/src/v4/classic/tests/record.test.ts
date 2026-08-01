@@ -185,6 +185,19 @@ test("literal exhaustiveness", () => {
   `);
 });
 
+test("exhaustive record rejects unrecognized symbol keys", () => {
+  const allowed = Symbol("allowed");
+  const extra = Symbol("extra");
+  const schema = z.record(z.literal(allowed), z.string());
+
+  expect(schema.safeParse({ [allowed]: "ok", [extra]: "unexpected" })).toMatchObject({
+    success: false,
+    error: {
+      issues: [{ code: "unrecognized_keys", keys: [extra.toString()] }],
+    },
+  });
+});
+
 test("pipe exhaustiveness", () => {
   const schema = z.record(z.enum(["Tuna", "Salmon"]).pipe(z.any()), z.string());
   expect(schema.parse({ Tuna: "asdf", Salmon: "asdf" })).toEqual({

@@ -2941,6 +2941,12 @@ export const $ZodRecord: core.$constructor<$ZodRecord> = /*@__PURE__*/ core.$con
           unrecognized.push(key);
         }
       }
+      for (const key of Object.getOwnPropertySymbols(input)) {
+        if (Object.prototype.propertyIsEnumerable.call(input, key) && !recordKeys.has(key)) {
+          unrecognized = unrecognized ?? [];
+          unrecognized.push(key.toString());
+        }
+      }
       if (unrecognized && unrecognized.length > 0) {
         payload.issues.push({
           code: "unrecognized_keys",
