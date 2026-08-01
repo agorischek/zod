@@ -699,6 +699,18 @@ describe("__proto__ in object catchall paths", () => {
     expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
   });
 
+  test("declared shape preserves __proto__ as an own property", () => {
+    const schema = z.object({ ["__proto__"]: z.object({ isAdmin: z.boolean() }), name: z.string() });
+
+    for (const jitless of [false, true]) {
+      const parsed = schema.parse(protoInput(), { jitless });
+      expect(Object.keys(parsed)).toEqual(["__proto__", "name"]);
+      expect(parsed.__proto__).toEqual({ isAdmin: true });
+      expect((parsed as any).isAdmin).toBeUndefined();
+      expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
+    }
+  });
+
   test("safeParseAsync + jitless drops __proto__", async () => {
     const schema = z.looseObject({ name: z.string() });
     const result = await schema.safeParseAsync(protoInput(), { jitless: true } as any);

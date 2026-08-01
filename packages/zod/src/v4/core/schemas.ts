@@ -1776,6 +1776,18 @@ function handlePropertyResult(
     return;
   }
 
+  if (key === "__proto__") {
+    if (result.value !== undefined || isPresent) {
+      Object.defineProperty(final.value, key, {
+        value: result.value,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    }
+    return;
+  }
+
   if (result.value === undefined) {
     if (isPresent) {
       (final.value as any)[key] = undefined;
@@ -2096,7 +2108,8 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
     const jit = !core.globalConfig.jitless;
     const allowsEval = util.allowsEval;
 
-    const fastEnabled = jit && allowsEval.value; // && !def.catchall;
+    // The generic path defines __proto__ safely as an own data property.
+    const fastEnabled = jit && allowsEval.value && !Object.prototype.hasOwnProperty.call(def.shape, "__proto__");
     const catchall = def.catchall;
 
     let value!: typeof _normalized.value;
