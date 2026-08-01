@@ -253,6 +253,17 @@ test("ctx.input", () => {
   expect(schema.parse(123)).toEqual("123");
 });
 
+test("ctx.input preserves the input before coercion", () => {
+  let input: unknown;
+  const schema = z.coerce.number().catch((ctx) => {
+    input = ctx.input;
+    return 0;
+  });
+
+  expect(schema.parse("not a number")).toBe(0);
+  expect(input).toBe("not a number");
+});
+
 test("direction-aware catch", () => {
   const schema = z.string().catch("fallback");
 
