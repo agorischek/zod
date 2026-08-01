@@ -44,6 +44,21 @@ test("ctx.addIssue accepts string", () => {
   `);
 });
 
+test("ctx.addIssue normalizes issues consistently with superRefine", () => {
+  const addIssues = (_: unknown, ctx: z.core.$RefinementCtx) => {
+    ctx.addIssue("string issue");
+    ctx.addIssue({ code: "custom", message: "object issue", path: ["value"] });
+  };
+  const refined = z.unknown().superRefine(addIssues).safeParse("input");
+  const preprocessed = z.preprocess(addIssues, z.unknown()).safeParse("input");
+
+  expect(refined.success).toBe(false);
+  expect(preprocessed.success).toBe(false);
+  if (!refined.success && !preprocessed.success) {
+    expect(preprocessed.error.issues).toEqual(refined.error.issues);
+  }
+});
+
 test("preprocess ctx.addIssue with parse", () => {
   const a = z.preprocess((data, ctx) => {
     ctx.addIssue({
