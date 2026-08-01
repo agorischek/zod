@@ -2,9 +2,10 @@ import { expect, test } from "vitest";
 
 import * as z from "zod/v4";
 
-test("length checks", async () => {
+test("sync validation returns issues directly", () => {
   const schema = z.string();
-  const result = await schema["~standard"].validate(12);
+  const result = schema["~standard"].validate(12);
+  expect(result).not.toBeInstanceOf(Promise);
   expect(result).toMatchInlineSnapshot(`
     {
       "issues": [
@@ -19,9 +20,10 @@ test("length checks", async () => {
   `);
 });
 
-test("length checks", async () => {
+test("sync validation returns a value directly", () => {
   const schema = z.string();
-  const result = await schema["~standard"].validate("asdf");
+  const result = schema["~standard"].validate("asdf");
+  expect(result).not.toBeInstanceOf(Promise);
   expect(result).toMatchInlineSnapshot(`
     {
       "value": "asdf",
@@ -29,26 +31,21 @@ test("length checks", async () => {
   `);
 });
 
-test("length checks", async () => {
+test("async validation returns issues", async () => {
   const schema = z.string().refine(async (val) => val.length > 5);
-  const result = await schema["~standard"].validate(12);
-  expect(result).toMatchInlineSnapshot(`
-    {
-      "issues": [
-        {
-          "code": "invalid_type",
-          "expected": "string",
-          "message": "Invalid input: expected string, received number",
-          "path": [],
-        },
-      ],
-    }
-  `);
+  const pending = schema["~standard"].validate("123");
+  expect(pending).toBeInstanceOf(Promise);
+  const result = await pending;
+  expect(result).toMatchObject({
+    issues: [{ code: "custom", path: [] }],
+  });
 });
 
-test("length checks", async () => {
+test("async validation returns a value", async () => {
   const schema = z.string().refine(async (val) => val.length > 5);
-  const result = await schema["~standard"].validate("234134134");
+  const pending = schema["~standard"].validate("234134134");
+  expect(pending).toBeInstanceOf(Promise);
+  const result = await pending;
   expect(result).toMatchInlineSnapshot(`
     {
       "value": "234134134",
