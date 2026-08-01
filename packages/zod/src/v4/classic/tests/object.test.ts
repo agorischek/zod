@@ -25,6 +25,21 @@ test("unknown throw", () => {
   expect(() => Test.parse(asdf)).toThrow();
 });
 
+test("object shape entries require the Zod type trait", () => {
+  const stringSchema = z.string();
+  expect(stringSchema).toBeInstanceOf(core.$ZodType);
+  expect(z.object({ value: stringSchema }).parse({ value: "ok" })).toEqual({ value: "ok" });
+
+  const impostor = { _zod: { traits: new Set(["NotZodType"]) } };
+  expect(impostor).not.toBeInstanceOf(core.$ZodType);
+  expect(() => z.object({ value: impostor as any }).parse({ value: "ok" })).toThrow(
+    'Invalid element at key "value": expected a Zod schema'
+  );
+  expect(() => z.object({ value: null as any }).parse({ value: "ok" })).toThrow(
+    'Invalid element at key "value": expected a Zod schema'
+  );
+});
+
 test("shape() should return schema of particular key", () => {
   const f1Schema = Test.shape.f1;
   const f2Schema = Test.shape.f2;

@@ -1,5 +1,6 @@
 import type * as errors from "./errors.js";
 import type * as schemas from "./schemas.js";
+import { hasZodTrait } from "./traits.js";
 import type { Class } from "./util.js";
 //////////////////////////////   CONSTRUCTORS   ///////////////////////////////////////
 
@@ -69,7 +70,7 @@ export /*@__NO_SIDE_EFFECTS__*/ function $constructor<T extends ZodTrait, D = T[
   Object.defineProperty(_, Symbol.hasInstance, {
     value: (inst: any) => {
       if (params?.Parent && inst instanceof params.Parent) return true;
-      return inst?._zod?.traits?.has(name);
+      return hasZodTrait(inst, name);
     },
   });
   Object.defineProperty(_, "name", { value: name });
