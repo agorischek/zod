@@ -8,6 +8,7 @@ import { parse, parseAsync, safeParse, safeParseAsync } from "./parse.js";
 import * as regexes from "./regexes.js";
 import type { StandardSchemaV1 } from "./standard-schema.js";
 import type { ProcessParams, ToJSONSchemaContext } from "./to-json-schema.js";
+import { hasZodTrait } from "./traits.js";
 import * as util from "./util.js";
 import { version } from "./versions.js";
 
@@ -1838,7 +1839,7 @@ export interface $ZodObject<
 function normalizeDef(def: $ZodObjectDef) {
   const keys = Object.keys(def.shape);
   for (const k of keys) {
-    if (!def.shape?.[k]?._zod?.traits?.has("$ZodType")) {
+    if (!hasZodTrait(def.shape[k], "$ZodType")) {
       throw new Error(`Invalid element at key "${k}": expected a Zod schema`);
     }
   }
