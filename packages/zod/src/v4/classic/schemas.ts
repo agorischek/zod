@@ -1,3 +1,4 @@
+import { resolveHashFormat } from "../core/hash.js";
 import * as core from "../core/index.js";
 import { util } from "../core/index.js";
 import * as processors from "../core/json-schema-processors.js";
@@ -1016,10 +1017,7 @@ export function hash<Alg extends util.HashAlgorithm, Enc extends util.HashEncodi
     enc?: Enc;
   } & core.$ZodStringFormatParams
 ): ZodCustomStringFormat<`${Alg}_${Enc}`> {
-  const enc = params?.enc ?? "hex";
-  const format = `${alg}_${enc}` as const;
-  const regex = core.regexes[format as keyof typeof core.regexes] as RegExp;
-  if (!regex) throw new Error(`Unrecognized hash format: ${format}`);
+  const { format, regex } = resolveHashFormat(alg, params?.enc);
   return core._stringFormat(ZodCustomStringFormat, format, regex, params) as any;
 }
 
