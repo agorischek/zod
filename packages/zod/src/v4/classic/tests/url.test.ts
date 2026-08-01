@@ -11,3 +11,11 @@ test("url regex", () => {
     "^example\\.com$"
   );
 });
+
+test("url resets stateful hostname and protocol regexes", () => {
+  const schema = z.url({ hostname: /^example\.com$/g, protocol: /^https$/g });
+
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+  expect(schema.safeParse("https://example.com").success).toBe(true);
+  expect(schema.safeParse("http://example.com").success).toBe(false);
+});
