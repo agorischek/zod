@@ -15,6 +15,16 @@ test("passing validations", () => {
   literalTrue.parse(true);
 });
 
+test("scalar and multiple literal values", () => {
+  expect(literalTuna._zod.def.values).toEqual(["tuna"]);
+
+  const multiple = z.literal(["tuna", 42, true]);
+  expect(multiple._zod.def.values).toEqual(["tuna", 42, true]);
+  expect(multiple.safeParse("tuna").success).toBe(true);
+  expect(multiple.safeParse(42).success).toBe(true);
+  expect(multiple.safeParse(false).success).toBe(false);
+});
+
 test("failing validations", () => {
   expect(() => literalTuna.parse("shark")).toThrow();
   expect(() => literalFortyTwo.parse(43)).toThrow();

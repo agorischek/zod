@@ -1342,11 +1342,7 @@ export function literal<const T extends util.Literal>(
 ): ZodMiniLiteral<T>;
 // @__NO_SIDE_EFFECTS__
 export function literal(value: any, params: any) {
-  return new ZodMiniLiteral({
-    type: "literal",
-    values: Array.isArray(value) ? value : [value],
-    ...util.normalizeParams(params),
-  });
+  return core._literal(ZodMiniLiteral, value, params);
 }
 
 // ZodMiniFile

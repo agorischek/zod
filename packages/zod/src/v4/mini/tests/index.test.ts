@@ -477,11 +477,16 @@ test("z.literal", () => {
   const a = z.literal("hello");
   type a = z.output<typeof a>;
   expectTypeOf<a>().toEqualTypeOf<"hello">();
+  expect(a._zod.def.values).toEqual(["hello"]);
   expect(z.parse(a, "hello")).toEqual("hello");
   expect(() => z.parse(a, "world")).toThrow();
   expect(() => z.parse(a, 123)).toThrow();
 
-  z.literal(["adf"] as const);
+  const multiple = z.literal(["hello", 42, true]);
+  expect(multiple._zod.def.values).toEqual(["hello", 42, true]);
+  expect(z.parse(multiple, "hello")).toEqual("hello");
+  expect(z.parse(multiple, 42)).toEqual(42);
+  expect(() => z.parse(multiple, false)).toThrow();
 });
 
 test("z.file", () => {
