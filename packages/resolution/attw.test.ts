@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
@@ -7,7 +7,37 @@ import { describe, expect, it } from "vitest";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+type ExportConditions = Record<string, unknown>;
+
+function isExportConditions(target: unknown): target is ExportConditions {
+  return typeof target === "object" && target !== null;
+}
+
 describe("Are The Types Wrong (attw) tests", () => {
+  it("pairs ESM and CommonJS exports with matching declaration formats", () => {
+    const packageJsonPath = path.join(__dirname, "..", "zod", "package.json");
+    const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
+      exports: Record<string, unknown>;
+    };
+
+    for (const [subpath, target] of Object.entries(packageJson.exports)) {
+      if (subpath.includes("*") || !isExportConditions(target) || !("import" in target) || !("require" in target)) {
+        continue;
+      }
+
+      const importTarget = target.import;
+      const requireTarget = target.require;
+      expect(isExportConditions(importTarget), `${subpath} import target`).toBe(true);
+      expect(isExportConditions(requireTarget), `${subpath} require target`).toBe(true);
+      if (!isExportConditions(importTarget) || !isExportConditions(requireTarget)) continue;
+
+      expect(importTarget.types, `${subpath} import types`).toMatch(/\.d\.ts$/);
+      expect(importTarget.default, `${subpath} import runtime`).toMatch(/\.js$/);
+      expect(requireTarget.types, `${subpath} require types`).toMatch(/\.d\.cts$/);
+      expect(requireTarget.default, `${subpath} require runtime`).toMatch(/\.cjs$/);
+    }
+  });
+
   it("should run attw --pack node_modules/zod and check output", async () => {
     // check if node_modules/zod/index.js exists
     const zodIndexPath = path.join(__dirname, "node_modules", "zod", "index.js");
@@ -33,112 +63,8 @@ describe("Are The Types Wrong (attw) tests", () => {
       reject: false, // Don't throw on non-zero exit codes
     });
 
-    // Combine stdout and stderr for comprehensive output
     const output = result.stdout + (result.stderr ? "\n" + result.stderr : "");
-    // remove first line
-    const outputWithoutFirstLine = output.split("\n").slice(2).join("\n").trim();
-    expect(outputWithoutFirstLine).toMatchInlineSnapshot(`
-      "🎭 Import resolved to a CommonJS type declaration file, but an ESM JavaScript file. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/FalseCJS.md
-
-
-      "zod/package.json"
-
-      node10: 🟢 (JSON)
-      node16 (from CJS): 🟢 (JSON)
-      node16 (from ESM): 🟢 (JSON)
-      bundler: 🟢 (JSON)
-
-      ***********************************
-
-      "zod"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/mini"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/locales"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v3"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4-mini"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4/mini"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4/core"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4/locales"
-
-      node10: 🟢 
-      node16 (from CJS): 🟢 (CJS)
-      node16 (from ESM): 🎭 Masquerading as CJS
-      bundler: 🟢 
-
-      ***********************************
-
-      "zod/v4/locales/*"
-
-      node10: (wildcard)
-      node16 (from CJS): (wildcard)
-      node16 (from ESM): (wildcard)
-      bundler: (wildcard)
-
-      ***********************************"
-    `);
+    expect(result.exitCode, output).toBe(0);
+    expect(output).not.toContain("Masquerading as CJS");
   }, 120000); // 30 second timeout for the command
 });
