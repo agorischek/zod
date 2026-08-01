@@ -326,6 +326,13 @@ test("jwt token", () => {
   const d4 = makeJwt({ alg: "HS256" }, {});
   jwt.parse(d4);
 
+  // URL-safe base64 characters in the header are valid JWT encoding
+  const urlSafeHeader = Buffer.from(
+    JSON.stringify({ typ: "JWT", alg: "HS256", kid: String.fromCodePoint(0xffff) })
+  ).toString("base64url");
+  expect(urlSafeHeader).toMatch(/[-_]/);
+  jwt.parse(`${urlSafeHeader}.payload.signature`);
+
   // type isn't JWT
   const d5 = makeJwt({ typ: "SUP", alg: "HS256" }, { foo: "bar" });
   expect(() => jwt.parse(d5)).toThrow();
