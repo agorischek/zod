@@ -2033,11 +2033,7 @@ export function literal<const T extends util.Literal>(
   params?: string | core.$ZodLiteralParams
 ): ZodLiteral<T>;
 export function literal(value: any, params: any) {
-  return new ZodLiteral({
-    type: "literal",
-    values: Array.isArray(value) ? value : [value],
-    ...util.normalizeParams(params),
-  });
+  return core._literal(ZodLiteral, value, params);
 }
 
 // ZodFile
