@@ -714,4 +714,19 @@ describe("__proto__ in object catchall paths", () => {
     const result = schema.safeParse(protoInput());
     expect(result.success).toBe(true);
   });
+
+  test("declared __proto__ is preserved as an own property", () => {
+    const schema = z.object({
+      ["__proto__"]: z.object({ isAdmin: z.boolean() }),
+      name: z.string(),
+    });
+
+    for (const jitless of [false, true]) {
+      const parsed = schema.parse(protoInput(), { jitless });
+      expect(Object.prototype.hasOwnProperty.call(parsed, "__proto__")).toBe(true);
+      expect(parsed.__proto__).toEqual({ isAdmin: true });
+      expect((parsed as any).isAdmin).toBeUndefined();
+      expect(Object.getPrototypeOf(parsed)).toBe(Object.prototype);
+    }
+  });
 });
