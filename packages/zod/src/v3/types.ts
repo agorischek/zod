@@ -32,6 +32,7 @@ import {
 import type { partialUtil } from "./helpers/partialUtil.js";
 import type { Primitive } from "./helpers/typeAliases.js";
 import { util, ZodParsedType, getParsedType, type objectUtil } from "./helpers/util.js";
+import { isValidJWTHeader } from "../jwt.js";
 import type { StandardSchemaV1 } from "./standard-schema.js";
 
 ///////////////////////////////////////
@@ -707,11 +708,7 @@ function isValidJWT(jwt: string, alg?: string): boolean {
       .padEnd(header.length + ((4 - (header.length % 4)) % 4), "=");
     // @ts-ignore
     const decoded = JSON.parse(atob(base64));
-    if (typeof decoded !== "object" || decoded === null) return false;
-    if ("typ" in decoded && decoded?.typ !== "JWT") return false;
-    if (!decoded.alg) return false;
-    if (alg && decoded.alg !== alg) return false;
-    return true;
+    return isValidJWTHeader(decoded, alg);
   } catch {
     return false;
   }
