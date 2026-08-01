@@ -295,7 +295,7 @@ test("big base64 and base64url", () => {
   z.base64url().parse(bigbase64url);
 });
 
-function makeJwt(header: object, payload: object) {
+function makeJwt(header: unknown, payload: object) {
   const headerBase64 = Buffer.from(JSON.stringify(header)).toString("base64url");
   const payloadBase64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const signature = "signature"; // Placeholder for the signature
@@ -314,9 +314,11 @@ test("jwt token", () => {
   jwt.parse(d1);
   es256jwt.parse(d1);
 
-  // Invalid header
+  // Invalid headers
   const d2 = makeJwt({}, {});
   expect(() => jwt.parse(d2)).toThrow();
+  expect(() => jwt.parse(makeJwt(null, {}))).toThrow();
+  expect(() => jwt.parse(makeJwt("header", {}))).toThrow();
 
   // Wrong algorithm
   const d3 = makeJwt({ typ: "JWT", alg: "RS256" }, {});
