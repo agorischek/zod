@@ -1747,6 +1747,19 @@ export type $InferObjectInput<T extends $ZodLooseShape, Extra extends Record<str
         } & Extra
       >;
 
+function setProperty(target: Record<PropertyKey, unknown>, key: PropertyKey, value: unknown) {
+  if (key === "__proto__") {
+    Object.defineProperty(target, key, {
+      value,
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+  } else {
+    target[key] = value;
+  }
+}
+
 function handlePropertyResult(
   result: ParsePayload,
   final: ParsePayload,
@@ -1778,10 +1791,10 @@ function handlePropertyResult(
 
   if (result.value === undefined) {
     if (isPresent) {
-      (final.value as any)[key] = undefined;
+      setProperty(final.value as Record<PropertyKey, unknown>, key, undefined);
     }
   } else {
-    (final.value as any)[key] = result.value;
+    setProperty(final.value as Record<PropertyKey, unknown>, key, result.value);
   }
 }
 
@@ -2114,7 +2127,7 @@ export const $ZodObjectJIT: core.$constructor<$ZodObject> = /*@__PURE__*/ core.$
         return payload;
       }
 
-      if (jit && fastEnabled && ctx?.async === false && ctx.jitless !== true) {
+      if (jit && fastEnabled && ctx?.async === false && ctx.jitless !== true && !value.keySet.has("__proto__")) {
         // always synchronous
         if (!fastpass) fastpass = generateFastpass(def.shape);
         payload = fastpass(payload, ctx);
