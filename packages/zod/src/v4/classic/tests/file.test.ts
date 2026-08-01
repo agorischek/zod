@@ -30,6 +30,13 @@ test("types", () => {
   expectTypeOf(z.file().parse(new File([], "test.txt"))).toEqualTypeOf(new File([], "test.txt"));
 });
 
+test("fails safely when File is not defined", () => {
+  Reflect.deleteProperty(globalThis, "File");
+
+  const result = z.file().safeParse("not a file");
+  expect(result.success).toBe(false);
+});
+
 test("failing validations", () => {
   expect(minCheck.safeParse(new File(["1234"], "test.txt"))).toMatchInlineSnapshot(`
     {
