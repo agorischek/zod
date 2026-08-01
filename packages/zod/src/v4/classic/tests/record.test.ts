@@ -675,6 +675,7 @@ test("numeric string keys", () => {
   // Numeric string keys work
   expect(schema.parse({ 1: 100, 2: 200 })).toEqual({ 1: 100, 2: 200 });
   expect(schema.parse({ "1.5": 100, "-3": 200 })).toEqual({ "1.5": 100, "-3": 200 });
+  expect(schema.parse({ "1e3": 100, "-2.5E-2": 200 })).toEqual({ 1000: 100, "-0.025": 200 });
 
   // Non-numeric keys fail
   expect(schema.safeParse({ abc: 100 }).success).toBe(false);
