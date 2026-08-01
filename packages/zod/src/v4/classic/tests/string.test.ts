@@ -302,6 +302,12 @@ function makeJwt(header: object, payload: object) {
   return `${headerBase64}.${payloadBase64}.${signature}`;
 }
 
+test("jwt token with base64url header", () => {
+  const token = makeJwt({ typ: "JWT", alg: "HS256", kid: "\u00ff\u00ff\u00fe\u00fe" }, {});
+  expect(token.split(".")[0]).toMatch(/[-_]/);
+  expect(z.string().jwt().parse(token)).toBe(token);
+});
+
 test("jwt token", () => {
   const jwt = z.string().jwt();
   expect(() => jwt.parse("invalid")).toThrow();
