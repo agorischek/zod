@@ -60,6 +60,7 @@ test("literal bigint schema", () => {
 });
 
 test("string schema", () => {
+  expect(z.string().parse("representative string")).toBe("representative string");
   stringSchema.parse("foo");
   expect(() => stringSchema.parse(Math.random())).toThrow();
   expect(() => stringSchema.parse(true)).toThrow();
