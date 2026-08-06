@@ -59,8 +59,11 @@ test("literal bigint schema", () => {
   expect(() => literalBigIntSchema.parse({})).toThrow();
 });
 
+test("string parsing preserves valid strings", () => {
+  expect(z.string().parse("hello, Zod!")).toBe("hello, Zod!");
+});
+
 test("string schema", () => {
-  stringSchema.parse("foo");
   expect(() => stringSchema.parse(Math.random())).toThrow();
   expect(() => stringSchema.parse(true)).toThrow();
   expect(() => stringSchema.parse(undefined)).toThrow();
