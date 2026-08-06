@@ -27,6 +27,10 @@ const dateSchemaNullable = z.date().nullable();
 const symbolSchemaOptional = z.symbol().optional();
 const symbolSchemaNullable = z.symbol().nullable();
 
+test("string parsing preserves valid input", () => {
+  expect(z.string().parse("hello world")).toBe("hello world");
+});
+
 test("literal string schema", () => {
   expect(literalStringSchema.parse("asdf")).toBe("asdf");
   expect(() => literalStringSchema.parse("not_asdf")).toThrow();
