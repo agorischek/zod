@@ -5,3 +5,7 @@ test("test this binding", () => {
   const parse = z.string().parse;
   expect(parse("asdf")).toBe("asdf");
 });
+
+test("string parse preserves valid input", () => {
+  expect(z.string().parse("hello world")).toBe("hello world");
+});
