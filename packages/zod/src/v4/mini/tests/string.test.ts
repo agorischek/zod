@@ -3,6 +3,10 @@ import * as z from "zod/mini";
 
 const FAIL = { success: false };
 
+test("z.string().parse preserves a valid string", () => {
+  expect(z.string().parse("representative string")).toBe("representative string");
+});
+
 test("z.string", async () => {
   const a = z.string();
   expect(z.parse(a, "hello")).toEqual("hello");
