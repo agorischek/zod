@@ -67,6 +67,11 @@ test("string schema", () => {
   expect(() => stringSchema.parse(null)).toThrow();
 });
 
+test("string parsing preserves valid strings", () => {
+  const value = "Hello, Zod!";
+  expect(z.string().parse(value)).toBe(value);
+});
+
 test("number schema", () => {
   numberSchema.parse(Math.random());
   expect(() => numberSchema.parse("foo")).toThrow();
