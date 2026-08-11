@@ -99,3 +99,7 @@ test("encoding", () => {
     ]]
   `);
 });
+
+test("string parse preserves valid input", () => {
+  expect(z.string().parse("hello world")).toBe("hello world");
+});
