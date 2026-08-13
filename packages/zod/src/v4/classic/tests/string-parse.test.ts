@@ -1,0 +1,8 @@
+import { expect, test } from "vitest";
+import { z } from "zod/v4";
+
+test("z.string().parse preserves a valid string", () => {
+  const value = "hello, Zod!";
+
+  expect(z.string().parse(value)).toBe(value);
+});
