@@ -3,6 +3,12 @@ import { expect, test } from "vitest";
 
 import * as z from "zod/v4";
 
+test("string parsing preserves valid input", () => {
+  const input = "Hello, Zod!";
+
+  expect(z.string().parse(input)).toBe(input);
+});
+
 const minFive = z.string().min(5, "min5");
 const maxFive = z.string().max(5, "max5");
 const justFive = z.string().length(5);
