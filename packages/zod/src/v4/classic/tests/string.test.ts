@@ -349,6 +349,11 @@ test("url validations", () => {
   expect(() => url.parse("https://")).toThrow();
 });
 
+test("parse preserves a valid string", () => {
+  const input = "hello, Zod!";
+  expect(z.string().parse(input)).toBe(input);
+});
+
 test("url preserves original input", () => {
   const url = z.string().url();
 
