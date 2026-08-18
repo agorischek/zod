@@ -1526,13 +1526,10 @@ export function _catch<T extends schemas.$ZodObject>(
 // ZodPipe
 export type $ZodPipeParams = TypeParams<schemas.$ZodPipe, "in" | "out">;
 // @__NO_SIDE_EFFECTS__
-export function _pipe<
-  const A extends schemas.$ZodType,
-  B extends schemas.$ZodType<unknown, core.output<A>> = schemas.$ZodType<unknown, core.output<A>>,
->(
+export function _pipe<A extends schemas.$ZodType, B extends schemas.$ZodType>(
   Class: util.SchemaClass<schemas.$ZodPipe>,
   in_: A,
-  out: B | schemas.$ZodType<unknown, core.output<A>>
+  out: B & (core.output<A> extends core.input<B> ? unknown : never)
 ): schemas.$ZodPipe<A, B> {
   return new Class({
     type: "pipe",
