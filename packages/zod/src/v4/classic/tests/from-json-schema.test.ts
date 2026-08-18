@@ -791,7 +791,7 @@ test("description on type-array schema is applied", () => {
   const schema = fromJSONSchema({
     type: ["string", "number"],
     description: "A string or number",
-  } as any);
+  });
   expect(schema.description).toBe("A string or number");
   expect(schema.parse("hello")).toBe("hello");
   expect(schema.parse(42)).toBe(42);
@@ -801,7 +801,7 @@ test("default on type-array schema is applied", () => {
   const schema = fromJSONSchema({
     type: ["string", "number"],
     default: "fallback",
-  } as any);
+  });
   expect(schema.parse(undefined)).toBe("fallback");
   expect(schema.parse("hello")).toBe("hello");
   expect(schema.parse(42)).toBe(42);
