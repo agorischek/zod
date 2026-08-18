@@ -187,6 +187,12 @@ test("assignability to $ZodType", () => {
   expectTypeOf<z.ZodType extends z.core.$ZodType ? true : false>().toEqualTypeOf<true>();
 });
 
+test("ZodType input is invariant", () => {
+  z.string() satisfies z.ZodType<string, string>;
+  // @ts-expect-error A string schema cannot decode arbitrary values.
+  z.string() satisfies z.ZodType<string, unknown>;
+});
+
 test("assignability with narrowing", () => {
   type _RefinedSchema<T extends z.ZodType<object> | z.ZodUnion> = T extends z.ZodUnion
     ? RefinedUnionSchema<T> // <-- Type instantiation is excessively deep and possibly infinite.
