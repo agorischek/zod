@@ -170,6 +170,9 @@ test("checks", () => {
 });
 
 test("assignability to $ZodType", () => {
+  const standardString: z.ZodStandardSchemaWithJSON<z.ZodString> = z.string();
+  expectTypeOf(standardString).toMatchTypeOf<z.ZodStandardSchemaWithJSON<z.ZodType>>();
+
   z.string() satisfies z.ZodType;
   z.number() satisfies z.ZodType;
   z.boolean() satisfies z.ZodType;
