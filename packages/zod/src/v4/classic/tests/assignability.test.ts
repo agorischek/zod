@@ -157,6 +157,9 @@ test("assignability", () => {
   z.string().catch("fallback") satisfies z.core.$ZodCatch;
   z.string().catch("fallback") satisfies z.ZodCatch;
 
+  // Pipe targets accept matching input types without widening their outputs.
+  z.string().pipe(z.transform((value: string) => value.length)) satisfies z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>;
+
   // $ZodFile
   z.file() satisfies z.core.$ZodFile;
   z.file() satisfies z.ZodFile;
