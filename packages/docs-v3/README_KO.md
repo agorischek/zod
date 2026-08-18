@@ -1821,7 +1821,7 @@ type Category = z.infer<typeof baseCategorySchema> & {
   subcategories: Category[];
 };
 
-const categorySchema: z.ZodType = baseCategorySchema.extend({
+const categorySchema: z.ZodType<Category> = baseCategorySchema.extend({
   subcategories: z.lazy(() => categorySchema.array()),
 });
 
@@ -1883,7 +1883,7 @@ JSON 값을 검증하고 싶다면 아래 코드 조각을 사용할 수 있습�
 const literalSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 type Literal = z.infer<typeof literalSchema>;
 type Json = Literal | { [key: string]: Json } | Json[];
-const jsonSchema: z.ZodType = z.lazy(() =>
+const jsonSchema: z.ZodType<Json> = z.lazy(() =>
   z.union([literalSchema, z.array(jsonSchema), z.record(jsonSchema)]),
 );
 
