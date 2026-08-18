@@ -1785,7 +1785,7 @@ export function check<O = unknown>(fn: core.CheckFn<O>, params?: string | core.$
 // custom schema
 // @__NO_SIDE_EFFECTS__
 export function custom<O = unknown, I = O>(
-  fn?: (data: O) => unknown,
+  fn?: (data: I) => unknown,
   _params?: string | core.$ZodCustomParams | undefined
 ): ZodMiniCustom<O, I> {
   return core._custom(ZodMiniCustom, fn ?? (() => true), _params) as any;

@@ -1600,7 +1600,7 @@ export type $ZodCustomParams = CheckTypeParams<schemas.$ZodCustom, "fn">;
 // @__NO_SIDE_EFFECTS__
 export function _custom<O = unknown, I = O>(
   Class: util.SchemaClass<schemas.$ZodCustom>,
-  fn: (data: O) => unknown,
+  fn: (data: I) => unknown,
   _params: string | $ZodCustomParams | undefined
 ): schemas.$ZodCustom<O, I> {
   const norm = util.normalizeParams(_params);
@@ -1619,7 +1619,7 @@ export function _custom<O = unknown, I = O>(
 // @__NO_SIDE_EFFECTS__
 export function _refine<O = unknown, I = O>(
   Class: util.SchemaClass<schemas.$ZodCustom>,
-  fn: (data: O) => unknown,
+  fn: (data: I) => unknown,
   _params: string | $ZodCustomParams | undefined
 ): schemas.$ZodCustom<O, I> {
   const schema = new Class({

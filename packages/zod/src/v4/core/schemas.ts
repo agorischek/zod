@@ -4601,19 +4601,19 @@ export const $ZodLazy: core.$constructor<$ZodLazy> = /*@__PURE__*/ core.$constru
 //////////                    //////////
 ////////////////////////////////////////
 ////////////////////////////////////////
-export interface $ZodCustomDef<O = unknown> extends $ZodTypeDef, checks.$ZodCheckDef {
+export interface $ZodCustomDef<I = unknown> extends $ZodTypeDef, checks.$ZodCheckDef {
   type: "custom";
   check: "custom";
   path?: PropertyKey[] | undefined;
   error?: errors.$ZodErrorMap | undefined;
   params?: Record<string, any> | undefined;
-  fn: (arg: O) => unknown;
+  fn: (arg: I) => unknown;
 }
 
 export interface $ZodCustomInternals<O = unknown, I = unknown>
   extends $ZodTypeInternals<O, I>,
     checks.$ZodCheckInternals<O> {
-  def: $ZodCustomDef;
+  def: $ZodCustomDef<I>;
   issc: errors.$ZodIssue;
   isst: never;
   bag: util.LoosePartial<{
