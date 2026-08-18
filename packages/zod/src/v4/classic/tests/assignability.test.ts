@@ -170,6 +170,9 @@ test("checks", () => {
 });
 
 test("assignability to $ZodType", () => {
+  expectTypeOf<z.ZodType<string, unknown>>().toMatchTypeOf<z.ZodType<string, string>>();
+  expectTypeOf<z.ZodType<string, string>>().not.toMatchTypeOf<z.ZodType<string, unknown>>();
+
   z.string() satisfies z.ZodType;
   z.number() satisfies z.ZodType;
   z.boolean() satisfies z.ZodType;
