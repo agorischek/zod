@@ -1,10 +1,10 @@
 import type { Primitive } from "./helpers/typeAliases.js";
 import { util, type ZodParsedType } from "./helpers/util.js";
-import type { TypeOf, ZodType } from "./index.js";
+import type { TypeOf, ZodTypeAny } from "./index.js";
 
 type allKeys<T> = T extends any ? keyof T : never;
 
-export type inferFlattenedErrors<T extends ZodType<any, any, any>, U = string> = typeToFlattenedError<TypeOf<T>, U>;
+export type inferFlattenedErrors<T extends ZodTypeAny, U = string> = typeToFlattenedError<TypeOf<T>, U>;
 export type typeToFlattenedError<T, U = string> = {
   formErrors: U[];
   fieldErrors: {
@@ -189,7 +189,7 @@ export type ZodFormattedError<T, U = string> = {
   _errors: U[];
 } & recursiveZodFormattedError<NonNullable<T>>;
 
-export type inferFormattedError<T extends ZodType<any, any, any>, U = string> = ZodFormattedError<TypeOf<T>, U>;
+export type inferFormattedError<T extends ZodTypeAny, U = string> = ZodFormattedError<TypeOf<T>, U>;
 
 export class ZodError<T = any> extends Error {
   issues: ZodIssue[] = [];
