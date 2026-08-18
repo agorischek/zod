@@ -1,5 +1,5 @@
 import { inspect } from "node:util";
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
 test("error creation", () => {
@@ -482,6 +482,9 @@ test("formatting with nullable and optional fields", () => {
 
 test("inferFlattenedErrors", () => {
   const schemaWithTransform = z.object({ foo: z.string() }).transform((o) => ({ bar: o.foo }));
+
+  type FormattedErrors = z.inferFormattedError<typeof schemaWithTransform>;
+  expectTypeOf<FormattedErrors>().toEqualTypeOf<z.core.$ZodFormattedError<{ bar: string }, string>>();
 
   const result = schemaWithTransform.safeParse({});
 
