@@ -1,9 +1,10 @@
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 
 import * as z from "zod/v4";
 
 test("string to number pipe", () => {
   const schema = z.string().transform(Number).pipe(z.number());
+  expectTypeOf<z.output<typeof schema>>().toEqualTypeOf<number>();
   expect(schema.parse("1234")).toEqual(1234);
 });
 
