@@ -175,9 +175,7 @@ export interface ZodType<
   ): ZodPipe<this, ZodTransform<Awaited<NewOut>, core.output<this>>>;
   catch(def: core.output<this>): ZodCatch<this>;
   catch(def: (ctx: core.$ZodCatchCtx) => core.output<this>): ZodCatch<this>;
-  pipe<T extends core.$ZodType<any, core.output<this>>>(
-    target: T | core.$ZodType<any, core.output<this>>
-  ): ZodPipe<this, T>;
+  pipe<T extends core.$ZodType<unknown, core.output<this>>>(target: T): ZodPipe<this, T>;
   readonly(): ZodReadonly<this>;
 
   /** Returns a new instance that has been registered in `z.globalRegistry` with the specified description */
@@ -2374,10 +2372,10 @@ export const ZodPipe: core.$constructor<ZodPipe> = /*@__PURE__*/ core.$construct
   inst.out = def.out;
 });
 
-export function pipe<
-  const A extends core.SomeType,
-  B extends core.$ZodType<unknown, core.output<A>> = core.$ZodType<unknown, core.output<A>>,
->(in_: A, out: B | core.$ZodType<unknown, core.output<A>>): ZodPipe<A, B>;
+export function pipe<const A extends core.SomeType, B extends core.$ZodType<unknown, core.output<A>>>(
+  in_: A,
+  out: B
+): ZodPipe<A, B>;
 export function pipe(in_: core.SomeType, out: core.SomeType) {
   return new ZodPipe({
     type: "pipe",
