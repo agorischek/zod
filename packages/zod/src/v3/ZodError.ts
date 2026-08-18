@@ -329,7 +329,7 @@ export type IssueData = stripPath<ZodIssueOptionalMessage> & {
 
 export type ErrorMapCtx = {
   defaultError: string;
-  data: any;
+  data: unknown;
 };
 
 export type ZodErrorMap = (issue: ZodIssueOptionalMessage, _ctx: ErrorMapCtx) => { message: string };

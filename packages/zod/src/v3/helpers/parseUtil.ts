@@ -4,7 +4,7 @@ import defaultErrorMap from "../locales/en.js";
 import type { ZodParsedType } from "./util.js";
 
 export const makeIssue = (params: {
-  data: any;
+  data: unknown;
   path: (string | number)[];
   errorMaps: ZodErrorMap[];
   issueData: IssueData;
