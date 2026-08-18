@@ -20,6 +20,15 @@ test("object type inference", () => {
   expectTypeOf<z.TypeOf<typeof Test>>().toEqualTypeOf<TestType>();
 });
 
+test("standard JSON schema type requires a Zod schema", () => {
+  type StandardSchema = z.ZodStandardSchemaWithJSON<typeof Test>;
+  expectTypeOf<StandardSchema["types"]["input"]>().toEqualTypeOf<TestType>();
+  expectTypeOf<StandardSchema["types"]["output"]>().toEqualTypeOf<TestType>();
+
+  // @ts-expect-error Standard schema metadata only applies to Zod schemas.
+  type InvalidStandardSchema = z.ZodStandardSchemaWithJSON<string>;
+});
+
 test("unknown throw", () => {
   const asdf: unknown = 35;
   expect(() => Test.parse(asdf)).toThrow();
