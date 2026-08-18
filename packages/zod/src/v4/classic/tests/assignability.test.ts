@@ -139,6 +139,11 @@ test("assignability", () => {
   z.nan() satisfies z.core.$ZodNaN;
   z.nan() satisfies z.ZodNaN;
 
+  // Core schema boundaries
+  z.string() satisfies z.core.SomeType;
+  // @ts-expect-error A schema must include the standard schema interface.
+  ({ _zod: z.string()._zod }) satisfies z.core.SomeType;
+
   // $ZodPipe
   z.unknown().pipe(z.number()) satisfies z.core.$ZodPipe;
   z.unknown().pipe(z.number()) satisfies z.ZodPipe;
