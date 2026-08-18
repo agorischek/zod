@@ -1,4 +1,3 @@
-import type { $ZodTypeDiscriminable } from "./api.js";
 import * as checks from "./checks.js";
 import * as core from "./core.js";
 import { Doc } from "./doc.js";
@@ -2333,6 +2332,15 @@ export const $ZodXor: core.$constructor<$ZodXor> = /*@__PURE__*/ core.$construct
 //////////                                  //////////
 //////////////////////////////////////////////////////
 //////////////////////////////////////////////////////
+
+export interface $ZodTypeDiscriminableInternals<Disc extends string = string>
+  extends $ZodTypeInternals<unknown, { [K in Disc]?: unknown }> {
+  propValues: util.PropValues;
+}
+
+export interface $ZodTypeDiscriminable<Disc extends string = string> extends $ZodType {
+  _zod: $ZodTypeDiscriminableInternals<Disc>;
+}
 
 export interface $ZodDiscriminatedUnionDef<
   Options extends readonly SomeType[] = readonly $ZodType[],
