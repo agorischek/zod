@@ -178,7 +178,7 @@ export type SomeType = { _zod: _$ZodTypeInternals };
 
 export interface $ZodType<
   O = unknown,
-  I = unknown,
+  in I = unknown,
   Internals extends $ZodTypeInternals<O, I> = $ZodTypeInternals<O, I>,
 > {
   _zod: Internals;
