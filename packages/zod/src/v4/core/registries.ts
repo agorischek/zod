@@ -23,8 +23,8 @@ export type $replace<Meta, S extends $ZodType> = Meta extends $output
           ? { [K in keyof Meta]: $replace<Meta[K], S> }
           : Meta;
 
-type MetadataType = object | undefined;
-export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema extends $ZodType = $ZodType> {
+export type $ZodRegistryMeta = object | undefined;
+export class $ZodRegistry<Meta extends $ZodRegistryMeta = $ZodRegistryMeta, Schema extends $ZodType = $ZodType> {
   _meta!: Meta;
   _schema!: Schema;
   _map: WeakMap<Schema, $replace<Meta, Schema>> = new WeakMap();
@@ -87,7 +87,7 @@ export interface JSONSchemaMeta {
 export interface GlobalMeta extends JSONSchemaMeta {}
 
 // registries
-export function registry<T extends MetadataType = MetadataType, S extends $ZodType = $ZodType>(): $ZodRegistry<T, S> {
+export function registry<T extends $ZodRegistryMeta = $ZodRegistryMeta, S extends $ZodType = $ZodType>(): $ZodRegistry<T, S> {
   return new $ZodRegistry<T, S>();
 }
 
