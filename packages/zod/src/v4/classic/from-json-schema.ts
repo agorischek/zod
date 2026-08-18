@@ -628,7 +628,10 @@ function convertSchema(schema: JSONSchema.JSONSchema | boolean, ctx: ConversionC
 
 /**
  * Converts a JSON Schema to a Zod schema. This function should be considered semi-experimental. It's behavior is liable to change. */
-export function fromJSONSchema(schema: JSONSchema.JSONSchema | boolean, params?: FromJSONSchemaParams): ZodType {
+export function fromJSONSchema(
+  schema: JSONSchema.JSONSchema | boolean,
+  params?: FromJSONSchemaParams
+): ZodType<unknown, unknown> {
   // Handle boolean schemas
   if (typeof schema === "boolean") {
     return schema ? z.any() : z.never();

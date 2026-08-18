@@ -1,9 +1,10 @@
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import { fromJSONSchema } from "../from-json-schema.js";
 import * as z from "../index.js";
 
 test("basic string schema", () => {
   const schema = fromJSONSchema({ type: "string" });
+  expectTypeOf(schema).toEqualTypeOf<z.ZodType<unknown, unknown>>();
   expect(schema.parse("hello")).toBe("hello");
   expect(() => schema.parse(123)).toThrow();
 });
