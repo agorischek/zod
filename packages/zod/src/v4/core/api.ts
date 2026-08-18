@@ -1528,11 +1528,11 @@ export type $ZodPipeParams = TypeParams<schemas.$ZodPipe, "in" | "out">;
 // @__NO_SIDE_EFFECTS__
 export function _pipe<
   const A extends schemas.$ZodType,
-  B extends schemas.$ZodType<unknown, core.output<A>> = schemas.$ZodType<unknown, core.output<A>>,
+  B extends schemas.$ZodType<any, core.output<A>> = schemas.$ZodType<any, core.output<A>>,
 >(
   Class: util.SchemaClass<schemas.$ZodPipe>,
   in_: A,
-  out: B | schemas.$ZodType<unknown, core.output<A>>
+  out: B | schemas.$ZodType<any, core.output<A>>
 ): schemas.$ZodPipe<A, B> {
   return new Class({
     type: "pipe",
