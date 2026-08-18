@@ -1291,7 +1291,7 @@ export function _tuple(
 // ZodRecord
 export type $ZodRecordParams = TypeParams<schemas.$ZodRecord, "keyType" | "valueType">;
 // @__NO_SIDE_EFFECTS__
-export function _record<Key extends schemas.$ZodRecordKey, Value extends schemas.$ZodObject>(
+export function _record<Key extends schemas.$ZodRecordKey, Value extends schemas.$ZodType>(
   Class: util.SchemaClass<schemas.$ZodRecord>,
   keyType: Key,
   valueType: Value,

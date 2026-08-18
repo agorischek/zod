@@ -1,8 +1,14 @@
 import { expect, expectTypeOf, test } from "vitest";
+import * as core from "zod/v4/core";
 import * as z from "zod/v4";
 
 test("type inference", () => {
   const booleanRecord = z.record(z.string(), z.boolean());
+  const coreRecord = core._record(
+    core.$ZodRecord,
+    new core.$ZodString({ type: "string" }),
+    new core.$ZodBoolean({ type: "boolean" })
+  );
   type booleanRecord = typeof booleanRecord._output;
 
   const recordWithEnumKeys = z.record(z.enum(["Tuna", "Salmon"]), z.string());
@@ -26,6 +32,7 @@ test("type inference", () => {
   type recordWithTypescriptEnum = z.infer<typeof recordWithTypescriptEnum>;
 
   expectTypeOf<booleanRecord>().toEqualTypeOf<Record<string, boolean>>();
+  expectTypeOf<core.output<typeof coreRecord>>().toEqualTypeOf<Record<string, boolean>>();
   expectTypeOf<recordWithEnumKeys>().toEqualTypeOf<Record<"Tuna" | "Salmon", string>>();
   expectTypeOf<recordWithLiteralKey>().toEqualTypeOf<Record<"Tuna" | "Salmon" | 21, string>>();
   expectTypeOf<recordWithLiteralUnionKeys>().toEqualTypeOf<Record<"Tuna" | "Salmon" | 21, string>>();
