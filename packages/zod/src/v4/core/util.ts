@@ -357,7 +357,7 @@ export const captureStackTrace: (targetObject: object, constructorOpt?: Function
   "captureStackTrace" in Error ? Error.captureStackTrace : (..._args: any[]) => {}
 ) as any;
 
-export function isObject(data: any): data is Record<PropertyKey, unknown> {
+export function isObject(data: unknown): data is Record<PropertyKey, unknown> {
   return typeof data === "object" && data !== null && !Array.isArray(data);
 }
 
@@ -382,7 +382,7 @@ export const allowsEval: { value: boolean } = /* @__PURE__*/ cached(() => {
   }
 });
 
-export function isPlainObject(o: any): o is Record<PropertyKey, unknown> {
+export function isPlainObject(o: unknown): o is Record<PropertyKey, unknown> {
   if (isObject(o) === false) return false;
 
   // modified constructor
