@@ -483,6 +483,10 @@ test("formatting with nullable and optional fields", () => {
 test("inferFlattenedErrors", () => {
   const schemaWithTransform = z.object({ foo: z.string() }).transform((o) => ({ bar: o.foo }));
 
+  type FormattedErrors = z.inferFormattedError<typeof schemaWithTransform>;
+  const formattedError: FormattedErrors = schemaWithTransform.safeParse({}).error!.format();
+  expect(formattedError.foo?._errors).toEqual(["Invalid input: expected string, received undefined"]);
+
   const result = schemaWithTransform.safeParse({});
 
   expect(result.success).toBe(false);
