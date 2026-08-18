@@ -48,6 +48,13 @@ test("generics with optional", () => {
 //   expectTypeOf<typeof parsed>().toEqualTypeOf<{ foo: string }>();
 // });
 
+test("pipe preserves the schema type boundary", () => {
+  const schema = z.string().pipe(z.string().transform((value) => value.length));
+
+  expectTypeOf<z.input<typeof schema>>().toEqualTypeOf<string>();
+  expectTypeOf<z.output<typeof schema>>().toEqualTypeOf<number>();
+});
+
 test("nested no undefined", () => {
   const inner = z.string().or(z.array(z.string()));
   const outer = z.object({ inner });
