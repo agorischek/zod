@@ -58,7 +58,7 @@ test("assignability", () => {
   // $ZodArray
   z.array(z.string()) satisfies z.core.$ZodArray;
   z.array(z.string()) satisfies z.ZodArray;
-  z.array(z.string()) satisfies z.ZodType<Array<unknown>>;
+  z.array(z.string()) satisfies z.ZodType<Array<string>>;
 
   // $ZodObject
   z.object({ key: z.string() }) satisfies z.core.$ZodObject;
