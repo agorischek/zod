@@ -923,6 +923,15 @@ test("def typing", () => {
   z.file().def.type satisfies "file";
 });
 
+test("ZodStandardSchemaWithJSON requires a Zod schema", () => {
+  type ValidSchema = z.ZodStandardSchemaWithJSON<z.ZodString>;
+  expectTypeOf<ValidSchema>().toMatchTypeOf<z.ZodStandardSchemaWithJSON<z.ZodType>>();
+
+  // @ts-expect-error Standard schema input and output require a Zod type.
+  type InvalidSchema = z.ZodStandardSchemaWithJSON<string>;
+  void (undefined as unknown as InvalidSchema);
+});
+
 test("runtime type property exists and returns correct values", () => {
   const stringSchema = z.string();
   expect(stringSchema.type).toBe("string");
