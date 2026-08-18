@@ -17,7 +17,7 @@ type JSONSchemaVersion = "draft-2020-12" | "draft-7" | "draft-4" | "openapi-3.0"
 
 interface FromJSONSchemaParams {
   defaultTarget?: JSONSchemaVersion;
-  registry?: $ZodRegistry<any>;
+  registry?: $ZodRegistry<object>;
 }
 
 interface ConversionContext {
@@ -26,7 +26,7 @@ interface ConversionContext {
   refs: Map<string, ZodType>;
   processing: Set<string>;
   rootSchema: JSONSchema.JSONSchema;
-  registry: $ZodRegistry<any>;
+  registry: $ZodRegistry<object>;
 }
 
 // Keys that are recognized and handled by the conversion logic
