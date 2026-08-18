@@ -57,3 +57,10 @@ test("The callback's return value becomes the apply's return value.", () => {
   expect(result).toBe(symbol);
   expectTypeOf<typeof result>().toEqualTypeOf<symbol>();
 });
+
+test("pipe preserves the target output type", () => {
+  const schema = z.string().pipe(z.transform((value: string) => value.length));
+
+  expect(schema.parse("zod")).toBe(3);
+  expectTypeOf<z.output<typeof schema>>().toEqualTypeOf<number>();
+});
