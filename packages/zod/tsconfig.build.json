@@ -4,5 +4,6 @@
     "rootDir": "src",
     "outDir": ".",
     "customConditions": ["@zod/source"],
-  }
+  },
+  "exclude": ["src/**/benchmarks/**", "src/**/tests/**"]
 }
