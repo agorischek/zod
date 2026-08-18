@@ -1,6 +1,10 @@
 import { inspect } from "node:util";
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
+
+test("inferFormattedError preserves the unknown schema boundary", () => {
+  expectTypeOf<z.inferFormattedError<z.ZodType>>().toEqualTypeOf<z.$ZodFormattedError<unknown>>();
+});
 
 test("error creation", () => {
   const err1 = new z.ZodError([]);
