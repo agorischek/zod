@@ -172,7 +172,7 @@ export interface $ZodTypeInternals<out O = unknown, out I = unknown> extends _$Z
   input: I; //extends { $in: infer I } ? I : In;
 }
 
-export type $ZodStandardSchema<T> = StandardSchemaV1.Props<core.input<T>, core.output<T>>;
+export type $ZodStandardSchema<T extends $ZodType> = StandardSchemaV1.Props<core.input<T>, core.output<T>>;
 
 export type SomeType = { _zod: _$ZodTypeInternals };
 
