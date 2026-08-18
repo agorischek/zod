@@ -19,6 +19,7 @@ test("instanceof", () => {
   expect(isoDateCodec instanceof z.core.$ZodType).toBe(true);
 
   expectTypeOf(isoDateCodec.def).toEqualTypeOf<z.core.$ZodCodecDef<z.ZodISODateTime, z.ZodDate>>();
+  expectTypeOf<Parameters<z.core.$ZodType["_zod"]["run"]>[0]>().toEqualTypeOf<z.core.ParsePayload<unknown>>();
 });
 
 test("codec basic functionality", () => {

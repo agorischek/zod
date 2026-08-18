@@ -108,10 +108,10 @@ export interface _$ZodTypeInternals {
   deferred: util.AnyFunc[] | undefined;
 
   /** @internal Parses input and runs all checks (refinements). */
-  run(payload: ParsePayload<any>, ctx: ParseContextInternal): util.MaybeAsync<ParsePayload>;
+  run(payload: ParsePayload<unknown>, ctx: ParseContextInternal): util.MaybeAsync<ParsePayload>;
 
   /** @internal Parses input, doesn't run checks. */
-  parse(payload: ParsePayload<any>, ctx: ParseContextInternal): util.MaybeAsync<ParsePayload>;
+  parse(payload: ParsePayload<unknown>, ctx: ParseContextInternal): util.MaybeAsync<ParsePayload>;
 
   /** @internal  Stores identifiers for the set of traits implemented by this schema. */
   traits: Set<string>;
