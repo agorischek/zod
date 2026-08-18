@@ -70,3 +70,11 @@ test("generic on output type", () => {
     }),
   })?._zod?.output?.name;
 });
+
+test("generic input types are invariant", () => {
+  type StringInput = z.ZodType<string, string>;
+  type UnknownInput = z.ZodType<string, unknown>;
+
+  expectTypeOf<StringInput>().not.toMatchTypeOf<UnknownInput>();
+  expectTypeOf<UnknownInput>().not.toMatchTypeOf<StringInput>();
+});
