@@ -50,6 +50,17 @@ test("deep partial inference", () => {
   util.assertEqual<deep, correct>(true);
 });
 
+test("deep partial generic inference", () => {
+  function deepPartial<T extends z.AnyZodObject>(schema: T) {
+    return schema.deepPartial();
+  }
+
+  const schema = deepPartial(z.object({ nested: z.object({ value: z.string() }) }));
+  type actual = z.infer<typeof schema>;
+  type expected = { nested?: { value?: string | undefined } | undefined };
+  util.assertEqual<actual, expected>(true);
+});
+
 test("deep partial parse", () => {
   const deep = nested.deepPartial();
 

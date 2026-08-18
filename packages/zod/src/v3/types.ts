@@ -2421,7 +2421,8 @@ export type noUnrecognized<Obj extends object, Shape extends object> = {
   [k in keyof Obj]: k extends keyof Shape ? Obj[k] : never;
 };
 
-function deepPartialify(schema: ZodTypeAny): any {
+function deepPartialify<T extends ZodTypeAny>(schema: T): partialUtil.DeepPartial<T>;
+function deepPartialify(schema: ZodTypeAny): ZodTypeAny {
   if (schema instanceof ZodObject) {
     const newShape: any = {};
 
@@ -2443,7 +2444,7 @@ function deepPartialify(schema: ZodTypeAny): any {
   } else if (schema instanceof ZodNullable) {
     return ZodNullable.create(deepPartialify(schema.unwrap()));
   } else if (schema instanceof ZodTuple) {
-    return ZodTuple.create(schema.items.map((item: any) => deepPartialify(item)));
+    return ZodTuple.create(schema.items.map((item: ZodTypeAny) => deepPartialify(item)));
   } else {
     return schema;
   }
