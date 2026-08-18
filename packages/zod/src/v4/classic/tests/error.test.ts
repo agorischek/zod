@@ -1,5 +1,5 @@
 import { inspect } from "node:util";
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
 test("error creation", () => {
@@ -376,6 +376,12 @@ test("formatting", () => {
   expect(errorWithNumber._errors).toEqual([]);
   expect(errorWithNumber.inner?._errors).toEqual([]);
   expect(errorWithNumber.inner?.name?._errors).toEqual([5]);
+});
+
+test("inferFormattedError preserves the schema output boundary", () => {
+  const schema = z.object({ name: z.string() });
+
+  expectTypeOf<z.inferFormattedError<typeof schema>>().toEqualTypeOf<z.$ZodFormattedError<{ name: string }>>();
 });
 
 test("formatting with nullable and optional fields", () => {
