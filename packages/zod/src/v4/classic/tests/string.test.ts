@@ -12,6 +12,11 @@ const includesFromIndex2 = z.string().includes("includes", { position: 2 });
 const startsWith = z.string().startsWith("startsWith");
 const endsWith = z.string().endsWith("endsWith");
 
+test("parses valid strings without changing them", () => {
+  const input = "Zod preserves this: 123!";
+  expect(z.string().parse(input)).toBe(input);
+});
+
 test("length checks", () => {
   minFive.parse("12345");
   minFive.parse("123456");
