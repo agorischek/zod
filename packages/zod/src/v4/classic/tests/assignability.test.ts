@@ -142,6 +142,10 @@ test("assignability", () => {
   // $ZodPipe
   z.unknown().pipe(z.number()) satisfies z.core.$ZodPipe;
   z.unknown().pipe(z.number()) satisfies z.ZodPipe;
+  z.string().pipe(z.transform((value) => value.length)) satisfies z.ZodPipe<
+    z.ZodString,
+    z.ZodTransform<number, string>
+  >;
 
   // $ZodPreprocess
   z.preprocess((v) => v, z.number()) satisfies z.core.$ZodPreprocess;
