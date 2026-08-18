@@ -6,5 +6,5 @@
     "noEmit": true,
     "types": ["vitest", "recheck"]
   },
-  "include": ["**/*.ts"],
+  "include": ["src/**/*.ts"],
 }
