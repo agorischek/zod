@@ -13,6 +13,8 @@
   "sideEffects": false,
   "files": [
     "src",
+    "!src/**/tests/**",
+    "!src/**/benchmarks/**",
     "**/*.js",
     "**/*.mjs",
     "**/*.cjs",
