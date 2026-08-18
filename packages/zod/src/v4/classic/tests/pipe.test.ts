@@ -7,6 +7,11 @@ test("string to number pipe", () => {
   expect(schema.parse("1234")).toEqual(1234);
 });
 
+test("pipe requires a compatible input schema", () => {
+  // @ts-expect-error The next schema must accept the previous schema's output.
+  z.string().pipe(z.number());
+});
+
 test("string to number pipe async", async () => {
   const schema = z
     .string()
