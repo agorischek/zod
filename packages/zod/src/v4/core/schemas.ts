@@ -3405,12 +3405,12 @@ export const $ZodFile: core.$constructor<$ZodFile> = /*@__PURE__*/ core.$constru
 //////////                          //////////
 //////////////////////////////////////////////
 //////////////////////////////////////////////
-export interface $ZodTransformDef extends $ZodTypeDef {
+export interface $ZodTransformDef<O = unknown, I = unknown> extends $ZodTypeDef {
   type: "transform";
-  transform: (input: unknown, payload: ParsePayload<unknown>) => util.MaybeAsync<unknown>;
+  transform: (input: I, payload: ParsePayload<I>) => util.MaybeAsync<O>;
 }
 export interface $ZodTransformInternals<O = unknown, I = unknown> extends $ZodTypeInternals<O, I> {
-  def: $ZodTransformDef;
+  def: $ZodTransformDef<O, I>;
   isst: never;
 }
 

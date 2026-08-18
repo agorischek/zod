@@ -1428,13 +1428,13 @@ export function _file(Class: util.SchemaClass<schemas.$ZodFile>, params?: string
 export type $ZodTransformParams = TypeParams<schemas.$ZodTransform, "transform">;
 // @__NO_SIDE_EFFECTS__
 export function _transform<I = unknown, O = I>(
-  Class: util.SchemaClass<schemas.$ZodTransform>,
-  fn: (input: I, ctx?: schemas.ParsePayload) => O
-): schemas.$ZodTransform<Awaited<O>, I> {
+  Class: util.SchemaClass<schemas.$ZodTransform<O, I>>,
+  fn: (input: I, ctx?: schemas.ParsePayload<I>) => util.MaybeAsync<O>
+): schemas.$ZodTransform<O, I> {
   return new Class({
     type: "transform",
-    transform: fn as any,
-  }) as any;
+    transform: fn,
+  });
 }
 
 // ZodOptional

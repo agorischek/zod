@@ -83,10 +83,11 @@ test("z.NEVER in transform", () => {
 });
 
 test("basic transformations", () => {
-  const r1 = z
-    .string()
-    .transform((data) => data.length)
-    .parse("asdf");
+  const schema = z.string().transform((data) => data.length);
+  expectTypeOf(schema._zod.def.transform).parameter(0).toEqualTypeOf<string>();
+  expectTypeOf(schema._zod.def.transform).returns.toEqualTypeOf<number | Promise<number>>();
+
+  const r1 = schema.parse("asdf");
   expect(r1).toEqual(4);
 });
 
