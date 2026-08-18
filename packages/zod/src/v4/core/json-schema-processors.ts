@@ -281,7 +281,7 @@ export const arrayProcessor: Processor<schemas.$ZodArray> = (schema, ctx, _json,
   if (typeof maximum === "number") json.maxItems = maximum;
 
   json.type = "array";
-  json.items = process(def.element, ctx as any, {
+  json.items = process(def.element, ctx, {
     ...params,
     path: [...params.path, "items"],
   });
@@ -300,7 +300,7 @@ export const objectProcessor: Processor<schemas.$ZodObject> = (schema, ctx, _jso
     assignProp(
       json.properties,
       key,
-      process(shape[key]!, ctx as any, {
+      process(shape[key]!, ctx, {
         ...params,
         path: [...params.path, "properties", key],
       })
@@ -332,7 +332,7 @@ export const objectProcessor: Processor<schemas.$ZodObject> = (schema, ctx, _jso
     // regular
     if (ctx.io === "output") json.additionalProperties = false;
   } else if (def.catchall) {
-    json.additionalProperties = process(def.catchall, ctx as any, {
+    json.additionalProperties = process(def.catchall, ctx, {
       ...params,
       path: [...params.path, "additionalProperties"],
     });
@@ -345,7 +345,7 @@ export const unionProcessor: Processor<schemas.$ZodUnion> = (schema, ctx, json, 
   // This includes both z.xor() and discriminated unions
   const isExclusive = def.inclusive === false;
   const options = def.options.map((x, i) =>
-    process(x, ctx as any, {
+    process(x, ctx, {
       ...params,
       path: [...params.path, isExclusive ? "oneOf" : "anyOf", i],
     })
@@ -359,11 +359,11 @@ export const unionProcessor: Processor<schemas.$ZodUnion> = (schema, ctx, json, 
 
 export const intersectionProcessor: Processor<schemas.$ZodIntersection> = (schema, ctx, json, params) => {
   const def = schema._zod.def as schemas.$ZodIntersectionDef;
-  const a = process(def.left, ctx as any, {
+  const a = process(def.left, ctx, {
     ...params,
     path: [...params.path, "allOf", 0],
   });
-  const b = process(def.right, ctx as any, {
+  const b = process(def.right, ctx, {
     ...params,
     path: [...params.path, "allOf", 1],
   });
@@ -386,13 +386,13 @@ export const tupleProcessor: Processor<schemas.$ZodTuple> = (schema, ctx, _json,
     ctx.target === "draft-2020-12" ? "items" : ctx.target === "openapi-3.0" ? "items" : "additionalItems";
 
   const prefixItems = def.items.map((x, i) =>
-    process(x, ctx as any, {
+    process(x, ctx, {
       ...params,
       path: [...params.path, prefixPath, i],
     })
   );
   const rest = def.rest
-    ? process(def.rest, ctx as any, {
+    ? process(def.rest, ctx, {
         ...params,
         path: [...params.path, restPath, ...(ctx.target === "openapi-3.0" ? [def.items.length] : [])],
       })
@@ -445,7 +445,7 @@ export const recordProcessor: Processor<schemas.$ZodRecord> = (schema, ctx, _jso
 
   if (def.mode === "loose" && patterns && patterns.size > 0) {
     // Use patternProperties for looseRecord with regex patterns
-    const valueSchema = process(def.valueType, ctx as any, {
+    const valueSchema = process(def.valueType, ctx, {
       ...params,
       path: [...params.path, "patternProperties", "*"],
     });
@@ -456,12 +456,12 @@ export const recordProcessor: Processor<schemas.$ZodRecord> = (schema, ctx, _jso
   } else {
     // Default behavior: use propertyNames + additionalProperties
     if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") {
-      json.propertyNames = process(def.keyType, ctx as any, {
+      json.propertyNames = process(def.keyType, ctx, {
         ...params,
         path: [...params.path, "propertyNames"],
       });
     }
-    json.additionalProperties = process(def.valueType, ctx as any, {
+    json.additionalProperties = process(def.valueType, ctx, {
       ...params,
       path: [...params.path, "additionalProperties"],
     });
@@ -482,7 +482,7 @@ export const recordProcessor: Processor<schemas.$ZodRecord> = (schema, ctx, _jso
 
 export const nullableProcessor: Processor<schemas.$ZodNullable> = (schema, ctx, json, params) => {
   const def = schema._zod.def as schemas.$ZodNullableDef;
-  const inner = process(def.innerType, ctx as any, params);
+  const inner = process(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   if (ctx.target === "openapi-3.0") {
     seen.ref = def.innerType;
@@ -494,14 +494,14 @@ export const nullableProcessor: Processor<schemas.$ZodNullable> = (schema, ctx, 
 
 export const nonoptionalProcessor: Processor<schemas.$ZodNonOptional> = (schema, ctx, _json, params) => {
   const def = schema._zod.def as schemas.$ZodNonOptionalDef;
-  process(def.innerType, ctx as any, params);
+  process(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   seen.ref = def.innerType;
 };
 
 export const defaultProcessor: Processor<schemas.$ZodDefault> = (schema, ctx, json, params) => {
   const def = schema._zod.def as schemas.$ZodDefaultDef;
-  process(def.innerType, ctx as any, params);
+  process(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   seen.ref = def.innerType;
   json.default = JSON.parse(JSON.stringify(def.defaultValue));
@@ -509,7 +509,7 @@ export const defaultProcessor: Processor<schemas.$ZodDefault> = (schema, ctx, js
 
 export const prefaultProcessor: Processor<schemas.$ZodPrefault> = (schema, ctx, json, params) => {
   const def = schema._zod.def as schemas.$ZodPrefaultDef;
-  process(def.innerType, ctx as any, params);
+  process(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   seen.ref = def.innerType;
   if (ctx.io === "input") json._prefault = JSON.parse(JSON.stringify(def.defaultValue));
@@ -517,7 +517,7 @@ export const prefaultProcessor: Processor<schemas.$ZodPrefault> = (schema, ctx, 
 
 export const catchProcessor: Processor<schemas.$ZodCatch> = (schema, ctx, json, params) => {
   const def = schema._zod.def as schemas.$ZodCatchDef;
-  process(def.innerType, ctx as any, params);
+  process(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   seen.ref = def.innerType;
   let catchValue: any;
@@ -536,14 +536,14 @@ export const pipeProcessor: Processor<schemas.$ZodPipe> = (schema, ctx, _json, p
   const def = schema._zod.def as schemas.$ZodPipeDef;
   const inIsTransform = def.in._zod.traits.has("$ZodTransform");
   const innerType = ctx.io === "input" ? (inIsTransform ? def.out : def.in) : def.out;
-  process(innerType, ctx as any, params);
+  process(innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   seen.ref = innerType;
 };
 
 export const readonlyProcessor: Processor<schemas.$ZodReadonly> = (schema, ctx, json, params) => {
   const def = schema._zod.def as schemas.$ZodReadonlyDef;
-  process(def.innerType, ctx as any, params);
+  process(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   seen.ref = def.innerType;
   json.readOnly = true;
@@ -551,21 +551,21 @@ export const readonlyProcessor: Processor<schemas.$ZodReadonly> = (schema, ctx, 
 
 export const promiseProcessor: Processor<schemas.$ZodPromise> = (schema, ctx, _json, params) => {
   const def = schema._zod.def as schemas.$ZodPromiseDef;
-  process(def.innerType, ctx as any, params);
+  process(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   seen.ref = def.innerType;
 };
 
 export const optionalProcessor: Processor<schemas.$ZodOptional> = (schema, ctx, _json, params) => {
   const def = schema._zod.def as schemas.$ZodOptionalDef;
-  process(def.innerType, ctx as any, params);
+  process(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   seen.ref = def.innerType;
 };
 
 export const lazyProcessor: Processor<schemas.$ZodLazy> = (schema, ctx, _json, params) => {
   const innerType = (schema as schemas.$ZodLazy)._zod.innerType;
-  process(innerType, ctx as any, params);
+  process(innerType, ctx, params);
   const seen = ctx.seen.get(schema)!;
   seen.ref = innerType;
 };
@@ -637,7 +637,7 @@ export function toJSONSchema(
     // First pass: process all schemas to build the seen map
     for (const entry of registry._idmap.entries()) {
       const [_, schema] = entry;
-      process(schema, ctx as any);
+      process(schema, ctx);
     }
 
     const schemas: Record<string, JSONSchema.BaseSchema> = {};
@@ -653,8 +653,8 @@ export function toJSONSchema(
     // Second pass: emit each schema
     for (const entry of registry._idmap.entries()) {
       const [key, schema] = entry;
-      extractDefs(ctx as any, schema);
-      assignProp(schemas, key, finalize(ctx as any, schema));
+      extractDefs(ctx, schema);
+      assignProp(schemas, key, finalize(ctx, schema));
     }
 
     if (Object.keys(defs).length > 0) {
@@ -669,7 +669,7 @@ export function toJSONSchema(
 
   // Single schema case
   const ctx = initializeContext({ ...params, processors: allProcessors });
-  process(input, ctx as any);
-  extractDefs(ctx as any, input);
-  return finalize(ctx as any, input);
+  process(input, ctx);
+  extractDefs(ctx, input);
+  return finalize(ctx, input);
 }
