@@ -187,6 +187,15 @@ test("assignability to $ZodType", () => {
   expectTypeOf<z.ZodType extends z.core.$ZodType ? true : false>().toEqualTypeOf<true>();
 });
 
+test("classic parse boundary", () => {
+  const coreSchema = new z.core.$ZodString({ type: "string" });
+  const parseCoreSchema = () => {
+    // @ts-expect-error Classic parse helpers require a classic Zod schema.
+    z.parse(coreSchema, "");
+  };
+  void parseCoreSchema;
+});
+
 test("assignability with narrowing", () => {
   type _RefinedSchema<T extends z.ZodType<object> | z.ZodUnion> = T extends z.ZodUnion
     ? RefinedUnionSchema<T> // <-- Type instantiation is excessively deep and possibly infinite.
