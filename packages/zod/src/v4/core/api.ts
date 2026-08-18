@@ -1291,7 +1291,7 @@ export function _tuple(
 // ZodRecord
 export type $ZodRecordParams = TypeParams<schemas.$ZodRecord, "keyType" | "valueType">;
 // @__NO_SIDE_EFFECTS__
-export function _record<Key extends schemas.$ZodRecordKey, Value extends schemas.$ZodObject>(
+export function _record<Key extends schemas.$ZodRecordKey, Value extends schemas.$ZodType>(
   Class: util.SchemaClass<schemas.$ZodRecord>,
   keyType: Key,
   valueType: Value,
@@ -1308,7 +1308,7 @@ export function _record<Key extends schemas.$ZodRecordKey, Value extends schemas
 // ZodMap
 export type $ZodMapParams = TypeParams<schemas.$ZodMap, "keyType" | "valueType">;
 // @__NO_SIDE_EFFECTS__
-export function _map<Key extends schemas.$ZodObject, Value extends schemas.$ZodObject>(
+export function _map<Key extends schemas.$ZodType, Value extends schemas.$ZodType>(
   Class: util.SchemaClass<schemas.$ZodMap>,
   keyType: Key,
   valueType: Value,
@@ -1325,7 +1325,7 @@ export function _map<Key extends schemas.$ZodObject, Value extends schemas.$ZodO
 // ZodSet
 export type $ZodSetParams = TypeParams<schemas.$ZodSet, "valueType">;
 // @__NO_SIDE_EFFECTS__
-export function _set<Value extends schemas.$ZodObject>(
+export function _set<Value extends schemas.$ZodType>(
   Class: util.SchemaClass<schemas.$ZodSet>,
   valueType: Value,
   params?: string | $ZodSetParams
