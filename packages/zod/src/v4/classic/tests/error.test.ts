@@ -378,6 +378,13 @@ test("formatting", () => {
   expect(errorWithNumber.inner?.name?._errors).toEqual([5]);
 });
 
+test("inferFormattedError preserves the output boundary", () => {
+  type FormattedError = z.inferFormattedError<z.ZodType<{ name: string }, number>>;
+  const error: FormattedError = { _errors: [], name: { _errors: [] } };
+
+  expect(error.name?._errors).toEqual([]);
+});
+
 test("formatting with nullable and optional fields", () => {
   const nameSchema = z.string().refine((val) => val.length > 5);
   const schema = z.object({
