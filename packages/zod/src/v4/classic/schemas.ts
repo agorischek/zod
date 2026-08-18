@@ -2032,7 +2032,10 @@ export function literal<const T extends util.Literal>(
   value: T,
   params?: string | core.$ZodLiteralParams
 ): ZodLiteral<T>;
-export function literal(value: any, params: any) {
+export function literal(
+  value: util.Literal | ReadonlyArray<util.Literal>,
+  params?: string | core.$ZodLiteralParams
+) {
   return new ZodLiteral({
     type: "literal",
     values: Array.isArray(value) ? value : [value],

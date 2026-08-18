@@ -1341,7 +1341,10 @@ export function literal<const T extends util.Literal>(
   params?: string | core.$ZodLiteralParams
 ): ZodMiniLiteral<T>;
 // @__NO_SIDE_EFFECTS__
-export function literal(value: any, params: any) {
+export function literal(
+  value: util.Literal | ReadonlyArray<util.Literal>,
+  params?: string | core.$ZodLiteralParams
+) {
   return new ZodMiniLiteral({
     type: "literal",
     values: Array.isArray(value) ? value : [value],

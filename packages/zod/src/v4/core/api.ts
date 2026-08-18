@@ -1406,7 +1406,11 @@ export function _literal<const T extends util.Literal>(
   params?: string | $ZodLiteralParams
 ): schemas.$ZodLiteral<T>;
 // @__NO_SIDE_EFFECTS__
-export function _literal(Class: util.SchemaClass<schemas.$ZodLiteral>, value: any, params: any) {
+export function _literal(
+  Class: util.SchemaClass<schemas.$ZodLiteral>,
+  value: util.Literal | ReadonlyArray<util.Literal>,
+  params?: string | $ZodLiteralParams
+) {
   return new Class({
     type: "literal",
     values: Array.isArray(value) ? value : [value],
