@@ -1,5 +1,5 @@
 import type * as JSONSchema from "../core/json-schema.js";
-import { type $ZodRegistry, globalRegistry } from "../core/registries.js";
+import { type GlobalMeta, type $ZodRegistry, globalRegistry } from "../core/registries.js";
 import { assignProp } from "../core/util.js";
 import * as _checks from "./checks.js";
 import * as _iso from "./iso.js";
@@ -17,7 +17,7 @@ type JSONSchemaVersion = "draft-2020-12" | "draft-7" | "draft-4" | "openapi-3.0"
 
 interface FromJSONSchemaParams {
   defaultTarget?: JSONSchemaVersion;
-  registry?: $ZodRegistry<any>;
+  registry?: $ZodRegistry<GlobalMeta>;
 }
 
 interface ConversionContext {
@@ -26,7 +26,7 @@ interface ConversionContext {
   refs: Map<string, ZodType>;
   processing: Set<string>;
   rootSchema: JSONSchema.JSONSchema;
-  registry: $ZodRegistry<any>;
+  registry: $ZodRegistry<GlobalMeta>;
 }
 
 // Keys that are recognized and handled by the conversion logic
