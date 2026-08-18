@@ -2,6 +2,7 @@
   "extends": "../../.configs/tsconfig.base.json",
   "compilerOptions": {
     "module": "nodenext",
+    "moduleResolution": "nodenext",
     "customConditions": ["@zod/source"],
     "noEmit": true,
     "types": ["vitest", "recheck"]
