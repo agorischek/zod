@@ -4,6 +4,9 @@
   "type": "module",
   "license": "MIT",
   "author": "Colin McDonnell <zod@colinhacks.com>",
+  "engines": {
+    "node": ">=24"
+  },
   "description": "TypeScript-first schema declaration and validation library with static type inference",
   "homepage": "https://zod.dev",
   "llms": "https://zod.dev/llms.txt",
