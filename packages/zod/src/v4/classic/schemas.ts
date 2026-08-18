@@ -175,8 +175,8 @@ export interface ZodType<
   ): ZodPipe<this, ZodTransform<Awaited<NewOut>, core.output<this>>>;
   catch(def: core.output<this>): ZodCatch<this>;
   catch(def: (ctx: core.$ZodCatchCtx) => core.output<this>): ZodCatch<this>;
-  pipe<T extends core.$ZodType<any, core.output<this>>>(
-    target: T | core.$ZodType<any, core.output<this>>
+  pipe<T extends core.$ZodType<unknown, core.output<this>>>(
+    target: T | core.$ZodType<unknown, core.output<this>>
   ): ZodPipe<this, T>;
   readonly(): ZodReadonly<this>;
 

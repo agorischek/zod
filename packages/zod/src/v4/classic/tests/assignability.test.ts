@@ -142,6 +142,9 @@ test("assignability", () => {
   // $ZodPipe
   z.unknown().pipe(z.number()) satisfies z.core.$ZodPipe;
   z.unknown().pipe(z.number()) satisfies z.ZodPipe;
+  z.string().pipe(z.string());
+  // @ts-expect-error The pipe target must accept the source output.
+  z.string().pipe(z.number());
 
   // $ZodPreprocess
   z.preprocess((v) => v, z.number()) satisfies z.core.$ZodPreprocess;
