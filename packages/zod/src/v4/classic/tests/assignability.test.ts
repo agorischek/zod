@@ -170,6 +170,11 @@ test("checks", () => {
 });
 
 test("assignability to $ZodType", () => {
+  type StandardSchema = z.ZodStandardSchemaWithJSON<z.ZodString>;
+  expectTypeOf<StandardSchema>().toMatchTypeOf<z.ZodStandardSchemaWithJSON>();
+  // @ts-expect-error Standard Schema metadata applies only to Zod schemas.
+  type InvalidStandardSchema = z.ZodStandardSchemaWithJSON<string>;
+
   z.string() satisfies z.ZodType;
   z.number() satisfies z.ZodType;
   z.boolean() satisfies z.ZodType;
