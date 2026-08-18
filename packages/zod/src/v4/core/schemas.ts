@@ -387,7 +387,8 @@ export interface $ZodStringFormatInternals<Format extends string = string>
     checks.$ZodCheckStringFormatInternals {
   def: $ZodStringFormatDef<Format>;
 }
-export interface $ZodStringFormat<Format extends string = string> extends $ZodType {
+export interface $ZodStringFormat<Format extends string = string>
+  extends $ZodType<string, string, $ZodStringFormatInternals<Format>> {
   _zod: $ZodStringFormatInternals<Format>;
 }
 
