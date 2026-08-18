@@ -6,7 +6,7 @@ type SomeType = core.SomeType;
 
 export interface ZodMiniType<
   out Output = unknown,
-  out Input = unknown,
+  Input = unknown,
   out Internals extends core.$ZodTypeInternals<Output, Input> = core.$ZodTypeInternals<Output, Input>,
 > extends core.$ZodType<Output, Input, Internals> {
   type: Internals["def"]["type"];

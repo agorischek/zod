@@ -77,7 +77,7 @@ function _installLazyMethods<T extends object>(inst: T, group: string, methods: 
 export type ZodStandardSchemaWithJSON<T> = StandardSchemaWithJSONProps<core.input<T>, core.output<T>>;
 export interface ZodType<
   out Output = unknown,
-  out Input = unknown,
+  Input = unknown,
   out Internals extends core.$ZodTypeInternals<Output, Input> = core.$ZodTypeInternals<Output, Input>,
 > extends core.$ZodType<Output, Input, Internals> {
   def: Internals["def"];
