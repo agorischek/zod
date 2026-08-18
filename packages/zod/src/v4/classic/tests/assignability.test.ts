@@ -162,6 +162,12 @@ test("assignability", () => {
   z.file() satisfies z.ZodFile;
 });
 
+test("core collection factories accept generic schemas", () => {
+  z.core._record(z.ZodRecord, z.string(), z.number()) satisfies z.core.$ZodRecord;
+  z.core._map(z.ZodMap, z.string(), z.number()) satisfies z.core.$ZodMap;
+  z.core._set(z.ZodSet, z.string()) satisfies z.core.$ZodSet;
+});
+
 test("checks", () => {
   const _a: z.core.$ZodCheck = {} as any as z.core.$ZodChecks;
   const _b: z.core.$ZodCheck = {} as any as z.core.$ZodStringFormatChecks;
