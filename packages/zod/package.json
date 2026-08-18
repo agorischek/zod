@@ -12,7 +12,6 @@
   "funding": "https://github.com/sponsors/colinhacks",
   "sideEffects": false,
   "files": [
-    "src",
     "**/*.js",
     "**/*.mjs",
     "**/*.cjs",
