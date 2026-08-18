@@ -2825,12 +2825,12 @@ The Result is now fully and properly typed, and the type system can infer the sp
 If you follow the best practice of using `z.ZodTypeAny` as the generic parameter for your schema, you may encounter issues with the parsed data being typed as `any` instead of the inferred type of the schema.
 
 ```ts
-function parseData<T extends z.ZodTypeAny>(data: unknown, schema: T) {
-  return schema.parse(data);
+function parseData<T extends z.ZodTypeAny>(data: unknown, schema: T): z.infer<T> {
+  return schema.parse(data) as z.infer<T>;
 }
 
 parseData("sup", z.string());
-// => any
+// => string
 ```
 
 Due to how TypeScript inference works, it is treating `schema` like a `ZodTypeAny` instead of the inferred type. You can fix this with a type cast using `z.infer`.
