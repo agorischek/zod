@@ -210,7 +210,7 @@ export interface ZodType<
 }
 
 export interface _ZodType<out Internals extends core.$ZodTypeInternals = core.$ZodTypeInternals>
-  extends ZodType<any, any, Internals> {}
+  extends ZodType<Internals["output"], Internals["input"], Internals> {}
 
 export const ZodType: core.$constructor<ZodType> = /*@__PURE__*/ core.$constructor("ZodType", (inst, def) => {
   core.$ZodType.init(inst, def);

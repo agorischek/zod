@@ -607,6 +607,10 @@ test("empty shape", () => {
 });
 
 test("zodtype assignability", () => {
+  type InternalString = z._ZodType<z.core.$ZodStringInternals<string>>;
+  expectTypeOf<z.output<InternalString>>().toEqualTypeOf<string>();
+  expectTypeOf<z.input<InternalString>>().toEqualTypeOf<string>();
+
   // Does not error
   z.object({ hello: z.string().optional() }) satisfies z.ZodType<{ hello?: string | undefined }>;
   z.object({ hello: z.string() }) satisfies z.ZodType<{ hello?: string | undefined }>;
