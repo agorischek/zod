@@ -363,6 +363,9 @@ test("formatting", () => {
 
   type FormattedError = z.inferFormattedError<typeof schema>;
   const error2: FormattedError = result2.error!.format();
+  type GenericFormattedError = z.inferFormattedError<z.ZodType>;
+  const genericError: GenericFormattedError = result2.error!.format();
+  expect(genericError._errors).toEqual([]);
   expect(error2._errors).toEqual([]);
   expect(error2.inner?._errors).toEqual([]);
   expect(error2.inner?.name?._errors).toEqual(["Invalid input"]);
