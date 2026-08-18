@@ -1,6 +1,11 @@
 import { inspect } from "node:util";
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
+
+test("compat error utility types accept base schemas", () => {
+  type Formatted = z.inferFormattedError<z.ZodType>;
+  expectTypeOf<Formatted>().toMatchTypeOf<{ _errors: string[] }>();
+});
 
 test("error creation", () => {
   const err1 = new z.ZodError([]);
