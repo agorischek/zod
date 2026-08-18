@@ -581,6 +581,9 @@ test("z.pipe", () => {
   type a_out = z.output<typeof a>;
   expectTypeOf<a_out>().toEqualTypeOf<number>();
 
+  const chained = z.string().pipe(z.transform((value) => value.length));
+  expectTypeOf<z.output<typeof chained>>().toEqualTypeOf<number>();
+
   expect(z.parse(a, "123")).toEqual(3);
   expect(z.parse(a, "hello")).toEqual(5);
   expect(() => z.parse(a, 123)).toThrow();
