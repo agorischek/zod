@@ -1,5 +1,12 @@
 import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v3";
+import type * as core from "../core.js";
+import type * as schemas from "../schemas.js";
+
+expectTypeOf<core.input<schemas.$ZodType<string, number>>>().toEqualTypeOf<number>();
+expectTypeOf<core.output<schemas.$ZodType<string, number>>>().toEqualTypeOf<string>();
+// @ts-expect-error Type helpers only accept Zod schemas.
+type InvalidInput = core.input<string>;
 
 test("test", () => {
   expect(true).toBe(true);
