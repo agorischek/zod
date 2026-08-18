@@ -1,6 +1,14 @@
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 
 import * as z from "zod/v4";
+
+test("pipe requires its target to accept the source output", () => {
+  const schema = z.string();
+  expectTypeOf(schema.pipe(z.string())).toEqualTypeOf<z.ZodPipe<z.ZodString, z.ZodString>>();
+
+  // @ts-expect-error ZodNumber cannot consume a string output.
+  schema.pipe(z.number());
+});
 
 test("string to number pipe", () => {
   const schema = z.string().transform(Number).pipe(z.number());
