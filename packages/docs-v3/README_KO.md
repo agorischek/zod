@@ -1821,7 +1821,7 @@ type Category = z.infer<typeof baseCategorySchema> & {
   subcategories: Category[];
 };
 
-const categorySchema: z.ZodType = baseCategorySchema.extend({
+const categorySchema: z.ZodType<Category> = baseCategorySchema.extend({
   subcategories: z.lazy(() => categorySchema.array()),
 });
 
