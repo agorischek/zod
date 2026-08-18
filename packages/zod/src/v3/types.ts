@@ -48,9 +48,9 @@ export interface RefinementCtx {
 }
 export type ZodRawShape = { [k: string]: ZodTypeAny };
 export type ZodTypeAny = ZodType<any, any, any>;
-export type TypeOf<T extends ZodType<any, any, any>> = T["_output"];
-export type input<T extends ZodType<any, any, any>> = T["_input"];
-export type output<T extends ZodType<any, any, any>> = T["_output"];
+export type TypeOf<T extends ZodTypeAny> = T["_output"];
+export type input<T extends ZodTypeAny> = T["_input"];
+export type output<T extends ZodTypeAny> = T["_output"];
 export type { TypeOf as infer };
 
 export type CustomErrorParams = Partial<util.Omit<ZodCustomIssue, "code">>;
