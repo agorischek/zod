@@ -259,6 +259,12 @@ test("custom path in custom error map", () => {
 //   expect(() => asdf.safeParse("foo")).not.toThrow();
 // });
 
+test("inferFormattedError accepts core schema types", () => {
+  type FormattedError = z.inferFormattedError<z.core.$ZodType<{ name: string }>>;
+  const error: FormattedError = { _errors: [], name: { _errors: [] } };
+  expect(error.name?._errors).toEqual([]);
+});
+
 test("root level formatting", () => {
   const schema = z.string().email();
   const result = schema.safeParse("asdfsdf");
