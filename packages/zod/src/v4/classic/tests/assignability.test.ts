@@ -184,6 +184,11 @@ test("assignability to $ZodType", () => {
   z.set(z.string()) satisfies z.ZodType;
   z.literal("example") satisfies z.ZodType;
 
+  type StringInputNumberOutput = z.ZodType<number, string>;
+  expectTypeOf<StringInputNumberOutput["~standard"]>().toEqualTypeOf<
+    z.ZodStandardSchemaWithJSON<StringInputNumberOutput>
+  >();
+
   expectTypeOf<z.ZodType extends z.core.$ZodType ? true : false>().toEqualTypeOf<true>();
 });
 
