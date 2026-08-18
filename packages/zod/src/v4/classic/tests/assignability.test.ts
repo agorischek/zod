@@ -169,6 +169,16 @@ test("checks", () => {
   const _d: z.core.$ZodType = {} as any as z.core.$ZodStringFormatTypes;
 });
 
+test("standard schema types require Zod schemas", () => {
+  type _CoreStandardSchema = z.core.$ZodStandardSchema<z.ZodString>;
+  type _ClassicStandardSchema = z.ZodStandardSchemaWithJSON<z.ZodString>;
+
+  // @ts-expect-error Standard Schema helpers only accept Zod schemas.
+  type _InvalidCoreStandardSchema = z.core.$ZodStandardSchema<string>;
+  // @ts-expect-error Standard Schema helpers only accept Zod schemas.
+  type _InvalidClassicStandardSchema = z.ZodStandardSchemaWithJSON<string>;
+});
+
 test("assignability to $ZodType", () => {
   z.string() satisfies z.ZodType;
   z.number() satisfies z.ZodType;
