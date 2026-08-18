@@ -38,7 +38,7 @@ export interface ZodMiniType<
 }
 
 interface _ZodMiniType<out Internals extends core.$ZodTypeInternals = core.$ZodTypeInternals>
-  extends ZodMiniType<any, any, Internals> {}
+  extends ZodMiniType<Internals["output"], Internals["input"], Internals> {}
 
 export const ZodMiniType: core.$constructor<ZodMiniType> = /*@__PURE__*/ core.$constructor(
   "ZodMiniType",
