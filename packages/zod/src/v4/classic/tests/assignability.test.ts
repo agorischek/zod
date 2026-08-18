@@ -3,6 +3,11 @@ import { expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
 test("assignability", () => {
+  type StringStandardSchema = z.ZodStandardSchemaWithJSON<z.ZodString>;
+  expectTypeOf<StringStandardSchema["types"]>().toEqualTypeOf<{ input: string; output: string } | undefined>();
+  // @ts-expect-error Zod standard schemas require a Zod type.
+  type InvalidStandardSchema = z.ZodStandardSchemaWithJSON<string>;
+
   // $ZodString
   z.string() satisfies z.core.$ZodString;
   z.string() satisfies z.ZodString;
