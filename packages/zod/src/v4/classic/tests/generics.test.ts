@@ -64,9 +64,11 @@ test("generic on output type", () => {
     return opts.schema;
   };
 
-  createV4Schema({
+  const schema = createV4Schema({
     schema: z.object({
       name: z.string(),
     }),
-  })?._zod?.output?.name;
+  });
+
+  expectTypeOf<z.ZodStandardSchemaWithJSON<typeof schema>>().toMatchTypeOf<typeof schema["~standard"]>();
 });
