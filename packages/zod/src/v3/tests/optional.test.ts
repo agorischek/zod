@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 
 import * as z from "zod/v3";
 
-function checkErrors(a: z.ZodTypeAny, bad: any) {
+function checkErrors(a: z.ZodTypeAny, bad: unknown) {
   let expected: any;
   try {
     a.parse(bad);
