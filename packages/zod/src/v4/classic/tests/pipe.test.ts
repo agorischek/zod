@@ -2,6 +2,11 @@ import { expect, test } from "vitest";
 
 import * as z from "zod/v4";
 
+const incompleteSchema = { _zod: {} as z.core._$ZodTypeInternals };
+// @ts-expect-error A schema boundary requires the complete $ZodType contract.
+const invalidSchemaBoundary: z.core.SomeType = incompleteSchema;
+void invalidSchemaBoundary;
+
 test("string to number pipe", () => {
   const schema = z.string().transform(Number).pipe(z.number());
   expect(schema.parse("1234")).toEqual(1234);
