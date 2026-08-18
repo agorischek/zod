@@ -589,8 +589,8 @@ function isTransforming(
   return false;
 }
 
-export type ZodStandardSchemaWithJSON<T> = StandardSchemaWithJSONProps<core.input<T>, core.output<T>>;
-export interface ZodStandardJSONSchemaPayload<T> extends JSONSchema.BaseSchema {
+export type ZodStandardSchemaWithJSON<T extends schemas.$ZodType> = StandardSchemaWithJSONProps<core.input<T>, core.output<T>>;
+export interface ZodStandardJSONSchemaPayload<T extends schemas.$ZodType> extends JSONSchema.BaseSchema {
   "~standard": ZodStandardSchemaWithJSON<T>;
 }
 

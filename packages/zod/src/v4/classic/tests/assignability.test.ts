@@ -170,6 +170,9 @@ test("checks", () => {
 });
 
 test("assignability to $ZodType", () => {
+  // @ts-expect-error Standard schema JSON props require a Zod schema.
+  type _InvalidStandardSchema = z.ZodStandardSchemaWithJSON<string>;
+
   z.string() satisfies z.ZodType;
   z.number() satisfies z.ZodType;
   z.boolean() satisfies z.ZodType;
