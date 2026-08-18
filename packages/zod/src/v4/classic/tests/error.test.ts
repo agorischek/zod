@@ -486,6 +486,10 @@ test("inferFlattenedErrors", () => {
   const result = schemaWithTransform.safeParse({});
 
   expect(result.success).toBe(false);
+  type FormattedErrors = z.inferFormattedError<typeof schemaWithTransform>;
+  const formattedError: FormattedErrors = result.error!.format();
+  expect(formattedError._errors).toEqual([]);
+
   type ValidationErrors = z.inferFlattenedErrors<typeof schemaWithTransform>;
   const error: ValidationErrors = result.error!.flatten();
   expect(error).toMatchInlineSnapshot(`
