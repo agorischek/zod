@@ -5,6 +5,7 @@
     "customConditions": ["@zod/source"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
+    "noEmit": true,
     "types": []
   },
   "include": ["**/*.ts", "**/*.mts", "**/*.cts"],
