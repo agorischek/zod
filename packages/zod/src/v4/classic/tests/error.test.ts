@@ -1,5 +1,5 @@
 import { inspect } from "node:util";
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
 test("error creation", () => {
@@ -342,6 +342,12 @@ test("detect issue with input fallback", () => {
       } // should be number but it's a string
     );
   expect(() => schema.parse("hello")).toThrow(z.ZodError);
+});
+
+test("inferFormattedError accepts the public ZodType boundary", () => {
+  type FormattedError = z.inferFormattedError<z.ZodType<{ name: string }>>;
+
+  expectTypeOf<FormattedError>().toEqualTypeOf<z.core.$ZodFormattedError<{ name: string }>>();
 });
 
 test("formatting", () => {
