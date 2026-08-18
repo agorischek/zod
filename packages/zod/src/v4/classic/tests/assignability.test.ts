@@ -185,6 +185,7 @@ test("assignability to $ZodType", () => {
   z.literal("example") satisfies z.ZodType;
 
   expectTypeOf<z.ZodType extends z.core.$ZodType ? true : false>().toEqualTypeOf<true>();
+  expectTypeOf<z.inferFormattedError<z.ZodType>>().toEqualTypeOf<z.core.$ZodFormattedError<unknown, string>>();
 });
 
 test("assignability with narrowing", () => {
