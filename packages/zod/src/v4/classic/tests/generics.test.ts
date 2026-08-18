@@ -70,3 +70,10 @@ test("generic on output type", () => {
     }),
   })?._zod?.output?.name;
 });
+
+test("generic input type is contravariant", () => {
+  const acceptsUnknown = z.coerce.string();
+  const acceptsString: z.ZodType<string, string> = acceptsUnknown;
+
+  expectTypeOf(acceptsString).toMatchTypeOf<z.ZodType<string, string>>();
+});
