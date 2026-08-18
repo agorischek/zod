@@ -1,7 +1,7 @@
 /**
  * The Standard Schema interface.
  */
-export type StandardSchemaV1<Input = unknown, Output = Input> = {
+export type StandardSchemaV1<Input = unknown, Output = unknown> = {
   /**
    * The Standard Schema properties.
    */
@@ -12,7 +12,7 @@ export declare namespace StandardSchemaV1 {
   /**
    * The Standard Schema properties interface.
    */
-  export interface Props<Input = unknown, Output = Input> {
+  export interface Props<Input = unknown, Output = unknown> {
     /**
      * The version number of the standard.
      */
@@ -87,7 +87,7 @@ export declare namespace StandardSchemaV1 {
   /**
    * The Standard Schema types interface.
    */
-  export interface Types<Input = unknown, Output = Input> {
+  export interface Types<Input = unknown, Output = unknown> {
     /**
      * The input type of the schema.
      */

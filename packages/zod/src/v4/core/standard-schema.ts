@@ -31,14 +31,14 @@ export declare namespace StandardTypedV1 {
 }
 
 /** The Standard Schema interface. */
-export interface StandardSchemaV1<Input = unknown, Output = Input> {
+export interface StandardSchemaV1<Input = unknown, Output = unknown> {
   /** The Standard Schema properties. */
   readonly "~standard": StandardSchemaV1.Props<Input, Output>;
 }
 
 export declare namespace StandardSchemaV1 {
   /** The Standard Schema properties interface. */
-  export interface Props<Input = unknown, Output = Input> extends StandardTypedV1.Props<Input, Output> {
+  export interface Props<Input = unknown, Output = unknown> extends StandardTypedV1.Props<Input, Output> {
     /** Validates unknown input values. */
     readonly validate: (
       value: unknown,
