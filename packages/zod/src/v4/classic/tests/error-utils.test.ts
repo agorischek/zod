@@ -464,6 +464,10 @@ test("z.toDotPath", () => {
 
   expect(z.core.toDotPath(["a", Symbol("b"), 0, "c"])).toMatchInlineSnapshot(`"a["Symbol(b)"][0].c"`);
 
+  expect(z.core.toDotPath(["a", { key: "b" }, { key: 0 }, { key: Symbol("c") }])).toMatchInlineSnapshot(
+    `"a.b[0]["Symbol(c)"]"`
+  );
+
   // Test with periods in keys
   expect(z.core.toDotPath(["user.name", "first.last"])).toMatchInlineSnapshot(`"["user.name"]["first.last"]"`);
 
