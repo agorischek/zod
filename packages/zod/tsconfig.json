@@ -3,6 +3,7 @@
   "compilerOptions": {
     "module": "nodenext",
     "customConditions": ["@zod/source"],
+    "rootDir": "./src",
     "noEmit": true,
     "types": ["vitest", "recheck"]
   },
