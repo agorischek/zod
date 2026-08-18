@@ -18,6 +18,12 @@ test("check unknown inference", () => {
   expectTypeOf<t1>().toEqualTypeOf<unknown>();
 });
 
+test("formatted error preserves a schema's output boundary", () => {
+  const schema = z.object({ value: z.string() });
+  type FormattedError = z.inferFormattedError<typeof schema>;
+  expectTypeOf<FormattedError>().toEqualTypeOf<z.$ZodFormattedError<{ value: string }, string>>();
+});
+
 test("check never inference", () => {
   const t1 = z.never();
   expect(() => t1.parse(undefined)).toThrow();
