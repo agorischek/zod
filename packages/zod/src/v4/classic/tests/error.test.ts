@@ -378,6 +378,15 @@ test("formatting", () => {
   expect(errorWithNumber.inner?.name?._errors).toEqual([5]);
 });
 
+test("inferFormattedError accepts the generic ZodType boundary", () => {
+  const schema: z.ZodType = z.string();
+  const result = schema.safeParse(42);
+
+  expect(result.success).toBe(false);
+  const error: z.inferFormattedError<typeof schema> = result.error!.format();
+  expect(error._errors).toEqual(["Invalid input: expected string, received number"]);
+});
+
 test("formatting with nullable and optional fields", () => {
   const nameSchema = z.string().refine((val) => val.length > 5);
   const schema = z.object({
