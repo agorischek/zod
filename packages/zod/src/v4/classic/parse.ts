@@ -5,6 +5,42 @@ export type ZodSafeParseResult<T> = ZodSafeParseSuccess<T> | ZodSafeParseError<T
 export type ZodSafeParseSuccess<T> = { success: true; data: T; error?: never };
 export type ZodSafeParseError<T> = { success: false; data?: never; error: ZodError<T> };
 
+type ZodSafeParse = <T extends core.$ZodType>(
+  schema: T,
+  value: unknown,
+  _ctx?: core.ParseContext<core.$ZodIssue>
+) => ZodSafeParseResult<core.output<T>>;
+
+type ZodSafeParseAsync = <T extends core.$ZodType>(
+  schema: T,
+  value: unknown,
+  _ctx?: core.ParseContext<core.$ZodIssue>
+) => Promise<ZodSafeParseResult<core.output<T>>>;
+
+type ZodSafeEncode = <T extends core.$ZodType>(
+  schema: T,
+  value: core.output<T>,
+  _ctx?: core.ParseContext<core.$ZodIssue>
+) => ZodSafeParseResult<core.input<T>>;
+
+type ZodSafeDecode = <T extends core.$ZodType>(
+  schema: T,
+  value: core.input<T>,
+  _ctx?: core.ParseContext<core.$ZodIssue>
+) => ZodSafeParseResult<core.output<T>>;
+
+type ZodSafeEncodeAsync = <T extends core.$ZodType>(
+  schema: T,
+  value: core.output<T>,
+  _ctx?: core.ParseContext<core.$ZodIssue>
+) => Promise<ZodSafeParseResult<core.input<T>>>;
+
+type ZodSafeDecodeAsync = <T extends core.$ZodType>(
+  schema: T,
+  value: core.input<T>,
+  _ctx?: core.ParseContext<core.$ZodIssue>
+) => Promise<ZodSafeParseResult<core.output<T>>>;
+
 export const parse: <T extends core.$ZodType>(
   schema: T,
   value: unknown,
@@ -19,18 +55,9 @@ export const parseAsync: <T extends core.$ZodType>(
   _params?: { callee?: core.util.AnyFunc; Err?: core.$ZodErrorClass }
 ) => Promise<core.output<T>> = /* @__PURE__ */ core._parseAsync(ZodRealError);
 
-export const safeParse: <T extends core.$ZodType>(
-  schema: T,
-  value: unknown,
-  _ctx?: core.ParseContext<core.$ZodIssue>
-  // _params?: { callee?: core.util.AnyFunc; Err?: core.$ZodErrorClass }
-) => ZodSafeParseResult<core.output<T>> = /* @__PURE__ */ core._safeParse(ZodRealError) as any;
+export const safeParse = /* @__PURE__ */ core._safeParse(ZodRealError) as ZodSafeParse;
 
-export const safeParseAsync: <T extends core.$ZodType>(
-  schema: T,
-  value: unknown,
-  _ctx?: core.ParseContext<core.$ZodIssue>
-) => Promise<ZodSafeParseResult<core.output<T>>> = /* @__PURE__ */ core._safeParseAsync(ZodRealError) as any;
+export const safeParseAsync = /* @__PURE__ */ core._safeParseAsync(ZodRealError) as ZodSafeParseAsync;
 
 // Codec functions
 export const encode: <T extends core.$ZodType>(
@@ -57,26 +84,10 @@ export const decodeAsync: <T extends core.$ZodType>(
   _ctx?: core.ParseContext<core.$ZodIssue>
 ) => Promise<core.output<T>> = /* @__PURE__ */ core._decodeAsync(ZodRealError);
 
-export const safeEncode: <T extends core.$ZodType>(
-  schema: T,
-  value: core.output<T>,
-  _ctx?: core.ParseContext<core.$ZodIssue>
-) => ZodSafeParseResult<core.input<T>> = /* @__PURE__ */ core._safeEncode(ZodRealError) as any;
+export const safeEncode = /* @__PURE__ */ core._safeEncode(ZodRealError) as ZodSafeEncode;
 
-export const safeDecode: <T extends core.$ZodType>(
-  schema: T,
-  value: core.input<T>,
-  _ctx?: core.ParseContext<core.$ZodIssue>
-) => ZodSafeParseResult<core.output<T>> = /* @__PURE__ */ core._safeDecode(ZodRealError) as any;
+export const safeDecode = /* @__PURE__ */ core._safeDecode(ZodRealError) as ZodSafeDecode;
 
-export const safeEncodeAsync: <T extends core.$ZodType>(
-  schema: T,
-  value: core.output<T>,
-  _ctx?: core.ParseContext<core.$ZodIssue>
-) => Promise<ZodSafeParseResult<core.input<T>>> = /* @__PURE__ */ core._safeEncodeAsync(ZodRealError) as any;
+export const safeEncodeAsync = /* @__PURE__ */ core._safeEncodeAsync(ZodRealError) as ZodSafeEncodeAsync;
 
-export const safeDecodeAsync: <T extends core.$ZodType>(
-  schema: T,
-  value: core.input<T>,
-  _ctx?: core.ParseContext<core.$ZodIssue>
-) => Promise<ZodSafeParseResult<core.output<T>>> = /* @__PURE__ */ core._safeDecodeAsync(ZodRealError) as any;
+export const safeDecodeAsync = /* @__PURE__ */ core._safeDecodeAsync(ZodRealError) as ZodSafeDecodeAsync;

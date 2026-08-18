@@ -1,5 +1,5 @@
 import { inspect } from "node:util";
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
 test("error creation", () => {
@@ -21,6 +21,20 @@ test("error creation", () => {
   err1.message;
   err2.message;
   err3.message;
+});
+
+test("safe parse functions preserve the classic error type", async () => {
+  const parsed = z.safeParse(z.string(), 123);
+  if (!parsed.success) {
+    expectTypeOf(parsed.error).toEqualTypeOf<z.ZodError<string>>();
+    parsed.error.format();
+  }
+
+  const decoded = await z.safeDecodeAsync(z.unknown().pipe(z.string()), 123);
+  if (!decoded.success) {
+    expectTypeOf(decoded.error).toEqualTypeOf<z.ZodError<string>>();
+    decoded.error.flatten();
+  }
 });
 
 test("do not allow error and message together", () => {
