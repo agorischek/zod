@@ -11,6 +11,9 @@
   "mcpServer": "https://mcp.inkeep.com/zod/mcp",
   "funding": "https://github.com/sponsors/colinhacks",
   "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
   "files": [
     "src",
     "**/*.js",
