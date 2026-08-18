@@ -57,3 +57,10 @@ test("The callback's return value becomes the apply's return value.", () => {
   expect(result).toBe(symbol);
   expectTypeOf<typeof result>().toEqualTypeOf<symbol>();
 });
+
+test("apply preserves distinct input and output types", () => {
+  const schema = z.string().transform(Number).apply((s) => s);
+
+  expectTypeOf<z.input<typeof schema>>().toEqualTypeOf<string>();
+  expectTypeOf<z.output<typeof schema>>().toEqualTypeOf<number>();
+});
