@@ -4,6 +4,7 @@ import * as z from "zod/v4";
 
 test("string coercion", () => {
   const schema = z.coerce.string();
+  expectTypeOf<z.input<typeof schema>>().toEqualTypeOf<unknown>();
   expect(schema.parse("sup")).toEqual("sup");
   expect(schema.parse("")).toEqual("");
   expect(schema.parse(12)).toEqual("12");
