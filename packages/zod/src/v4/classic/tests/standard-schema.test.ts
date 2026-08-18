@@ -56,6 +56,27 @@ test("length checks", async () => {
   `);
 });
 
+test("Standard Schema helper types require Zod schemas", () => {
+  const codec = z.codec(z.string(), z.number(), {
+    decode: (str) => Number.parseFloat(str),
+    encode: (num) => num.toString(),
+  });
+  const standard: z.ZodStandardSchemaWithJSON<typeof codec> = codec["~standard"];
+  const coreStandard: z.core.$ZodStandardSchema<typeof codec> = standard;
+  const payload: z.core.ZodStandardJSONSchemaPayload<typeof codec> = codec.toJSONSchema();
+
+  expect(coreStandard).toBe(standard);
+  expect(payload["~standard"]).toBeDefined();
+
+  // @ts-expect-error Standard Schema helpers only accept Zod schemas.
+  type InvalidCoreStandard = z.core.$ZodStandardSchema<string>;
+  // @ts-expect-error Standard Schema helpers only accept Zod schemas.
+  type InvalidStandardWithJSON = z.ZodStandardSchemaWithJSON<string>;
+  // @ts-expect-error JSON Schema payloads only accept Zod schemas.
+  type InvalidPayload = z.core.ZodStandardJSONSchemaPayload<string>;
+  void (0 as unknown as InvalidCoreStandard | InvalidStandardWithJSON | InvalidPayload);
+});
+
 test("schemas conform to StandardJSONSchemaV1", async () => {
   const schema = z.codec(z.string(), z.number(), {
     decode: (str) => Number.parseFloat(str),
