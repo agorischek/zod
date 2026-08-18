@@ -2,6 +2,14 @@ import { expectTypeOf, test } from "vitest";
 
 import * as z from "zod/v4";
 
+test("ZodStandardSchemaWithJSON requires a Zod schema", () => {
+  type ValidSchema = z.ZodStandardSchemaWithJSON<z.ZodString>;
+  expectTypeOf<ValidSchema>().toMatchTypeOf<z.core.StandardSchemaV1.Props<string, string>>();
+
+  // @ts-expect-error Zod standard schemas must be backed by a Zod schema.
+  type InvalidSchema = z.ZodStandardSchemaWithJSON<string>;
+});
+
 test("assignability", () => {
   // $ZodString
   z.string() satisfies z.core.$ZodString;
