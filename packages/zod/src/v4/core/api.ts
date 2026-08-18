@@ -1159,14 +1159,14 @@ export function _slugify(): checks.$ZodCheckOverwrite<string> {
 // Array
 export type $ZodArrayParams = TypeParams<schemas.$ZodArray, "element">;
 // @__NO_SIDE_EFFECTS__
-export function _array<T extends schemas.$ZodType>(
+export function _array<T extends schemas.SomeType>(
   Class: util.SchemaClass<schemas.$ZodArray>,
   element: T,
   params?: string | $ZodArrayParams
 ): schemas.$ZodArray<T> {
   return new Class({
     type: "array",
-    element,
+    element: element as schemas.$ZodType,
     // get element() {
     //   return element;
     // },

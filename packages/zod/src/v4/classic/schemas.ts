@@ -1416,7 +1416,7 @@ export const ZodArray: core.$constructor<ZodArray> = /*@__PURE__*/ core.$constru
 });
 
 export function array<T extends core.SomeType>(element: T, params?: string | core.$ZodArrayParams): ZodArray<T> {
-  return core._array(ZodArray, element as any, params) as any;
+  return core._array(ZodArray, element, params) as any;
 }
 
 // .keyof
