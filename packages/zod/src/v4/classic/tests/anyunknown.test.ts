@@ -18,6 +18,12 @@ test("check unknown inference", () => {
   expectTypeOf<t1>().toEqualTypeOf<unknown>();
 });
 
+test("custom schemas accept unknown input", () => {
+  const schema = z.custom<string>();
+  expectTypeOf<z.output<typeof schema>>().toEqualTypeOf<string>();
+  expectTypeOf<z.input<typeof schema>>().toEqualTypeOf<unknown>();
+});
+
 test("check never inference", () => {
   const t1 = z.never();
   expect(() => t1.parse(undefined)).toThrow();

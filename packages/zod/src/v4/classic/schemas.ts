@@ -2632,7 +2632,7 @@ export function check<O = unknown>(fn: core.CheckFn<O>): core.$ZodCheck<O> {
 export function custom<O>(
   fn?: (data: unknown) => unknown,
   _params?: string | core.$ZodCustomParams | undefined
-): ZodCustom<O, O> {
+): ZodCustom<O, unknown> {
   return core._custom(ZodCustom, fn ?? (() => true), _params) as any;
 }
 
