@@ -362,6 +362,10 @@ test("formatting", () => {
   expect(error1.inner?.name?.[1]).toEqual(undefined);
 
   type FormattedError = z.inferFormattedError<typeof schema>;
+  const coercedSchema = z.coerce.string();
+  type CoercedFormattedError = z.inferFormattedError<typeof coercedSchema>;
+  const coercedError: CoercedFormattedError = { _errors: [] };
+  expect(coercedError._errors).toEqual([]);
   const error2: FormattedError = result2.error!.format();
   expect(error2._errors).toEqual([]);
   expect(error2.inner?._errors).toEqual([]);
