@@ -580,6 +580,7 @@ test("z.pipe", () => {
   expectTypeOf<a_in>().toEqualTypeOf<string>();
   type a_out = z.output<typeof a>;
   expectTypeOf<a_out>().toEqualTypeOf<number>();
+  expectTypeOf(a).toEqualTypeOf<z.ZodPipe<z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>, z.ZodNumber>>();
 
   expect(z.parse(a, "123")).toEqual(3);
   expect(z.parse(a, "hello")).toEqual(5);
