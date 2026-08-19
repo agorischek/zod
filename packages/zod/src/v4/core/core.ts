@@ -144,8 +144,22 @@ interface GlobalThisWithConfig {
   __zod_globalConfig?: $ZodConfig;
 }
 
-(globalThis as GlobalThisWithConfig).__zod_globalConfig ??= {};
-export const globalConfig: $ZodConfig = (globalThis as GlobalThisWithConfig).__zod_globalConfig!;
+const globalThisWithConfig = globalThis as GlobalThisWithConfig;
+
+if (
+  !Object.prototype.hasOwnProperty.call(globalThisWithConfig, "__zod_globalConfig") ||
+  globalThisWithConfig.__zod_globalConfig === null ||
+  typeof globalThisWithConfig.__zod_globalConfig !== "object"
+) {
+  Object.defineProperty(globalThisWithConfig, "__zod_globalConfig", {
+    configurable: true,
+    enumerable: true,
+    value: {},
+    writable: true,
+  });
+}
+
+export const globalConfig: $ZodConfig = globalThisWithConfig.__zod_globalConfig;
 
 export function config(newConfig?: Partial<$ZodConfig>): $ZodConfig {
   if (newConfig) Object.assign(globalConfig, newConfig);
