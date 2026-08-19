@@ -3,10 +3,18 @@ import * as zod4 from "zod4";
 import * as zodNext from "../zod/src/index.js";
 
 export { zod3, zod4, zodNext };
-export function makeSchema<T>(factory: (z: typeof zod4) => T) {
+
+type Zod4Module = typeof zod4;
+
+function asZod4Module(zod: typeof zod3 | Zod4Module): Zod4Module {
+  // Zod 3 and 4 share the benchmark factory surface but have incompatible module types.
+  return zod as unknown as Zod4Module;
+}
+
+export function makeSchema<T>(factory: (z: Zod4Module) => T) {
   return {
-    zod3: factory(zod3 as any) as T,
-    zod4: factory(zod4 as any) as T,
+    zod3: factory(asZod4Module(zod3)),
+    zod4: factory(asZod4Module(zod4)),
     // zod4Ts: factory(zodNewTs as any),
   };
 }
