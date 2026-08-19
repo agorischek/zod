@@ -148,6 +148,17 @@ interface GlobalThisWithConfig {
 export const globalConfig: $ZodConfig = (globalThis as GlobalThisWithConfig).__zod_globalConfig!;
 
 export function config(newConfig?: Partial<$ZodConfig>): $ZodConfig {
-  if (newConfig) Object.assign(globalConfig, newConfig);
+  if (newConfig) {
+    for (const key of Reflect.ownKeys(newConfig)) {
+      if (Object.prototype.propertyIsEnumerable.call(newConfig, key)) {
+        Object.defineProperty(globalConfig, key, {
+          value: Reflect.get(newConfig, key),
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        });
+      }
+    }
+  }
   return globalConfig;
 }
