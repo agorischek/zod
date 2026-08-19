@@ -185,6 +185,8 @@ test("assignability to $ZodType", () => {
   z.literal("example") satisfies z.ZodType;
 
   expectTypeOf<z.ZodType extends z.core.$ZodType ? true : false>().toEqualTypeOf<true>();
+  expectTypeOf<z.ZodType<string, unknown>>().toMatchTypeOf<z.ZodType<string, string>>();
+  expectTypeOf<z.ZodType<string, string>>().not.toMatchTypeOf<z.ZodType<string, unknown>>();
 });
 
 test("assignability with narrowing", () => {
