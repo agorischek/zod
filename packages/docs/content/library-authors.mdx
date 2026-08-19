@@ -121,7 +121,7 @@ if ("_zod" in schema) {
 
 ## How to support Zod and Zod Mini simultaneously?
 
-Your library code should only import from `"zod/v4/core"`. This sub-package defines the interfaces, classes, and utilities that are shared between Zod and Zod Mini. As long as you follow this rule, both Zod and Zod Mini will work automatically.
+Your library code should only import from `"zod/v4/core"`. This sub-package defines the interfaces, classes, and utilities that are shared between Zod and Zod Mini. Use `$ZodType` at public boundaries so user-defined schemas remain supported; reserve narrower first-party unions such as `$ZodTypes` for implementation code that intentionally handles only known Zod schema classes. As long as you follow this rule, both Zod and Zod Mini will work automatically.
 
 ```ts
 // library code

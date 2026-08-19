@@ -178,11 +178,10 @@ The `_zod` internals property contains some notable properties:
 - `.output` — A virtual property that "stores" the schema's *inferred output type*.
 - `.run()` — The schema's internal parser implementation.
 
-If you are implementing a tool (say, a code generator) that must traverse Zod schemas, you can cast any schema to `$ZodTypes` and use the `def` property to discriminate between these classes.
+If you are implementing a tool (say, a code generator) that must traverse known first-party Zod schemas, accept `$ZodTypes` directly and use the `def` property to discriminate between these classes. Keep `$ZodType` at boundaries that may receive user-defined schemas.
 
 ```ts
-export function walk(_schema: z.$ZodType) {
-  const schema = _schema as z.$ZodTypes;
+export function walk(schema: z.$ZodTypes) {
   const def = schema._zod.def;
   switch (def.type) {
     case "string": {
