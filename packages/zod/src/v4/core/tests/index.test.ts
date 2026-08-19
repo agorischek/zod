@@ -1,8 +1,10 @@
 import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v3";
 
-test("test", () => {
-  expect(true).toBe(true);
+test("string parsing preserves valid strings", () => {
+  const value = "Hello, Zod! 123";
+
+  expect(z.string().parse(value)).toBe(value);
 });
 
 test("test2", () => {
