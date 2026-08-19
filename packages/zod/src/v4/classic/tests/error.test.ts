@@ -1,5 +1,5 @@
 import { inspect } from "node:util";
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
 test("error creation", () => {
@@ -345,6 +345,8 @@ test("detect issue with input fallback", () => {
 });
 
 test("formatting", () => {
+  expectTypeOf<z.inferFormattedError<z.core.$ZodType>>().toEqualTypeOf<z.core.$ZodFormattedError<unknown>>();
+
   const invalidItem = {
     inner: { name: ["aasd", "asdfasdfasfd"] },
   };
