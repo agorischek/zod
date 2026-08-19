@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import * as z from "zod/v4";
 import * as core from "zod/v4/core";
+import * as configModule from "zod/v4/core/config";
 
 // `globalConfig` is attached to `globalThis.__zod_globalConfig` so that a
 // single config object is shared across CJS/ESM builds and across multiple
@@ -20,6 +21,8 @@ afterEach(() => {
 
 test("globalConfig is singleton and attached to globalThis", () => {
   expect(core.globalConfig).toBe((globalThis as any).__zod_globalConfig);
+  expect(configModule.globalConfig).toBe(core.globalConfig);
+  expect(configModule.config).toBe(core.config);
 });
 
 test("z.config writes are observed via globalThis.__zod_globalConfig", () => {
