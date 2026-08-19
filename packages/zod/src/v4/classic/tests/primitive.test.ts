@@ -60,7 +60,8 @@ test("literal bigint schema", () => {
 });
 
 test("string schema", () => {
-  stringSchema.parse("foo");
+  const value = "Hello, Zod! 123\n";
+  expect(stringSchema.parse(value)).toBe(value);
   expect(() => stringSchema.parse(Math.random())).toThrow();
   expect(() => stringSchema.parse(true)).toThrow();
   expect(() => stringSchema.parse(undefined)).toThrow();
