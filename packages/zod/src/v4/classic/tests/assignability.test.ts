@@ -149,6 +149,9 @@ test("assignability", () => {
   z.preprocess((v) => v, z.number()) satisfies z.core.$ZodPipe<z.core.$ZodTransform, z.ZodNumber>;
   z.preprocess((v) => v, z.number()) satisfies z.ZodPipe<z.core.$ZodTransform, z.ZodNumber>;
 
+  // A piped schema keeps its output type while accepting the input required by its target.
+  z.string().pipe(z.number()) satisfies z.ZodPipe<z.ZodString, z.ZodNumber>;
+
   // $ZodSuccess
   z.success(z.string()) satisfies z.core.$ZodSuccess;
   z.success(z.string()) satisfies z.ZodSuccess;
