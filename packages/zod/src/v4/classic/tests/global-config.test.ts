@@ -16,6 +16,7 @@ import * as core from "zod/v4/core";
 afterEach(() => {
   // Don't leak config mutations into other test files.
   delete core.globalConfig.jitless;
+  Reflect.deleteProperty(core.globalConfig, "__proto__");
 });
 
 test("globalConfig is singleton and attached to globalThis", () => {
@@ -36,4 +37,9 @@ test("pre-set globalThis.__zod_globalConfig is preserved on import", () => {
   direct.jitless = true;
   expect(core.globalConfig.jitless).toBe(true);
   expect(z.config()).toBe(core.globalConfig);
+});
+
+test("z.config does not mutate its prototype", () => {
+  z.config(JSON.parse('{"__proto__":{"polluted":true}}'));
+  expect(Object.getPrototypeOf(core.globalConfig)).toBe(Object.prototype);
 });
