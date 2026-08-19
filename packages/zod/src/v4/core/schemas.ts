@@ -181,7 +181,7 @@ export interface $ZodType<
   I = unknown,
   Internals extends $ZodTypeInternals<O, I> = $ZodTypeInternals<O, I>,
 > {
-  _zod: Internals;
+  readonly _zod: Internals;
   "~standard": $ZodStandardSchema<this>;
 }
 export interface _$ZodType<T extends $ZodTypeInternals = $ZodTypeInternals>
