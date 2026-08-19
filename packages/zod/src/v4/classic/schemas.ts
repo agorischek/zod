@@ -452,6 +452,8 @@ export const _ZodString: core.$constructor<_ZodString> = /*@__PURE__*/ core.$con
   });
 });
 
+export type ZodStringInput = core.input<core.$ZodString>;
+
 export interface ZodString extends _ZodString<core.$ZodStringInternals<string>> {
   // string format checks
 
