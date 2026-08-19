@@ -11,5 +11,5 @@ export const globalConfig: $ZodConfig = {};
 
 export function config(config?: Partial<$ZodConfig>): $ZodConfig {
   if (config) Object.assign(globalConfig, config);
-  return globalConfig;
+  return Object.freeze({ ...globalConfig });
 }
