@@ -31,10 +31,7 @@ export const ZodIssueCode = {
 export type inferFlattenedErrors<T extends core.$ZodType, U = string> = core.$ZodFlattenedError<core.output<T>, U>;
 
 /** @deprecated Use `z.$ZodFormattedError` */
-export type inferFormattedError<T extends core.$ZodType<any, any>, U = string> = core.$ZodFormattedError<
-  core.output<T>,
-  U
->;
+export type inferFormattedError<T extends core.$ZodType, U = string> = core.$ZodFormattedError<core.output<T>, U>;
 
 /** Use `z.$brand` instead */
 export type BRAND<T extends string | number | symbol = string | number | symbol> = {
