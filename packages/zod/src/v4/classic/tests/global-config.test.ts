@@ -27,6 +27,11 @@ test("z.config writes are observed via globalThis.__zod_globalConfig", () => {
   expect((globalThis as any).__zod_globalConfig.jitless).toBe(true);
 });
 
+test("z.config rejects invalid runtime configuration values", () => {
+  expect(() => core.config(null as never)).toThrow("Zod configuration must be an object");
+  expect(() => core.config([] as never)).toThrow("Zod configuration must be an object");
+});
+
 test("pre-set globalThis.__zod_globalConfig is preserved on import", () => {
   // Object identity is preserved across reloads of the module: anyone who
   // pre-populates `globalThis.__zod_globalConfig` before Zod loads (e.g.
