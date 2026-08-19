@@ -75,6 +75,9 @@ function _installLazyMethods<T extends object>(inst: T, group: string, methods: 
 ///////////////////////////////////////////
 
 export type ZodStandardSchemaWithJSON<T> = StandardSchemaWithJSONProps<core.input<T>, core.output<T>>;
+/** Extracts the input boundary accepted by a classic Zod schema. */
+export type ZodInput<T extends ZodType> = core.$ZodInput<T>;
+
 export interface ZodType<
   out Output = unknown,
   out Input = unknown,

@@ -176,6 +176,9 @@ export type $ZodStandardSchema<T> = StandardSchemaV1.Props<core.input<T>, core.o
 
 export type SomeType = { _zod: _$ZodTypeInternals };
 
+/** Extracts the input boundary accepted by a core Zod schema. */
+export type $ZodInput<T extends $ZodType> = T["_zod"]["input"];
+
 export interface $ZodType<
   O = unknown,
   I = unknown,
