@@ -27,6 +27,15 @@ test("z.config writes are observed via globalThis.__zod_globalConfig", () => {
   expect((globalThis as any).__zod_globalConfig.jitless).toBe(true);
 });
 
+test("z.config ignores unknown and prototype-polluting properties", () => {
+  const config = JSON.parse('{"jitless":true,"__proto__":{"polluted":true}}');
+  z.config(config);
+
+  expect(core.globalConfig.jitless).toBe(true);
+  expect(Object.getPrototypeOf(core.globalConfig)).toBe(Object.prototype);
+  expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+});
+
 test("pre-set globalThis.__zod_globalConfig is preserved on import", () => {
   // Object identity is preserved across reloads of the module: anyone who
   // pre-populates `globalThis.__zod_globalConfig` before Zod loads (e.g.
