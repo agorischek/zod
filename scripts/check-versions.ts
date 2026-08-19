@@ -1,28 +1,26 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { z } from "../packages/zod/src/index.js";
 import { version } from "../packages/zod/src/v4/core/versions.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
+const versionFileSchema = z.object({ version: z.string() });
+
+function readVersion(path: string): string {
+  return versionFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).version;
+}
 
 // Get zod package path
 const zodPackagePath = join(__dirname, "..", "packages", "zod");
 
 // Read package.json version
 const packageJsonPath = join(zodPackagePath, "package.json");
-const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-const packageJsonVersion = packageJson.version as string;
-if (typeof packageJsonVersion !== "string") {
-  throw new Error("package.json version is not a string");
-}
+const packageJsonVersion = readVersion(packageJsonPath);
 
 // Read jsr.json version
 const jsrJsonPath = join(zodPackagePath, "jsr.json");
-const jsrJson = JSON.parse(readFileSync(jsrJsonPath, "utf8"));
-const jsrJsonVersion = jsrJson.version as string;
-if (typeof jsrJsonVersion !== "string") {
-  throw new Error("jsr.json version is not a string");
-}
+const jsrJsonVersion = readVersion(jsrJsonPath);
 
 // read tag
 const tag = process.env.npm_config_tag || "latest";
