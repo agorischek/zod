@@ -57,6 +57,11 @@ test("nested no undefined", () => {
   expect(outer.safeParse({ inner: undefined }).success).toEqual(false);
 });
 
+test("compat error helpers accept schemas with unknown input", () => {
+  const schema = z.string().transform((value) => value.length);
+  expectTypeOf<z.inferFormattedError<typeof schema>>().toEqualTypeOf<z.core.$ZodFormattedError<number>>();
+});
+
 test("generic on output type", () => {
   const createV4Schema = <Output>(opts: {
     schema: z.ZodType<Output>;
