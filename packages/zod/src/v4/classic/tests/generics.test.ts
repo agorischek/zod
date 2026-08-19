@@ -57,16 +57,17 @@ test("nested no undefined", () => {
   expect(outer.safeParse({ inner: undefined }).success).toEqual(false);
 });
 
-test("generic on output type", () => {
-  const createV4Schema = <Output>(opts: {
-    schema: z.ZodType<Output>;
+test("generic schema boundaries preserve input and output types", () => {
+  const createV4Schema = <Output, Input>(opts: {
+    schema: z.ZodType<Output, Input>;
   }) => {
     return opts.schema;
   };
 
-  createV4Schema({
-    schema: z.object({
-      name: z.string(),
-    }),
-  })?._zod?.output?.name;
+  const schema = createV4Schema({
+    schema: z.string().transform((value) => value.length),
+  });
+
+  expectTypeOf<z.input<typeof schema>>().toEqualTypeOf<string>();
+  expectTypeOf<z.output<typeof schema>>().toEqualTypeOf<number>();
 });
