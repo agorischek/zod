@@ -148,6 +148,10 @@ interface GlobalThisWithConfig {
 export const globalConfig: $ZodConfig = (globalThis as GlobalThisWithConfig).__zod_globalConfig!;
 
 export function config(newConfig?: Partial<$ZodConfig>): $ZodConfig {
-  if (newConfig) Object.assign(globalConfig, newConfig);
+  if (newConfig) {
+    for (const key of ["customError", "localeError", "jitless"] as const) {
+      if (Object.hasOwn(newConfig, key)) globalConfig[key] = newConfig[key];
+    }
+  }
   return globalConfig;
 }
