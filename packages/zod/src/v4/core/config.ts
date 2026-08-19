@@ -1,15 +1,25 @@
-import type * as errors from "./errors.js";
+import type { $ZodErrorMap } from "./errors.js";
 
 export interface $ZodConfig {
-  /** Custom error map. Overrides `config().localeError`. */
-  customError?: errors.$ZodErrorMap | undefined;
-  /** Localized error map. Lowest priority. */
-  localeError?: errors.$ZodErrorMap | undefined;
+  customError?: $ZodErrorMap | undefined;
+  localeError?: $ZodErrorMap | undefined;
+  jitless?: boolean | undefined;
 }
 
 export const globalConfig: $ZodConfig = {};
 
-export function config(config?: Partial<$ZodConfig>): $ZodConfig {
-  if (config) Object.assign(globalConfig, config);
+export function config(newConfig?: Partial<$ZodConfig>): $ZodConfig {
+  if (newConfig) {
+    if (Object.prototype.hasOwnProperty.call(newConfig, "customError")) {
+      globalConfig.customError = newConfig.customError;
+    }
+    if (Object.prototype.hasOwnProperty.call(newConfig, "localeError")) {
+      globalConfig.localeError = newConfig.localeError;
+    }
+    if (Object.prototype.hasOwnProperty.call(newConfig, "jitless")) {
+      globalConfig.jitless = newConfig.jitless;
+    }
+  }
+
   return globalConfig;
 }
