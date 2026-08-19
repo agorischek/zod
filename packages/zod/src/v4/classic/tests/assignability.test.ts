@@ -170,6 +170,7 @@ test("checks", () => {
 });
 
 test("assignability to $ZodType", () => {
+  z.string() satisfies z.core.$ZodType<unknown, unknown>;
   z.string() satisfies z.ZodType;
   z.number() satisfies z.ZodType;
   z.boolean() satisfies z.ZodType;
