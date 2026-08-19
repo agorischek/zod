@@ -37,3 +37,9 @@ test("pre-set globalThis.__zod_globalConfig is preserved on import", () => {
   expect(core.globalConfig.jitless).toBe(true);
   expect(z.config()).toBe(core.globalConfig);
 });
+
+test("config ignores unrecognized keys", () => {
+  z.config(JSON.parse('{"__proto__":{"polluted":true}}'));
+  expect(Object.getPrototypeOf(core.globalConfig)).toBe(Object.prototype);
+  expect((core.globalConfig as Record<string, unknown>).polluted).toBeUndefined();
+});
