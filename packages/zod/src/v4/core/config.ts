@@ -10,6 +10,15 @@ export interface $ZodConfig {
 export const globalConfig: $ZodConfig = {};
 
 export function config(config?: Partial<$ZodConfig>): $ZodConfig {
-  if (config) Object.assign(globalConfig, config);
+  if (config) {
+    Object.assign(
+      globalConfig,
+      Object.fromEntries(
+        Object.entries(config).filter(
+          ([key]) => key !== "__proto__" && key !== "constructor" && key !== "prototype"
+        )
+      )
+    );
+  }
   return globalConfig;
 }
