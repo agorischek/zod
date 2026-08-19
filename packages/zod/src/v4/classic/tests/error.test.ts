@@ -500,6 +500,16 @@ test("inferFlattenedErrors", () => {
   `);
 });
 
+test("inferFormattedError supports transformed schemas", () => {
+  const schemaWithTransform = z.object({ foo: z.string() }).transform((o) => ({ bar: o.foo }));
+  const result = schemaWithTransform.safeParse({});
+
+  expect(result.success).toBe(false);
+  type ValidationErrors = z.inferFormattedError<typeof schemaWithTransform>;
+  const error: ValidationErrors = result.error!.format();
+  expect(error.foo?._errors).toEqual(["Invalid input: expected string, received undefined"]);
+});
+
 const stringWithCustomError = z.string({
   error: () => "bound",
 });
