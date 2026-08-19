@@ -39,3 +39,9 @@ test("invalid enum value", () => {
 test("parsing unknown", () => {
   z.string().parse("Red" as unknown);
 });
+
+test("string parsing preserves a valid string", () => {
+  const value = "hello, Zod!";
+
+  expect(z.string().parse(value)).toBe(value);
+});
