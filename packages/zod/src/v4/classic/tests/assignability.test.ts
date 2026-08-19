@@ -185,6 +185,9 @@ test("assignability to $ZodType", () => {
   z.literal("example") satisfies z.ZodType;
 
   expectTypeOf<z.ZodType extends z.core.$ZodType ? true : false>().toEqualTypeOf<true>();
+  expectTypeOf<z.ZodStandardSchemaWithJSON<z.ZodString>>().toMatchTypeOf<z.core.$ZodStandardSchema<z.ZodString>>();
+  // @ts-expect-error The standard-schema bridge only accepts Zod schemas.
+  type _InvalidStandardSchema = z.ZodStandardSchemaWithJSON<string>;
 });
 
 test("assignability with narrowing", () => {
