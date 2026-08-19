@@ -728,7 +728,9 @@ function isValidCidr(ip: string, version?: IpVersion) {
   return false;
 }
 
-export class ZodString extends ZodType<string, ZodStringDef, string> {
+export type ZodStringInput = string;
+
+export class ZodString extends ZodType<string, ZodStringDef, ZodStringInput> {
   _parse(input: ParseInput): ParseReturnType<string> {
     if (this._def.coerce) {
       input.data = String(input.data);
