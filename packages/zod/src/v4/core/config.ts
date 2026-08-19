@@ -10,6 +10,9 @@ export interface $ZodConfig {
 export const globalConfig: $ZodConfig = {};
 
 export function config(config?: Partial<$ZodConfig>): $ZodConfig {
-  if (config) Object.assign(globalConfig, config);
+  if (config) {
+    if (Object.hasOwn(config, "customError")) globalConfig.customError = config.customError;
+    if (Object.hasOwn(config, "localeError")) globalConfig.localeError = config.localeError;
+  }
   return globalConfig;
 }
