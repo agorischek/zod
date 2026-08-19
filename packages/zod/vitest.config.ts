@@ -8,6 +8,7 @@ export default mergeConfig(
       conditions: ["@zod/source", "default"],
     },
     test: {
+      include: ["src/**/*.test.ts"],
       typecheck: {
         tsconfig: "./tsconfig.test.json",
       },
