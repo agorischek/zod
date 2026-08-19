@@ -144,8 +144,15 @@ interface GlobalThisWithConfig {
   __zod_globalConfig?: $ZodConfig;
 }
 
-(globalThis as GlobalThisWithConfig).__zod_globalConfig ??= {};
-export const globalConfig: $ZodConfig = (globalThis as GlobalThisWithConfig).__zod_globalConfig!;
+const globalThisWithConfig = globalThis as GlobalThisWithConfig;
+if (
+  typeof globalThisWithConfig.__zod_globalConfig !== "object" ||
+  globalThisWithConfig.__zod_globalConfig === null ||
+  Array.isArray(globalThisWithConfig.__zod_globalConfig)
+) {
+  globalThisWithConfig.__zod_globalConfig = {};
+}
+export const globalConfig: $ZodConfig = globalThisWithConfig.__zod_globalConfig;
 
 export function config(newConfig?: Partial<$ZodConfig>): $ZodConfig {
   if (newConfig) Object.assign(globalConfig, newConfig);

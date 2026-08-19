@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import * as z from "zod/v4";
 import * as core from "zod/v4/core";
 
@@ -36,4 +36,19 @@ test("pre-set globalThis.__zod_globalConfig is preserved on import", () => {
   direct.jitless = true;
   expect(core.globalConfig.jitless).toBe(true);
   expect(z.config()).toBe(core.globalConfig);
+});
+
+test("non-object global configuration is replaced on import", async () => {
+  const globalConfig = (globalThis as any).__zod_globalConfig;
+  try {
+    (globalThis as any).__zod_globalConfig = "invalid";
+    vi.resetModules();
+
+    const freshCore = await import("zod/v4/core");
+    expect(freshCore.globalConfig).toEqual({});
+    expect((globalThis as any).__zod_globalConfig).toBe(freshCore.globalConfig);
+  } finally {
+    (globalThis as any).__zod_globalConfig = globalConfig;
+    vi.resetModules();
+  }
 });
