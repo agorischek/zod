@@ -70,6 +70,9 @@ test("assignability", () => {
   z.union([z.string(), z.number()]) satisfies z.ZodUnion;
   z.union([z.string(), z.number()]) satisfies z.ZodType<string | number>;
 
+  // Pipe targets only constrain their input; their output remains unconstrained.
+  z.string().pipe(z.number()) satisfies z.ZodPipe<z.ZodString, z.ZodNumber>;
+
   // $ZodIntersection
   z.intersection(z.string(), z.number()) satisfies z.core.$ZodIntersection;
   z.intersection(z.string(), z.number()) satisfies z.ZodIntersection;
