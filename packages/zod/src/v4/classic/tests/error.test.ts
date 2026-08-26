@@ -1,5 +1,5 @@
 import { inspect } from "node:util";
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 
 test("error creation", () => {
@@ -362,6 +362,7 @@ test("formatting", () => {
   expect(error1.inner?.name?.[1]).toEqual(undefined);
 
   type FormattedError = z.inferFormattedError<typeof schema>;
+  expectTypeOf<FormattedError>().toEqualTypeOf<z.core.$ZodFormattedError<z.output<typeof schema>>>();
   const error2: FormattedError = result2.error!.format();
   expect(error2._errors).toEqual([]);
   expect(error2.inner?._errors).toEqual([]);
