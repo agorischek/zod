@@ -2,6 +2,18 @@ import { expect, expectTypeOf, test } from "vitest";
 import * as z from "zod/v4";
 import type { util } from "zod/v4/core";
 
+test("safeParse preserves the schema output type", async () => {
+  const schema = z.string().transform((value) => value.length);
+
+  const result = z.safeParse(schema, "abc");
+  expectTypeOf(result).toEqualTypeOf<z.ZodSafeParseResult<number>>();
+  expect(result).toEqual({ success: true, data: 3 });
+
+  const asyncResult = await z.safeParseAsync(schema, "abcd");
+  expectTypeOf(asyncResult).toEqualTypeOf<z.ZodSafeParseResult<number>>();
+  expect(asyncResult).toEqual({ success: true, data: 4 });
+});
+
 test("z.boolean", () => {
   const a = z.boolean();
   expect(z.parse(a, true)).toEqual(true);
