@@ -87,7 +87,6 @@ export interface ToJSONSchemaContext {
   target: "draft-04" | "draft-07" | "draft-2020-12" | "openapi-3.0" | ({} & string);
   unrepresentable: "throw" | "any";
   override: (ctx: {
-    // must be schemas.$ZodType to prevent recursive type resolution error
     zodSchema: schemas.$ZodType;
     jsonSchema: JSONSchema.BaseSchema;
     path: (string | number)[];
@@ -120,13 +119,16 @@ export function initializeContext(params: JSONSchemaGeneratorParams): ToJSONSche
   let target: ToJSONSchemaContext["target"] = params?.target ?? "draft-2020-12";
   if (target === "draft-4") target = "draft-04";
   if (target === "draft-7") target = "draft-07";
+  const override = params.override;
 
   return {
     processors: params.processors ?? {},
     metadataRegistry: params?.metadata ?? globalRegistry,
     target,
     unrepresentable: params?.unrepresentable ?? "throw",
-    override: (params?.override as any) ?? (() => {}),
+    override: override
+      ? ({ zodSchema, ...ctx }) => override({ zodSchema: zodSchema as schemas.$ZodTypes, ...ctx })
+      : () => {},
     io: params?.io ?? "output",
     counter: 0,
     seen: new Map(),
@@ -440,7 +442,7 @@ export function finalize<T extends schemas.$ZodType>(
 
     // execute overrides
     ctx.override({
-      zodSchema: zodSchema as schemas.$ZodTypes,
+      zodSchema,
       jsonSchema: schema,
       path: seen.path ?? [],
     });

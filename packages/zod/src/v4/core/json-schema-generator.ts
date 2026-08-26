@@ -91,7 +91,7 @@ export class JSONSchemaGenerator {
       target: normalizedTarget,
       ...(params?.metadata && { metadata: params.metadata }),
       ...(params?.unrepresentable && { unrepresentable: params.unrepresentable }),
-      ...(params?.override && { override: params.override as any }),
+      ...(params?.override && { override: params.override }),
       ...(params?.io && { io: params.io }),
     });
   }
