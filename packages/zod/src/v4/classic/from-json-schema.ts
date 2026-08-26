@@ -377,7 +377,7 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
 
       // Convert properties - mark optional ones
       for (const [key, propSchema] of Object.entries(properties)) {
-        const propZodSchema = convertSchema(propSchema as JSONSchema.JSONSchema, ctx);
+        const propZodSchema = convertSchema(propSchema, ctx);
         // If not in required array, make it optional
         shape[key] = requiredSet.has(key) ? propZodSchema : propZodSchema.optional();
       }
@@ -387,7 +387,7 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
         const keySchema = convertSchema(schema.propertyNames, ctx) as ZodString;
         const valueSchema =
           schema.additionalProperties && typeof schema.additionalProperties === "object"
-            ? convertSchema(schema.additionalProperties as JSONSchema.JSONSchema, ctx)
+            ? convertSchema(schema.additionalProperties, ctx)
             : z.any();
 
         // Case A: No properties (pure record)
@@ -412,7 +412,7 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
         const looseRecords: ZodType[] = [];
 
         for (const pattern of patternKeys) {
-          const patternValue = convertSchema(patternProps[pattern] as JSONSchema.JSONSchema, ctx);
+          const patternValue = convertSchema(patternProps[pattern]!, ctx);
           const keySchema = z.string().regex(new RegExp(pattern));
           looseRecords.push(z.looseRecord(keySchema, patternValue));
         }
@@ -449,7 +449,7 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
         zodSchema = objectSchema.strict();
       } else if (typeof schema.additionalProperties === "object") {
         // Extra properties must match the specified schema
-        zodSchema = objectSchema.catchall(convertSchema(schema.additionalProperties as JSONSchema.JSONSchema, ctx));
+        zodSchema = objectSchema.catchall(convertSchema(schema.additionalProperties, ctx));
       } else {
         // additionalProperties is true or undefined - allow any extra properties (passthrough)
         zodSchema = objectSchema.passthrough();
@@ -466,10 +466,10 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
 
       if (prefixItems && Array.isArray(prefixItems)) {
         // Tuple with prefixItems (draft-2020-12)
-        const tupleItems = prefixItems.map((item) => convertSchema(item as JSONSchema.JSONSchema, ctx));
+        const tupleItems = prefixItems.map((item) => convertSchema(item, ctx));
         const rest =
           items && typeof items === "object" && !Array.isArray(items)
-            ? convertSchema(items as JSONSchema.JSONSchema, ctx)
+            ? convertSchema(items, ctx)
             : undefined;
         if (rest) {
           zodSchema = z.tuple(tupleItems as [ZodType, ...ZodType[]]).rest(rest);
@@ -485,10 +485,10 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
         }
       } else if (Array.isArray(items)) {
         // Tuple with items array (draft-7)
-        const tupleItems = items.map((item) => convertSchema(item as JSONSchema.JSONSchema, ctx));
+        const tupleItems = items.map((item) => convertSchema(item, ctx));
         const rest =
           schema.additionalItems && typeof schema.additionalItems === "object"
-            ? convertSchema(schema.additionalItems as JSONSchema.JSONSchema, ctx)
+            ? convertSchema(schema.additionalItems, ctx)
             : undefined; // additionalItems: false means no rest, handled by default tuple behavior
         if (rest) {
           zodSchema = z.tuple(tupleItems as [ZodType, ...ZodType[]]).rest(rest);
@@ -504,7 +504,7 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
         }
       } else if (items !== undefined) {
         // Regular array
-        const element = convertSchema(items as JSONSchema.JSONSchema, ctx);
+        const element = convertSchema(items, ctx);
         let arraySchema = z.array(element);
 
         // Apply constraints
@@ -530,7 +530,7 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
   return zodSchema;
 }
 
-function convertSchema(schema: JSONSchema.JSONSchema | boolean, ctx: ConversionContext): ZodType {
+function convertSchema(schema: JSONSchema._JSONSchema, ctx: ConversionContext): ZodType {
   if (typeof schema === "boolean") {
     return schema ? z.any() : z.never();
   }
@@ -626,7 +626,7 @@ function convertSchema(schema: JSONSchema.JSONSchema | boolean, ctx: ConversionC
 
 /**
  * Converts a JSON Schema to a Zod schema. This function should be considered semi-experimental. It's behavior is liable to change. */
-export function fromJSONSchema(schema: JSONSchema.JSONSchema | boolean, params?: FromJSONSchemaParams): ZodType {
+export function fromJSONSchema(schema: JSONSchema._JSONSchema, params?: FromJSONSchemaParams): ZodType {
   // Handle boolean schemas
   if (typeof schema === "boolean") {
     return schema ? z.any() : z.never();
