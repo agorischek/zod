@@ -14,7 +14,7 @@ const userSchema = z.object({
   createdAt: z.date(),
 });
 
-type User = z.infer<typeof userSchema>;
+type User = z.output<typeof userSchema>;
 
 // Parse some data
 const result = userSchema.safeParse({

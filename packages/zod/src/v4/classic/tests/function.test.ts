@@ -293,7 +293,7 @@ test("implement async with transforms", async () => {
   const outputSchema = z.object({
     data: z.array(z.string()).default([]),
   });
-  const fnImplementation = async (data: z.infer<typeof inputSchema>): Promise<z.infer<typeof outputSchema>> => {
+  const fnImplementation = async (data: z.output<typeof inputSchema>): Promise<z.output<typeof outputSchema>> => {
     return {
       data: [data.code],
     };
@@ -302,7 +302,7 @@ test("implement async with transforms", async () => {
 
   const func = schema.implementAsync(fnImplementation);
   type TheInterface = {
-    myFunction: (data: z.infer<typeof inputSchema>) => Promise<z.infer<typeof outputSchema>>;
+    myFunction: (data: z.output<typeof inputSchema>) => Promise<z.output<typeof outputSchema>>;
   };
   const theImplementation: TheInterface = {
     myFunction: func,
