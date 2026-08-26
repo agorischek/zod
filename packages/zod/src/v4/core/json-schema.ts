@@ -42,7 +42,10 @@ export type Schema =
 //   _prefault?: unknown ;
 // }
 
-export type _JSONSchema = boolean | JSONSchema;
+export type JSONSchemaInput = boolean | JSONSchema;
+// for backwards compatibility
+export type _JSONSchema = JSONSchemaInput;
+
 export type JSONSchema = {
   [k: string]: unknown;
   $schema?:
