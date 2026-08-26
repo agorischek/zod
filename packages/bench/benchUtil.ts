@@ -3,10 +3,10 @@ import * as zod4 from "zod4";
 import * as zodNext from "../zod/src/index.js";
 
 export { zod3, zod4, zodNext };
-export function makeSchema<T>(factory: (z: typeof zod4) => T) {
+export function makeSchema<T extends zod4.ZodType>(factory: (z: typeof zod4) => T) {
   return {
-    zod3: factory(zod3 as any) as T,
-    zod4: factory(zod4 as any) as T,
+    zod3: factory(zod3 as unknown as typeof zod4),
+    zod4: factory(zod4),
     // zod4Ts: factory(zodNewTs as any),
   };
 }
