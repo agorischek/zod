@@ -24,7 +24,9 @@ export function randomPick(options: any[]): any {
   return options[Math.floor(Math.random() * options.length)];
 }
 
-export function makeData(count: number, factory: object | (() => any)): any[] {
+export function makeData<T extends object>(count: number, factory: T): T[];
+export function makeData<T>(count: number, factory: () => T): T[];
+export function makeData(count: number, factory: object | (() => unknown)): unknown[] {
   return Array.from({ length: count }, () => {
     // clone non primitive data
     if (typeof factory === "object") return { ...factory };
