@@ -3,11 +3,17 @@ import * as zod4 from "zod4";
 import * as zodNext from "../zod/src/index.js";
 
 export { zod3, zod4, zodNext };
-export function makeSchema<T>(factory: (z: typeof zod4) => T) {
+
+type SchemaPair<Output> = {
+  zod3: zod3.ZodType<Output>;
+  zod4: zod4.ZodType<Output>;
+};
+
+export function makeSchema<Output>(factory: (z: typeof zod4) => zod4.ZodType<Output>): SchemaPair<Output> {
+  const zod3Schema = factory(zod3 as unknown as typeof zod4);
   return {
-    zod3: factory(zod3 as any) as T,
-    zod4: factory(zod4 as any) as T,
-    // zod4Ts: factory(zodNewTs as any),
+    zod3: zod3Schema as unknown as zod3.ZodType<Output>,
+    zod4: factory(zod4),
   };
 }
 

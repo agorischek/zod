@@ -1,7 +1,7 @@
 import { makeData, makeSchema, randomString } from "./benchUtil.js";
 import { metabench } from "./metabench.js";
 
-const { zod3, zod4 } = makeSchema((z) => z.array(z.string()));
+const { zod3, zod4 } = makeSchema<string[]>((z) => z.array(z.string()));
 const DATA = makeData(1000, () => Array.from({ length: 3 }, () => randomString(10)));
 
 // make sure they're working
