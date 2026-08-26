@@ -1617,8 +1617,8 @@ export function pipe<
 >(in_: A, out: B | core.$ZodType<unknown, core.output<A>>): ZodMiniPipe<A, B> {
   return new ZodMiniPipe({
     type: "pipe",
-    in: in_ as any as core.$ZodType,
-    out: out as any as core.$ZodType,
+    in: in_ as unknown as core.$ZodType,
+    out: out as unknown as core.$ZodType,
   }) as any;
 }
 
