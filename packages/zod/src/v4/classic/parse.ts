@@ -1,9 +1,9 @@
 import * as core from "../core/index.js";
 import { type ZodError, ZodRealError } from "./errors.js";
 
-export type ZodSafeParseResult<T> = ZodSafeParseSuccess<T> | ZodSafeParseError<T>;
-export type ZodSafeParseSuccess<T> = { success: true; data: T; error?: never };
-export type ZodSafeParseError<T> = { success: false; data?: never; error: ZodError<T> };
+export type ZodSafeParseResult<T> = core.util.SafeParseResult<T, ZodError<T>>;
+export type ZodSafeParseSuccess<T> = core.util.SafeParseSuccess<T>;
+export type ZodSafeParseError<T> = core.util.SafeParseError<T, ZodError<T>>;
 
 export const parse: <T extends core.$ZodType>(
   schema: T,

@@ -177,12 +177,14 @@ export type PrimitiveArray = Array<Primitive>;
 export type HasSize = { size: number };
 export type HasLength = { length: number }; // string | Array<unknown> | Set<unknown> | File;
 export type Numeric = number | bigint | Date;
-export type SafeParseResult<T> = SafeParseSuccess<T> | SafeParseError<T>;
+export type SafeParseResult<T, E extends errors.$ZodError<T> = errors.$ZodError<T>> =
+  | SafeParseSuccess<T>
+  | SafeParseError<T, E>;
 export type SafeParseSuccess<T> = { success: true; data: T; error?: never };
-export type SafeParseError<T> = {
+export type SafeParseError<T, E extends errors.$ZodError<T> = errors.$ZodError<T>> = {
   success: false;
   data?: never;
-  error: errors.$ZodError<T>;
+  error: E;
 };
 
 export type PropValues = Record<string, Set<Primitive>>;
