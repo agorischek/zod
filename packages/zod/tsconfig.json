@@ -1,6 +1,7 @@
 {
   "extends": "../../.configs/tsconfig.base.json",
   "compilerOptions": {
+    "rootDir": "src",
     "module": "nodenext",
     "customConditions": ["@zod/source"],
     "noEmit": true,
