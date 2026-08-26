@@ -56,7 +56,8 @@ export type JSONSchema = {
   $dynamicAnchor?: string;
   $vocabulary?: Record<string, boolean>;
   $comment?: string;
-  $defs?: Record<string, JSONSchema>;
+  $defs?: Record<string, _JSONSchema>;
+  definitions?: Record<string, _JSONSchema>;
   type?: "object" | "array" | "string" | "number" | "boolean" | "null" | "integer";
   additionalItems?: _JSONSchema;
   unevaluatedItems?: _JSONSchema;
@@ -72,9 +73,9 @@ export type JSONSchema = {
   if?: _JSONSchema;
   then?: _JSONSchema;
   else?: _JSONSchema;
-  allOf?: JSONSchema[];
-  anyOf?: JSONSchema[];
-  oneOf?: JSONSchema[];
+  allOf?: _JSONSchema[];
+  anyOf?: _JSONSchema[];
+  oneOf?: _JSONSchema[];
   not?: _JSONSchema;
   multipleOf?: number;
   maximum?: number;
@@ -109,7 +110,7 @@ export type JSONSchema = {
   format?: string;
   contentMediaType?: string;
   contentEncoding?: string;
-  contentSchema?: JSONSchema;
+  contentSchema?: _JSONSchema;
 
   // internal
   _prefault?: unknown;
